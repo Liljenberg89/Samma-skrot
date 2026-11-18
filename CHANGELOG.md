@@ -14,6 +14,12 @@ Lärdomar från första installationen i ett befintligt projekt (Skissboken).
 - **Ändrat:** backend- och frontendreglerna laddas även för `server/`, `client/`, `shared/`, `api/`, `web/`, `backend/` och `frontend/`.
 - **Ändrat:** commit-språk och format följer `CLAUDE.md`, med Conventional Commits som standard. Lint kan vara ESLint eller oxlint.
 - **Ändrat:** CI-mallen använder `actions/checkout@v7` och `actions/setup-node@v7` med `persist-credentials: false`, och har ett förberett e2e-jobb.
+- **Säkerhet (efter granskning):** snäv allow-lista med bara namngivna npm-skript. `npm install`, `ci`, `update` och `uninstall` kräver godkännande, och `npm audit fix` och `git commit --amend` är spärrade.
+- **Säkerhet:** ny hook `guard-bash.mjs` stoppar `.env` i kommandon, `git diff --no-index` och `--output`, `--ext-diff`, `--amend`, `--no-verify`, force-operationer på git, `npm audit fix`, `npx` utan `--no` och `curl`/`wget` som skickar data.
+- **Säkerhet:** `protect-files.mjs` skyddar även mot läsning av `.env`, är skiftlägesokänslig, täcker `MultiEdit` och `NotebookEdit` och stänger vid trasig input. Den skyddar också `.claude/settings.json`.
+- **Säkerhet:** `format-file.mjs` kör Prettier via node utan shell och med `--` före sökvägen. Det förhindrar kommandoinjektion på Windows och flagginjektion.
+- **Säkerhet:** `ralph.sh` vägrar starta med `.env`-filer i arbetskopian (`RALPH_ALLOW_SECRETS=1` häver), stänger av WebFetch, WebSearch och underagenter, och blockerar uppgifter som kräver säkerhetsgranskning.
+- **Rättat:** `ralph.sh` kraschade med macOS bash 3.2 (tom array med `set -u`). Gränsdetekteringen larmade fel när svaret handlade om rate limiting, och matchar nu bara CLI:ns formulering på de sista raderna.
 - **Rättat:** arbetsflödet i reglerna hänvisade till `/review` i stället för `/review-branch`.
 - **Rättat:** formatexemplet i `plan/tasks.md` räknades som en öppen uppgift, så loopen kunde starta på en tom lista och lägesbilden visade fel. Kryssrutor i HTML-kommentarer ignoreras nu, och mallen har inget exempel.
 

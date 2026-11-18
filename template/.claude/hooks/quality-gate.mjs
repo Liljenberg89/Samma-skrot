@@ -5,10 +5,10 @@
 // - Körs inte om Claude redan fortsätter på grund av en stop-hook (stop_hook_active).
 // - Tester körs inte här (för långsamt per svar). De körs i /implement-task och i CI.
 // - Stäng av tillfälligt med CLAUDE_SKIP_QUALITY_GATE=1.
-import { npmScripts, readInput, run, tail } from "./lib.mjs";
+import { npmScripts, readInput, run, runNpm, tail } from "./lib.mjs";
 
 const input = await readInput();
-if (input.stop_hook_active || process.env.CLAUDE_SKIP_QUALITY_GATE === "1") process.exit(0);
+if (!input || input.stop_hook_active || process.env.CLAUDE_SKIP_QUALITY_GATE === "1") process.exit(0);
 
 const scripts = npmScripts();
 const checks = ["typecheck", "lint"].filter((name) => scripts[name]);
@@ -25,7 +25,7 @@ const changedCode = status.output
 if (!changedCode) process.exit(0);
 
 for (const name of checks) {
-  const res = run("npm", ["run", "-s", name]);
+  const res = runNpm(name);
   if (!res.ok) {
     process.stderr.write(
       `Kvalitetsgrind: \`npm run ${name}\` fallerar efter dina ändringar. ` +

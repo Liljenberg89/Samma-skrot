@@ -43,3 +43,10 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 ## 9. `git push` frågar i stället för att nekas
 
 **Varför:** Med push nekad gick det inte att arbeta med grenar och PR:er från en Claude-session. En ask-regel ger ett godkännande per push i interaktiva sessioner, medan loopen (där ingen kan godkänna) aldrig kan pusha.
+
+## 10. Djupförsvar, eftersom reglerna inte är en gräns
+
+**Varför:** Säkerhetsgranskningen av första installationen visade att `npm run *` tillsammans med filredigering i praktiken betyder godtycklig kodkörning, och att `.env` gick att läsa via `git diff --no-index` trots deny-regeln. Behörighetsregler matchar bara på kommandots början.
+
+**Beslut:** en snäv allow-lista med namngivna skript, ask för beroendeändringar, en Bash-vakt-hook (`guard-bash.mjs`) som matchar farliga mönster var som helst i kommandot, och hooks som stänger vid tvekan. Den viktigaste åtgärden är ändå organisatorisk: loopen körs i en kopia utan hemligheter, och `ralph.sh` vägrar annars.
+

@@ -53,6 +53,7 @@ apps/api/src/modules/<modul>/
 ## Config och drift
 
 - `config/env.ts` läser `process.env`, validerar med zod och kraschar vid start om något saknas. Resten av koden importerar `config`, aldrig `process.env`.
+- `.env.example` innehåller bara platshållare (`STRIPE_SECRET_KEY=sk_test_...`), aldrig riktiga värden, inte ens testnycklar.
 - Loggning med `pino` + `pino-http` (request-id per anrop). Inga `console.log` i produktionskod. Logga aldrig lösenord, tokens eller personuppgifter.
 - `GET /api/health` returnerar `{ ok: true }` och om databasen svarar.
 - Graceful shutdown: vid `SIGTERM`/`SIGINT`, sluta ta emot anrop, vänta in pågående, stäng mongoose och avsluta.
