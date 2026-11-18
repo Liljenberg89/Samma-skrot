@@ -35,6 +35,7 @@ claude-standard/
     │   └── hooks/                         Node-skript (se nedan)
     ├── plan/                              prd.md, tasks.md, progress.md, prompt.md
     ├── scripts/ralph.sh                   loopen
+    ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
     ├── docs/adr/                          arkitekturbeslut
     └── .github/                           CI + Dependabot
 ```
@@ -134,6 +135,28 @@ Vid `--update` skrivs **bara** standardens filer över (listade i `.claude/.stan
 
 ## Anpassa per projekt
 
+**Projektets `CLAUDE.md` har alltid företräde** framför standarden, om struktur, verktyg, språk, arbetssätt och granskare. Standarden är grundnivån, inte ett tak.
+
+### Välj bort delar av standarden
+
+Lägg en fil `.claude/.standard-exclude` i projektet, **innan** du kör `install.sh`. Den innehåller en sökväg eller ett glob-mönster per rad:
+
+```gitignore
+# Projektet har egna, skräddarsydda granskare
+.claude/agents/security.md
+.claude/agents/ui-designer.md
+.claude/skills/security-check/*
+# Projektet har redan en beslutslogg i docs/beslut.md
+.claude/skills/write-adr/*
+docs/adr/*
+```
+
+Undantagna filer installeras inte. Har de installerats tidigare tas de bort vid nästa `--update`.
+
+### Prettier
+
+Har projektet en `.prettierignore` underhåller `install.sh` ett eget block där med standardens filer. Annars skulle `prettier --check` underkänna dem, eftersom de formateras av standarden och inte av projektets Prettier-inställningar.
+
 | Vill du… | Gör så här |
 |---------|-----------|
 | Beskriva projektet, domänord, avvikelser | `CLAUDE.md` |
@@ -146,7 +169,9 @@ Vid `--update` skrivs **bara** standardens filer över (listade i `.claude/.stan
 
 ## Säkerhet
 
-- Agenten kan inte läsa `.env`, inte pusha, inte köra `git reset --hard`, `git clean` eller `rm -rf` (deny-regler), och kan inte skriva i hemlighetsfiler (hook).
+- Agenten kan inte läsa `.env` eller köra `git reset --hard`, `git clean` eller `rm -rf` (deny-regler), och kan inte skriva i hemlighetsfiler (hook).
+- `git push` kräver ditt godkännande varje gång (ask-regel). I loopen finns ingen som kan godkänna, så där nekas push alltid.
+- `scripts/check-hidden-unicode.mjs` stoppar osynliga och dubbelriktade Unicode-tecken ("Trojan Source"), som kan dölja kod eller instruktioner till en AI. Den körs i CI och kan läggas till i `npm run check`.
 - Deny-regler och hooks är skyddsräcken, inte en säkerhetsgräns. Kör aldrig `--dangerously-skip-permissions` utanför en container eller sandlåda.
 - Loopen kräver feature-branch och rent arbetsträd, och committar bara lokalt. Allt granskas av dig innan push.
 - Granska alltid diffen innan merge, särskilt efter loopkörningar.

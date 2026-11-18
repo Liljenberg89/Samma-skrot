@@ -13,6 +13,7 @@
 #               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md
 #
 # Egna skills/agenter/regler med andra namn än standardens lämnas alltid orörda.
+# Delar av standarden som projektet inte vill ha listas i .claude/.standard-exclude (se README).
 
 set -euo pipefail
 
@@ -43,13 +44,36 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|scripts/ralph.sh|plan/prompt.md) return 0 ;;
+    .claude/settings.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }
 
+# ---------- Projektets undantag (.claude/.standard-exclude) ----------
+# En sökväg eller ett glob-mönster per rad, t.ex. ".claude/agents/security.md" eller "docs/adr/*".
+# Undantagna filer installeras inte, och tas bort vid --update om standarden installerat dem tidigare.
+EXCLUDE_FILE="$TARGET/.claude/.standard-exclude"
+EXCLUDES=()
+if [ -f "$EXCLUDE_FILE" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="${line%%#*}"; line="$(echo "$line" | xargs)"
+    [ -n "$line" ] && EXCLUDES+=("$line")
+  done < "$EXCLUDE_FILE"
+fi
+is_excluded() {
+  local pattern
+  for pattern in ${EXCLUDES[@]+"${EXCLUDES[@]}"}; do
+    # shellcheck disable=SC2053 # mönstret ska tolkas som glob
+    [[ "$1" == $pattern ]] && return 0
+  done
+  return 1
+}
+
 ALL_FILES=()
-while IFS= read -r f; do ALL_FILES+=("$f"); done < <(cd "$SRC" && find . -type f | sed 's|^\./||' | sort)
+SKIPPED=()
+while IFS= read -r f; do
+  if is_excluded "$f"; then SKIPPED+=("$f"); else ALL_FILES+=("$f"); fi
+done < <(cd "$SRC" && find . -type f | sed 's|^\./||' | sort)
 
 MANAGED=()
 for f in "${ALL_FILES[@]}"; do is_managed "$f" && MANAGED+=("$f"); done
@@ -70,7 +94,8 @@ if [ "$UPDATE" = 1 ] && [ -f "$MANIFEST" ]; then
     keep=0
     for f in "${MANAGED[@]}"; do [ "$f" == "$old" ] && keep=1 && break; done
     if [ "$keep" = 0 ] && [ -e "$TARGET/$old" ]; then
-      echo "  - $old (borttagen ur standarden)"
+      if is_excluded "$old"; then echo "  - $old (undantagen i .standard-exclude)"
+      else echo "  - $old (borttagen ur standarden)"; fi
       if [ "$DRY" = 0 ]; then
         rm -f "$TARGET/$old"
         # Ta bort mappar som blev tomma (t.ex. en borttagen skill), men aldrig själva projektmappen.
@@ -107,8 +132,28 @@ if [ "$DRY" = 1 ]; then
 fi
 
 # ---------- 3. Efterarbete ----------
-chmod +x "$TARGET/scripts/ralph.sh"
+[ -f "$TARGET/scripts/ralph.sh" ] && chmod +x "$TARGET/scripts/ralph.sh"
 printf '%s\n' "${MANAGED[@]}" > "$MANIFEST"
+
+# Centrala filer formateras av standarden, inte av projektets Prettier-inställningar.
+# Finns .prettierignore underhålls ett eget block där, så att `prettier --check` inte fallerar.
+if [ -f "$TARGET/.prettierignore" ]; then
+  start="# >>> claude-standard (hanteras av install.sh)"
+  end="# <<< claude-standard"
+  tmp="$(mktemp)"
+  # Ta bort ett tidigare block och avslutande tomma rader innan blocket läggs till igen.
+  awk -v s="$start" -v e="$end" '
+    $0==s {skip=1} !skip {lines[++n]=$0} $0==e {skip=0}
+    END { while (n>0 && lines[n] ~ /^[ \t]*$/) n--; for (i=1; i<=n; i++) print lines[i] }
+  ' "$TARGET/.prettierignore" > "$tmp"
+  cat "$tmp" > "$TARGET/.prettierignore"
+  rm -f "$tmp"
+  {
+    echo; echo "$start"
+    printf '%s\n' "${MANAGED[@]}"
+    echo "$end"
+  } >> "$TARGET/.prettierignore"
+fi
 
 version="$(cat "$ROOT/VERSION" 2>/dev/null || echo "okänd")"
 sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "ej-git")"
@@ -120,7 +165,7 @@ for line in "plan/ralph.log" ".claude/settings.local.json" ".claude/settings.jso
 done
 
 echo
-echo "claude-standard $version ($sha): $added nya, $updated uppdaterade, $removed borttagna, $kept orörda."
+echo "claude-standard $version ($sha): $added nya, $updated uppdaterade, $removed borttagna, $kept orörda, ${#SKIPPED[@]} undantagna."
 if [ "$UPDATE" = 0 ]; then
   cat <<EOF
 

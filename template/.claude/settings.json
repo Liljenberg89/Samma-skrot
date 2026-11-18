@@ -20,7 +20,12 @@
       "Bash(git show *)",
       "Bash(git branch *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(node scripts/check-hidden-unicode.mjs)"
+    ],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)"
     ],
     "deny": [
       "Read(./.env)",
@@ -31,8 +36,6 @@
       "Read(./**/.env.local)",
       "Read(./**/.env.*.local)",
       "Read(./**/.env.production)",
-      "Bash(git push *)",
-      "Bash(git push)",
       "Bash(git reset --hard *)",
       "Bash(git clean *)",
       "Bash(rm -rf *)",
@@ -46,7 +49,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/session-context.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-context.mjs"
+            ],
             "timeout": 15
           }
         ]
@@ -59,7 +64,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-files.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-files.mjs"
+            ],
             "timeout": 10
           }
         ]
@@ -72,7 +79,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-file.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-file.mjs"
+            ],
             "timeout": 30
           }
         ]
@@ -84,7 +93,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/quality-gate.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/quality-gate.mjs"
+            ],
             "timeout": 600,
             "statusMessage": "Kör typecheck och lint…"
           }

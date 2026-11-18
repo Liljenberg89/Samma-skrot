@@ -3,7 +3,9 @@
 > Hanteras centralt i `claude-standard` och skrivs över vid uppdatering. Ändra inte här.
 > Projektspecifika regler och avvikelser hör hemma i `CLAUDE.md` i projektets rot.
 > Detaljregler laddas automatiskt när du läser filer i respektive område:
-> `backend.md` (apps/api), `frontend.md` (apps/web), `testing.md` (tester). Läs dem uttryckligen innan du **skapar** filer i ett område du inte läst i.
+> `backend.md` (api/server), `frontend.md` (web/client), `testing.md` (tester). Läs dem uttryckligen innan du **skapar** filer i ett område du inte läst i.
+
+**Företräde:** säger projektets `CLAUDE.md` (eller `docs/`-beslut som den hänvisar till) något annat än standarden, om struktur, verktyg, språk, arbetssätt eller granskare, så gäller projektets regel. Standarden är grundnivån, inte ett tak. Fråga om något är oklart, och gissa inte.
 
 ## Stack
 
@@ -15,7 +17,7 @@
 | Databas  | MongoDB via Mongoose |
 | Delat    | zod-scheman och typer i `packages/shared` |
 | Test     | Vitest, React Testing Library, Supertest, mongodb-memory-server, Playwright (E2E för kritiska flöden) |
-| Kvalitet | `tsc --noEmit` (strict), ESLint (flat config), Prettier |
+| Kvalitet | `tsc --noEmit` (strict), ESLint (flat config) eller oxlint, Prettier, kontroll av dolda Unicode-tecken |
 | Monorepo | npm workspaces |
 
 Avvikelser är tillåtna men ska stå i `CLAUDE.md` och motiveras i en ADR (`docs/adr/`).
@@ -50,8 +52,8 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 | `npm run dev`       | startar web och api |
 | `npm run typecheck` | `tsc --noEmit` i alla workspaces |
 | `npm test`          | Vitest i alla workspaces |
-| `npm run lint`      | ESLint |
-| `npm run check`     | typecheck + lint + test. **Måste vara grönt innan commit.** |
+| `npm run lint`      | ESLint eller oxlint |
+| `npm run check`     | format + dolda tecken + typecheck + lint + test. **Måste vara grönt innan commit.** |
 | `npm run e2e`       | Playwright (om det finns) |
 
 ## Arbetsflöde
@@ -60,12 +62,12 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 2. `/write-prd`: skriv `plan/prd.md`.
 3. `/prd-to-tasks`: små vertikala uppgifter i `plan/tasks.md`.
 4. `/implement-task` en i taget, eller `./scripts/ralph.sh`.
-5. `/review`: granskning innan merge.
-6. Större tekniska beslut: `/write-adr`.
+5. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektet egna granskare enligt `CLAUDE.md` används de.
+6. Större tekniska beslut: `/write-adr`, eller projektets egen beslutslogg om `CLAUDE.md` anger en sådan.
 
 ## Expertagenter (`.claude/agents/`)
 
-Delegera till rätt expert när uppgiften tydligt hör till ett område:
+Delegera till rätt expert när uppgiften tydligt hör till ett område. Projektet kan ha valt bort någon av dessa eller ha egna granskare i stället. Se `CLAUDE.md` och använd de agenter som faktiskt finns.
 
 | Agent | Använd för |
 |-------|-----------|
@@ -82,5 +84,5 @@ Delegera till rätt expert när uppgiften tydligt hör till ett område:
 ## Git
 
 - En branch per feature: `feat/<namn>`, `fix/<namn>`. Arbeta aldrig direkt på `main`.
-- En commit per avklarad uppgift. Conventional Commits: `feat(scope): …`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`.
-- Commita bara när `npm run check` är grönt. Pusha aldrig. Det gör människan efter granskning.
+- En commit per avklarad uppgift. Språk och format enligt `CLAUDE.md`. Om inget anges gäller Conventional Commits: `feat(scope): …`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`.
+- Commita bara när `npm run check` är grönt. Pusha bara när användaren bett om det (push kräver alltid godkännande, och loopen kan aldrig pusha). Merga aldrig.

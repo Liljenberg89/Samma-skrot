@@ -1,7 +1,11 @@
 ---
 paths:
   - "apps/api/**"
+  - "server/**"
+  - "api/**"
+  - "backend/**"
   - "packages/shared/**"
+  - "shared/**"
 ---
 
 # Backendstandard (Express 5 + Mongoose)

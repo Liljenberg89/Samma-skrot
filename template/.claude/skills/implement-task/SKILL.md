@@ -18,12 +18,12 @@ Uppgift att göra: $ARGUMENTS (om tomt: den första ej avbockade i `plan/tasks.m
 4. **Test först.** Skriv tester för "Klart när". Kör dem och se dem fallera av rätt anledning.
 5. **Implementera** det minsta som får testerna gröna och följer standarden.
 6. **Verifiera.** Kör `npm run check`. Fixa tills allt är grönt. Försvaga, skippa eller ta aldrig bort tester, och stäng inte av lint-regler eller använd `any` för att bli grön.
-7. **Säkerhet.** Har uppgiften raden `Säkerhetsgranskning: ja`, eller rör den auth, behörighet eller personuppgifter? Gå igenom checklistan i `.claude/agents/security.md` mot dina ändringar innan commit.
+7. **Säkerhet.** Har uppgiften raden `Säkerhetsgranskning: ja`, eller rör den auth, behörighet, betalning eller personuppgifter? Gå igenom checklistan i projektets säkerhetsgranskare mot dina ändringar innan commit. Det är den agent som `CLAUDE.md` pekar ut, annars `.claude/agents/security.md`.
 8. **Dokumentera.**
    - Bocka av uppgiften i `plan/tasks.md`.
    - Lägg till 1–3 rader i `plan/progress.md`: vad som gjordes, beslut som togs, och allt nästa uppgift behöver veta.
    - Nya miljövariabler → `.env.example`.
-9. **Committa.** `git add` på berörda filer (inte `git add -A` i blindo) och Conventional Commits, t.ex. `feat(recipes): add create endpoint with validation`.
+9. **Committa.** `git add` på berörda filer (inte `git add -A` i blindo). Följ projektets commit-format och språk enligt `CLAUDE.md`, annars Conventional Commits, t.ex. `feat(recipes): add create endpoint with validation`. Pusha inte.
 
 ## Nya beroenden
 
