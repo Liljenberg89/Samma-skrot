@@ -15,6 +15,7 @@ Lärdomar från första installationen i ett befintligt projekt (Skissboken).
 - **Ändrat:** commit-språk och format följer `CLAUDE.md`, med Conventional Commits som standard. Lint kan vara ESLint eller oxlint.
 - **Ändrat:** CI-mallen använder `actions/checkout@v7` och `actions/setup-node@v7` med `persist-credentials: false`, och har ett förberett e2e-jobb.
 - **Rättat:** arbetsflödet i reglerna hänvisade till `/review` i stället för `/review-branch`.
+- **Rättat:** formatexemplet i `plan/tasks.md` räknades som en öppen uppgift, så loopen kunde starta på en tom lista och lägesbilden visade fel. Kryssrutor i HTML-kommentarer ignoreras nu, och mallen har inget exempel.
 
 ## 1.0.0 – 2026-11-18
 

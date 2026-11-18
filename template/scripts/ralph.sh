@@ -38,8 +38,20 @@ die() { log "$1"; exit "${2:-1}"; }
 command -v claude >/dev/null || die "Hittar inte 'claude' (Claude Code) i PATH."
 git rev-parse --git-dir >/dev/null 2>&1 || die "Inte ett git-repo."
 [ -f plan/prompt.md ] || die "plan/prompt.md saknas."
-grep -qE '^\s*- \[ \]' plan/tasks.md 2>/dev/null \
-  || { echo "Inga öppna uppgifter i plan/tasks.md. Kör /prd-to-tasks först."; exit 0; }
+# Öppna kryssrutor, utanför HTML-kommentarer (formatexempel räknas inte).
+open_tasks() {
+  [ -f plan/tasks.md ] || { echo 0; return; }
+  awk '{ line = $0
+         while (1) {
+           if (incomment) { e = index(line, "-->"); if (!e) { line = ""; break } line = substr(line, e + 3); incomment = 0 }
+           s = index(line, "<!--"); if (!s) break
+           rest = substr(line, s + 4); e = index(rest, "-->")
+           if (e) line = substr(line, 1, s - 1) substr(rest, e + 3); else { line = substr(line, 1, s - 1); incomment = 1; break }
+         }
+         if (line ~ /^[ \t]*- \[ \]/) n++ }
+       END { print n + 0 }' plan/tasks.md
+}
+[ "$(open_tasks)" -gt 0 ] || { echo "Inga öppna uppgifter i plan/tasks.md. Kör /prd-to-tasks först."; exit 0; }
 
 branch=$(git rev-parse --abbrev-ref HEAD)
 if [[ "$branch" == "main" || "$branch" == "master" ]] && [ "${RALPH_ALLOW_MAIN:-0}" != "1" ]; then

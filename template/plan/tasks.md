@@ -1,8 +1,3 @@
 # Uppgifter
 
-<!-- Fylls i av /prd-to-tasks. Format:
-
-- [ ] **T1: Kort titel**
-  - Gör: ...
-  - Klart när: ...
--->
+<!-- Fylls i av /prd-to-tasks. Formatet beskrivs i skillen. Skriv inga exempel-kryssrutor här: loopen och lägesbilden räknar varje kryssruta som en uppgift. -->
