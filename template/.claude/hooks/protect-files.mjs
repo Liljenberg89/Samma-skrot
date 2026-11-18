@@ -1,43 +1,47 @@
-// PreToolUse (Write|Edit): blockerar ändringar i filer som agenten inte ska röra.
-// Exit 2 = blockera, och stderr skickas till Claude som förklaring.
+// PreToolUse (Read|Write|Edit|MultiEdit|NotebookEdit): skyddar filer som agenten inte ska läsa eller ändra.
+// Stänger vid tvekan: trasig input eller en sökväg som inte är en sträng blockeras.
 import path from "node:path";
-import { readInput, relativeToProject } from "./lib.mjs";
+import { block, isSecretEnvFile, readInput, relativeToProject } from "./lib.mjs";
 
 const input = await readInput();
-const rel = relativeToProject(input.tool_input?.file_path);
-if (!rel || rel.startsWith("..")) process.exit(0); // utanför projektet: normal behörighetskontroll gäller
+if (input === null) block("hook-input gick inte att tolka. Försök igen.");
 
+const tool = input.tool_name ?? "";
+const raw = input.tool_input?.file_path ?? input.tool_input?.notebook_path;
+if (raw === undefined) process.exit(0);
+if (typeof raw !== "string") block("ogiltig sökväg i verktygsanropet.");
+
+const rel = relativeToProject(raw);
+if (!rel) process.exit(0);
 const base = path.posix.basename(rel);
+const lower = rel.toLowerCase();
+const isWrite = tool !== "Read";
 const allowStandardEdits = process.env.CLAUDE_STANDARD_EDIT === "1";
 
-const rules = [
-  {
-    test: () => /^\.env(\..+)?$/.test(base) && base !== ".env.example",
-    reason: `${rel} innehåller hemligheter och får inte ändras av agenten. Uppdatera .env.example och be människan ändra ${base}.`,
-  },
-  {
-    test: () => base === "package-lock.json",
-    reason: "package-lock.json redigeras inte för hand. Kör npm install/npm uninstall i stället.",
-  },
-  {
-    test: () => rel === ".git" || rel.startsWith(".git/"),
-    reason: "Filer i .git/ får inte ändras direkt. Använd git-kommandon.",
-  },
-  {
-    test: () =>
-      !allowStandardEdits &&
-      (rel.startsWith(".claude/rules/standard/") || rel.startsWith(".claude/hooks/")),
-    reason:
-      `${rel} hanteras centralt i claude-standard och skrivs över vid uppdatering. ` +
-      "Lägg projektspecifika regler i CLAUDE.md eller .claude/rules/<eget-namn>.md, " +
-      "eller ändra i claude-standard-repot och kör install.sh --update.",
-  },
-];
+// Hemligheter skyddas även utanför projektmappen, och även mot läsning.
+if (isSecretEnvFile(base)) {
+  block(`${rel} innehåller hemligheter. Agenten får varken läsa eller ändra den. Använd .env.example och be människan om värden.`);
+}
 
-for (const rule of rules) {
-  if (rule.test()) {
-    process.stderr.write(`Blockerad: ${rule.reason}\n`);
-    process.exit(2);
-  }
+if (!isWrite || rel.startsWith("..")) process.exit(0); // utanför projektet: normal behörighetskontroll
+
+if (base.toLowerCase() === "package-lock.json") {
+  block("package-lock.json redigeras inte för hand. Kör npm install/npm uninstall (kräver godkännande).");
+}
+if (lower === ".git" || lower.startsWith(".git/")) {
+  block("filer i .git/ får inte ändras direkt. Använd git-kommandon.");
+}
+if (
+  !allowStandardEdits &&
+  (lower.startsWith(".claude/rules/standard/") ||
+    lower.startsWith(".claude/hooks/") ||
+    lower === ".claude/settings.json" ||
+    lower === ".claude/.standard-manifest")
+) {
+  block(
+    `${rel} hanteras centralt i claude-standard och skrivs över vid uppdatering. ` +
+      "Lägg projektspecifika regler i CLAUDE.md eller .claude/rules/<eget-namn>.md, behörigheter i " +
+      ".claude/settings.local.json, eller ändra i claude-standard-repot och kör install.sh --update.",
+  );
 }
 process.exit(0);

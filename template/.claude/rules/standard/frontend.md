@@ -1,6 +1,9 @@
 ---
 paths:
   - "apps/web/**"
+  - "client/**"
+  - "web/**"
+  - "frontend/**"
 ---
 
 # Frontendstandard (React + Vite + TypeScript)

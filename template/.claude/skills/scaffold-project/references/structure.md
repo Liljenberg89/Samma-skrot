@@ -31,7 +31,9 @@ docker-compose.yml     (om databas)
     "test": "npm run test --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "check": "npm run typecheck && npm run lint && npm run test"
+    "format:check": "prettier --check .",
+    "check:unicode": "node scripts/check-hidden-unicode.mjs",
+    "check": "npm run format:check && npm run check:unicode && npm run typecheck && npm run lint && npm run test"
   }
 }
 ```

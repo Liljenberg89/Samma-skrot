@@ -2,6 +2,27 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 1.1.0 – 2026-11-18
+
+Lärdomar från första installationen i ett befintligt projekt (Skissboken).
+
+- **Nytt:** `.claude/.standard-exclude` för att välja bort delar av standarden per projekt. Undantagna filer installeras inte, och tas bort vid `--update`.
+- **Nytt:** projektets `CLAUDE.md` har uttryckligen företräde framför standarden, om struktur, verktyg, språk, arbetssätt och granskare.
+- **Nytt:** `scripts/check-hidden-unicode.mjs` (från Skissboken) stoppar dolda och dubbelriktade Unicode-tecken. Den körs i CI-mallen och ingår i `npm run check` i scaffold.
+- **Nytt:** `install.sh` underhåller ett eget block i projektets `.prettierignore`, så att `prettier --check` inte underkänner standardens filer.
+- **Ändrat:** `git push` är en ask-regel i stället för deny. Interaktiva sessioner kan pusha grenar efter godkännande, men loopen kan aldrig pusha.
+- **Ändrat:** backend- och frontendreglerna laddas även för `server/`, `client/`, `shared/`, `api/`, `web/`, `backend/` och `frontend/`.
+- **Ändrat:** commit-språk och format följer `CLAUDE.md`, med Conventional Commits som standard. Lint kan vara ESLint eller oxlint.
+- **Ändrat:** CI-mallen använder `actions/checkout@v7` och `actions/setup-node@v7` med `persist-credentials: false`, och har ett förberett e2e-jobb.
+- **Säkerhet (efter granskning):** snäv allow-lista med bara namngivna npm-skript. `npm install`, `ci`, `update` och `uninstall` kräver godkännande, och `npm audit fix` och `git commit --amend` är spärrade.
+- **Säkerhet:** ny hook `guard-bash.mjs` stoppar `.env` i kommandon, `git diff --no-index` och `--output`, `--ext-diff`, `--amend`, `--no-verify`, force-operationer på git, `npm audit fix`, `npx` utan `--no` och `curl`/`wget` som skickar data.
+- **Säkerhet:** `protect-files.mjs` skyddar även mot läsning av `.env`, är skiftlägesokänslig, täcker `MultiEdit` och `NotebookEdit` och stänger vid trasig input. Den skyddar också `.claude/settings.json`.
+- **Säkerhet:** `format-file.mjs` kör Prettier via node utan shell och med `--` före sökvägen. Det förhindrar kommandoinjektion på Windows och flagginjektion.
+- **Säkerhet:** `ralph.sh` vägrar starta med `.env`-filer i arbetskopian (`RALPH_ALLOW_SECRETS=1` häver), stänger av WebFetch, WebSearch och underagenter, och blockerar uppgifter som kräver säkerhetsgranskning.
+- **Rättat:** `ralph.sh` kraschade med macOS bash 3.2 (tom array med `set -u`). Gränsdetekteringen larmade fel när svaret handlade om rate limiting, och matchar nu bara CLI:ns formulering på de sista raderna.
+- **Rättat:** arbetsflödet i reglerna hänvisade till `/review` i stället för `/review-branch`.
+- **Rättat:** formatexemplet i `plan/tasks.md` räknades som en öppen uppgift, så loopen kunde starta på en tom lista och lägesbilden visade fel. Kryssrutor i HTML-kommentarer ignoreras nu, och mallen har inget exempel.
+
 ## 1.0.0 – 2026-11-18
 
 Första versionen.

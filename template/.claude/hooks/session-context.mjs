@@ -14,7 +14,8 @@ if (branch.ok) {
 
 const tasksFile = path.join(projectDir, "plan", "tasks.md");
 if (existsSync(tasksFile)) {
-  const text = readFileSync(tasksFile, "utf8");
+  // Kryssrutor i HTML-kommentarer (t.ex. formatexempel) är inte uppgifter.
+  const text = readFileSync(tasksFile, "utf8").replace(/<!--[\s\S]*?-->/g, "");
   const open = (text.match(/^\s*- \[ \]/gm) ?? []).length;
   const done = (text.match(/^\s*- \[x\]/gim) ?? []).length;
   if (open + done > 0) lines.push(`plan/tasks.md: ${done} klara, ${open} kvar.`);

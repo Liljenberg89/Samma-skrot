@@ -33,3 +33,20 @@ Kort motivering till de val som formar repot, så att du (och Claude) vet varfö
 ## 7. Loopen är konservativ som standard
 
 Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv utan commit, stoppar direkt vid veckogräns, pushar aldrig. Det är lättare att släppa på försiktigheten när du litar på flödet än att städa upp efter en loop som spårat ur.
+
+## 8. Projektet har företräde, och delar kan väljas bort
+
+**Beslut:** Projektets `CLAUDE.md` går före standarden. Delar som inte passar listas i `.claude/.standard-exclude`.
+
+**Varför:** Första riktiga installationen (Skissboken) visade att ett moget projekt redan kan vara strängare än standarden, med egna granskare, en egen beslutslogg, en annan mappstruktur och ett annat commit-språk. En standard som kräver ombyggnad för att få plats skapar bara churn. Standarden ska lyfta grundnivån, inte platta till det som redan är bättre.
+
+## 9. `git push` frågar i stället för att nekas
+
+**Varför:** Med push nekad gick det inte att arbeta med grenar och PR:er från en Claude-session. En ask-regel ger ett godkännande per push i interaktiva sessioner, medan loopen (där ingen kan godkänna) aldrig kan pusha.
+
+## 10. Djupförsvar, eftersom reglerna inte är en gräns
+
+**Varför:** Säkerhetsgranskningen av första installationen visade att `npm run *` tillsammans med filredigering i praktiken betyder godtycklig kodkörning, och att `.env` gick att läsa via `git diff --no-index` trots deny-regeln. Behörighetsregler matchar bara på kommandots början.
+
+**Beslut:** en snäv allow-lista med namngivna skript, ask för beroendeändringar, en Bash-vakt-hook (`guard-bash.mjs`) som matchar farliga mönster var som helst i kommandot, och hooks som stänger vid tvekan. Den viktigaste åtgärden är ändå organisatorisk: loopen körs i en kopia utan hemligheter, och `ralph.sh` vägrar annars.
+

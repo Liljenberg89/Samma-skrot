@@ -35,6 +35,7 @@ claude-standard/
     │   └── hooks/                         Node-skript (se nedan)
     ├── plan/                              prd.md, tasks.md, progress.md, prompt.md
     ├── scripts/ralph.sh                   loopen
+    ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
     ├── docs/adr/                          arkitekturbeslut
     └── .github/                           CI + Dependabot
 ```
@@ -134,6 +135,28 @@ Vid `--update` skrivs **bara** standardens filer över (listade i `.claude/.stan
 
 ## Anpassa per projekt
 
+**Projektets `CLAUDE.md` har alltid företräde** framför standarden, om struktur, verktyg, språk, arbetssätt och granskare. Standarden är grundnivån, inte ett tak.
+
+### Välj bort delar av standarden
+
+Lägg en fil `.claude/.standard-exclude` i projektet, **innan** du kör `install.sh`. Den innehåller en sökväg eller ett glob-mönster per rad:
+
+```gitignore
+# Projektet har egna, skräddarsydda granskare
+.claude/agents/security.md
+.claude/agents/ui-designer.md
+.claude/skills/security-check/*
+# Projektet har redan en beslutslogg i docs/beslut.md
+.claude/skills/write-adr/*
+docs/adr/*
+```
+
+Undantagna filer installeras inte. Har de installerats tidigare tas de bort vid nästa `--update`.
+
+### Prettier
+
+Har projektet en `.prettierignore` underhåller `install.sh` ett eget block där med standardens filer. Annars skulle `prettier --check` underkänna dem, eftersom de formateras av standarden och inte av projektets Prettier-inställningar.
+
 | Vill du… | Gör så här |
 |---------|-----------|
 | Beskriva projektet, domänord, avvikelser | `CLAUDE.md` |
@@ -146,10 +169,19 @@ Vid `--update` skrivs **bara** standardens filer över (listade i `.claude/.stan
 
 ## Säkerhet
 
-- Agenten kan inte läsa `.env`, inte pusha, inte köra `git reset --hard`, `git clean` eller `rm -rf` (deny-regler), och kan inte skriva i hemlighetsfiler (hook).
-- Deny-regler och hooks är skyddsräcken, inte en säkerhetsgräns. Kör aldrig `--dangerously-skip-permissions` utanför en container eller sandlåda.
-- Loopen kräver feature-branch och rent arbetsträd, och committar bara lokalt. Allt granskas av dig innan push.
-- Granska alltid diffen innan merge, särskilt efter loopkörningar.
+Hooks och behörighetsregler är **skyddsräcken, inte en säkerhetsgräns**. En agent som kan redigera filer och köra tester kan i princip köra vilken kod som helst. Därför gäller:
+
+- **Kör loopen i en kopia utan riktiga hemligheter**, till exempel en separat klon, en container eller en devcontainer. `ralph.sh` vägrar starta om den hittar `.env`-filer, om du inte sätter `RALPH_ALLOW_SECRETS=1`.
+- **Snäv allow-lista:** bara namngivna npm-skript (`check`, `typecheck`, `lint`, `test` …) körs utan att fråga. Andra skript, som `npm run worker`, frågar först, och i loopen nekas de.
+- **Beroenden:** `npm install`, `npm ci`, `npm update` och `npm uninstall` kräver godkännande. `npm audit fix` är spärrat. `npx` måste köras med `--no`, så att inget laddas ner.
+- **Git:** `git push` kräver godkännande varje gång, och loopen kan aldrig pusha. `--amend`, `--no-verify`, force-operationer, `reset --hard` och `clean` är spärrade.
+- **Hemligheter:** `.env`-filer (utom `.env.example`) kan varken läsas, skrivas eller nämnas i Bash-kommandon. Det gäller alla skiftlägen, så `.ENV` på Windows och macOS stoppas också. `git diff --no-index` och `--output`, som kan gå runt skyddet, är spärrade.
+- **Loopen** har ingen tillgång till webben (WebFetch, WebSearch) eller till underagenter. Uppgifter märkta `Säkerhetsgranskning: ja` görs aldrig i loopen. De blockeras och görs interaktivt med projektets säkerhetsgranskare.
+- **Hooks stänger vid tvekan:** trasig input blockerar i stället för att släppa igenom. Prettier körs utan shell och med `--`, så att ett filnamn aldrig kan bli ett kommando eller en flagga.
+- `scripts/check-hidden-unicode.mjs` stoppar osynliga och dubbelriktade Unicode-tecken ("Trojan Source"), som kan dölja kod eller instruktioner till en AI.
+- Kör aldrig `--dangerously-skip-permissions` utanför en container. Granska alltid diffen innan merge.
+
+Hooks använder exec-formen (`command` + `args`), som kräver en aktuell Claude Code. Kör `claude update` om hooks inte verkar köras.
 
 ## Krav
 
