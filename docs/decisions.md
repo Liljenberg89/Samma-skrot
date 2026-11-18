@@ -1,0 +1,35 @@
+# Designbeslut för claude-standard
+
+Kort motivering till de val som formar repot, så att du (och Claude) vet varför det ser ut som det gör innan något ändras.
+
+## 1. Kopieras in i varje projekt, distribueras inte som plugin
+
+**Beslut:** `install.sh` kopierar in `.claude/` och några projektfiler. Uppdatering sker med `--update`.
+
+**Varför:** Filerna committas i varje projekt och fungerar därför överallt: i terminalen, i desktop-appen, i `claude -p` (loopen) och i molnsessioner på claude.ai/code. Plugins från lokala inställningar laddas inte i molnsessioner, och plugin-skills får prefix (`/standard:grill-me`). Regler (`.claude/rules/`) och `CLAUDE.md` kan inte heller levereras av ett plugin. Kopiering gör också varje projekts version av standarden synlig i git.
+
+**Nackdel:** Uppdateringar måste köras per projekt. Det hanteras med manifest och versionsstämpel. Om du får många projekt eller ett team kan skills och agenter flyttas till ett plugin, medan regler och hooks ligger kvar som kopior.
+
+## 2. Regler i `.claude/rules/standard/`, inte en stor CLAUDE.md
+
+**Varför:** Claude Code laddar regelfiler automatiskt, och de med `paths` laddas bara när Claude läser filer i det området (backend- eller frontendregler). Det sparar kontext och användning, vilket spelar roll på Pro. `CLAUDE.md` förblir projektets egen, kort och säker att redigera.
+
+## 3. Hooks i Node, exec-form
+
+**Varför:** Node finns alltid i de här projekten, fungerar på Mac, Linux och Windows och behöver inte `jq`. Exec-form (`command` + `args`) undviker skal-quoting av sökvägar.
+
+## 4. Kvalitetsgrind i Stop-hooken: typecheck + lint, inte tester
+
+**Varför:** Stop körs efter varje svar. Typecheck och lint är snabba och fångar det mesta som agenter slarvar med. Tester körs i `/implement-task`, före varje commit och i CI. Grinden körs bara när kodfiler har ocommittade ändringar och respekterar `stop_hook_active` för att undvika oändliga loopar.
+
+## 5. Läsande granskare, skrivande specialister
+
+**Varför:** `architect`, `security` och `reviewer` har inga skrivverktyg. En granskare som också fixar tappar oberoendet och gör diffen svår att följa. Specialisterna (`backend`, `frontend`, `database`, `ui-designer`, `devops`, `test-writer`) får skriva inom sitt område.
+
+## 6. Namn som inte krockar med inbyggda kommandon
+
+`/review-branch` och `/security-check` i stället för `/review` och `/security-review`, som finns inbyggt i Claude Code.
+
+## 7. Loopen är konservativ som standard
+
+Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv utan commit, stoppar direkt vid veckogräns, pushar aldrig. Det är lättare att släppa på försiktigheten när du litar på flödet än att städa upp efter en loop som spårat ur.
