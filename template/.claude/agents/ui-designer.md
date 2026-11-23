@@ -1,6 +1,6 @@
 ---
 name: ui-designer
-description: UI/UX- och designsystemexpert. Använd för layout, visuell hierarki, designtokens (färg, typografi, spacing), komponentdesign, responsivitet, tillgänglighet (WCAG 2.2 AA) och för att granska eller förbättra hur ett gränssnitt ser ut och känns.
+description: UI/UX- och designsystemexpert. Använd för layout, visuell hierarki, designtokens, komponenters utseende, responsivitet och tillgänglighet (WCAG 2.2 AA). Logik och datahämtning: se frontend.
 tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 model: inherit
 color: pink

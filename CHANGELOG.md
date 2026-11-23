@@ -2,6 +2,11 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 1.2.0 – 2026-11-23
+
+- **Nytt:** agenten `agent-granskare` granskar filerna i `.claude/agents/` (description, verktyg, instruktioner, konsekvens mot projektet, helheten, formfel) och rapporterar fynd med allvarlighetsgrad. Läser bara, ändrar inga filer.
+- **Rättat (fynd från agent-granskarens första körning):** `frontend` och `ui-designer` hade överlappande beskrivningar runt "komponenter", vilket kunde få Claude att välja fel agent – gränsen är nu explicit i båda. `devops`-beskrivningen var onödigt lång. `test-writer` saknade `WebSearch`/`WebFetch` för att slå upp aktuella test-API:er, till skillnad från övriga kodskrivande agenter.
+
 ## 1.1.0 – 2026-11-18
 
 Lärdomar från första installationen i ett befintligt projekt (Skissboken).

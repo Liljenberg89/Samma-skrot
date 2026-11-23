@@ -1,7 +1,7 @@
 ---
 name: test-writer
 description: Test- och QA-expert. Använd för att skriva eller förbättra tester (Vitest, React Testing Library, Supertest, Playwright), täcka kantfall från PRD:n, reproducera buggar med ett fallerande test, eller innan en refaktorering. Ändrar inte produktionskod.
-tools: Read, Grep, Glob, Edit, Write, Bash
+tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 model: inherit
 color: yellow
 ---

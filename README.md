@@ -53,6 +53,7 @@ claude-standard/
 | `test-writer` | Vitest, RTL, Supertest, Playwright, kantfall | bara tester |
 | `devops` | CI, Docker, config, Node-versioner, Dependabot | ja |
 | `reviewer` | slutgranskning mot PRD och standard | nej |
+| `agent-granskare` | granskar agenterna i `.claude/agents/` | nej |
 
 Claude delegerar automatiskt utifrån agentens beskrivning. Du kan också be om en agent uttryckligen: *"Använd ui-designer för att se över inställningssidan"* eller `@agent-security`.
 
