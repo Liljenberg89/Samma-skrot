@@ -2,6 +2,15 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 2.0.0 – 2026-11-23
+
+Lärdomar från Skissboken: tumregeln "delegera när det passar" räckte inte för regler som faktiskt alltid måste följas.
+
+- **Nytt (kräver ett manuellt steg i befintliga projekt):** `CLAUDE.md`-mallen har två nya avsnitt: "Regler som aldrig bryts" (de få undantagslösa reglerna i projektet, t.ex. kring personuppgifter, betalning eller säkerhet) och "Agenter" (vilka granskare som **måste** köras innan en PR öppnas, för vilka ändringar). `install.sh` skriver aldrig över en projekts `CLAUDE.md`, så befintliga projekt får **inte** avsnitten automatiskt. Lägg till dem för hand: kopiera de två rubrikerna (och gärna platshållartexten) från `template/CLAUDE.md` i claude-standard till projektets `CLAUDE.md`, eller skriv dem själv i samma stil.
+- **Ändrat:** `/scaffold-project` frågar nu om projektets orubbliga regler och om inloggning/betalning, föreslår granskare utifrån svaren (t.ex. `security` vid inloggning eller betalning) och fyller i båda de nya avsnitten.
+- **Ändrat:** `/grill-me` påminner om att väva in `CLAUDE.md`:s "Regler som aldrig bryts" i besluten under den icke-funktionella genomgången.
+- **Ändrat:** "Expertagenter"-avsnittet i `general.md` säger nu uttryckligen att `CLAUDE.md`:s avsnitt "Agenter" gäller **före** standardens allmänna "delegera när det passar". `implement-task`, `/review-branch` och `reviewer`-agenten pekar nu på det avsnittet i stället för ett generellt "enligt CLAUDE.md".
+
 ## 1.2.0 – 2026-11-23
 
 - **Nytt:** agenten `agent-granskare` granskar filerna i `.claude/agents/` (description, verktyg, instruktioner, konsekvens mot projektet, helheten, formfel) och rapporterar fynd med allvarlighetsgrad. Läser bara, ändrar inga filer.

@@ -29,7 +29,7 @@ Idén att utgå från: $ARGUMENTS
 - **API:** operationer, in- och utdata, felfall.
 - **UI:** vyer, flöden, tillstånd (laddar, tomt, fel), mobil.
 - **Kantfall:** radering, dubbletter, samtidighet, gränser och stora mängder.
-- **Icke-funktionellt:** prestanda, säkerhet, personuppgifter (GDPR), tillgänglighet.
+- **Icke-funktionellt:** prestanda, säkerhet, personuppgifter (GDPR), tillgänglighet. Kolla `CLAUDE.md`:s "Regler som aldrig bryts" och väv in dem i besluten.
 - **Avvikelser** från `.claude/rules/standard/`, och varför.
 - **Klart när:** acceptanskriterier som går att testa.
 

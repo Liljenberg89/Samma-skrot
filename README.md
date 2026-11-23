@@ -110,6 +110,8 @@ Avsluta med:
 /review-branch
 /security-check        # om featuren rör inloggning, behörighet, betalning eller personuppgifter
 ```
+Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
+
 Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt.
 
 ## Loopen på Pro-planen
@@ -161,6 +163,7 @@ Har projektet en `.prettierignore` underhåller `install.sh` ett eget block där
 | Vill du… | Gör så här |
 |---------|-----------|
 | Beskriva projektet, domänord, avvikelser | `CLAUDE.md` |
+| Ange orubbliga regler eller vilka granskare som är obligatoriska | `CLAUDE.md`, avsnitten "Regler som aldrig bryts" och "Agenter" |
 | Lägga till regler bara för det här projektet | `.claude/rules/<eget-namn>.md` (gärna med `paths:`) |
 | Lägga till en egen skill eller agent | `.claude/skills/<eget-namn>/`, `.claude/agents/<eget-namn>.md` |
 | Avvika från stacken | Skriv det i `CLAUDE.md` + `/write-adr` |

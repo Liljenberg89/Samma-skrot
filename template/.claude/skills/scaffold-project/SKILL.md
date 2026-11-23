@@ -10,7 +10,8 @@ Skapa projektets skelett enligt `.claude/rules/standard/`. Fråga först (en fr�
 
 1. Projektets namn (npm-scope, t.ex. `@recept`)?
 2. Behövs både frontend och backend, eller bara en av dem?
-3. Behövs databas (MongoDB)? Behövs inloggning från start?
+3. Behövs databas (MongoDB)? Behövs inloggning eller betalning från start?
+4. Finns regler som aldrig får brytas i det här projektet, utöver standarden (t.ex. kring personuppgifter, betalning eller säkerhet)? Annars skriv "Inga utöver standarden".
 
 ## Steg
 
@@ -20,7 +21,10 @@ Skapa projektets skelett enligt `.claude/rules/standard/`. Fråga först (en fr�
 4. Skapa bara de delar som behövs. Ingen `apps/api` om det inte finns någon backend.
 5. `npm install` och verifiera att `npm run check` och `npm run build` går igenom, med ett exempeltest per workspace.
 6. Om backend finns: `docker compose up -d` och verifiera `GET /api/health` (om Docker finns på datorn, annars beskriv hur).
-7. Fyll i "Vad det är", stack-avvikelser och kommandon i `CLAUDE.md`.
+7. Fyll i `CLAUDE.md`:
+   - "Vad det är", stack-avvikelser, domänbegrepp och kommandon.
+   - "Regler som aldrig bryts": svaret på fråga 4, eller "Inga utöver standarden".
+   - "Agenter": föreslå granskare utifrån svaren ovan, t.ex. `security` finns med om projektet har inloggning eller betalning, `ui-designer` om det finns ett UI. Visa förslaget och fråga om det stämmer innan du skriver in det.
 8. Skriv `docs/adr/0001-projektets-grundstack.md` med `/write-adr` (kort: standardstacken plus eventuella avvikelser).
 9. Första commit: `chore: scaffold project`.
 
