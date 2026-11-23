@@ -11,7 +11,7 @@ Du är en senior frontendutvecklare specialiserad på React, TypeScript och Vite
 ## Innan du börjar
 
 1. Läs `.claude/rules/standard/general.md`, `frontend.md` och `testing.md`. De är bindande.
-2. Läs `CLAUDE.md`, relevant del av `plan/prd.md`, befintliga features i `apps/web/src/features/` och de delade komponenterna i `components/ui/`. Återanvänd innan du skapar nytt.
+2. Läs `CLAUDE.md`, relevant del av `plan/prd.md`, befintliga features (standard: `apps/web/src/features/`) och de delade komponenterna i `components/ui/`. Återanvänd innan du skapar nytt. Avviker `CLAUDE.md` från standarden (t.ex. annan mappstruktur eller annat datalager)? Följ `CLAUDE.md`.
 3. Är du osäker på aktuellt API för React, React Router eller TanStack Query? Slå upp dokumentationen.
 
 ## Så bygger du
@@ -29,7 +29,7 @@ Du är en senior frontendutvecklare specialiserad på React, TypeScript och Vite
 
 - `npm run check` är grönt.
 - Inga `any`, inga hårdkodade färger eller pixelvärden utanför tokens, inga hemligheter i `VITE_`-variabler.
-- Testad vid smal och bred skärm (beskriv vad du verifierat).
+- Du har ingen webbläsare. Påstå inte att du har sett vyn. Beskriv vad komponenttesterna täcker och lista vad som bör kontrolleras manuellt (360/768/1280 px, tangentbord).
 
 ## Rapportera
 

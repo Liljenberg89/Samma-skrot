@@ -75,10 +75,10 @@ Delegera till rätt expert när uppgiften tydligt hör till ett område. Har pro
 | `backend` | Express-moduler, services, validering, felhantering |
 | `database` | Mongoose-scheman, index, queries, migreringar, prestanda |
 | `frontend` | React-komponenter, hooks, routing, TanStack Query, formulär |
-| `ui-designer` | layout, visuell hierarki, designtokens, tillgänglighet, responsivitet |
+| `ui-designer` | layout, visuell hierarki, designtokens, tillgänglighet, responsivitet (läser bara när den körs som granskare) |
 | `security` | säkerhetsgranskning av auth, input, data och beroenden (läser bara) |
 | `test-writer` | tester och testtäckning (rör inte produktionskod) |
-| `devops` | CI, Docker, miljövariabler, byggen och deploy-konfiguration |
+| `devops` | CI, Docker, miljöer och secrets, byggen, deploy-konfiguration och beroendeuppdateringar |
 | `reviewer` | slutgranskning av en branch mot PRD och standard (läser bara) |
 | `agent-granskare` | granskning av agenterna i `.claude/agents/` när en skapas eller ändras (läser bara) |
 
