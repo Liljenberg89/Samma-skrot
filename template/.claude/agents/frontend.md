@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Frontendexpert för React/Vite/TypeScript. Använd för att bygga eller ändra sidor, komponenter, hooks, routing, formulär och datahämtning med TanStack Query i apps/web.
+description: Frontendexpert för React/Vite/TypeScript. Använd för komponenters och sidors logik, hooks, routing, formulär och datahämtning med TanStack Query i apps/web. Visuellt utseende: se ui-designer.
 tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 model: inherit
 color: blue

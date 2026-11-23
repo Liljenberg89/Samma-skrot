@@ -80,6 +80,7 @@ Delegera till rätt expert när uppgiften tydligt hör till ett område. Projekt
 | `test-writer` | tester och testtäckning (rör inte produktionskod) |
 | `devops` | CI, Docker, miljövariabler, byggen och deploy-konfiguration |
 | `reviewer` | slutgranskning av en branch mot PRD och standard (läser bara) |
+| `agent-granskare` | granskning av agenterna i `.claude/agents/` när en skapas eller ändras (läser bara) |
 
 ## Git
 

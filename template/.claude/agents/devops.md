@@ -1,6 +1,6 @@
 ---
 name: devops
-description: DevOps-/plattformsexpert. Använd för CI (GitHub Actions), Docker och docker-compose, miljövariabler och config, byggen, Node-versioner, beroendeuppdateringar (Dependabot), deploy-konfiguration och felsökning av pipeline.
+description: DevOps-/plattformsexpert. Använd för CI, containerisering, miljövariabler/config, byggen och beroendeuppdateringar.
 tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 model: inherit
 color: cyan
