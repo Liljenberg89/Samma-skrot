@@ -50,3 +50,11 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Beslut:** en snäv allow-lista med namngivna skript, ask för beroendeändringar, en Bash-vakt-hook (`guard-bash.mjs`) som matchar farliga mönster var som helst i kommandot, och hooks som stänger vid tvekan. Den viktigaste åtgärden är ändå organisatorisk: loopen körs i en kopia utan hemligheter, och `ralph.sh` vägrar annars.
 
+## 11. `CLAUDE.md` har fasta avsnitt för orubbliga regler och obligatoriska granskare, och de går före standardens allmänna delegering
+
+**Beslut:** `template/CLAUDE.md` har två namngivna avsnitt: "Regler som aldrig bryts" (de få undantagslösa reglerna i projektet) och "Agenter" (vilka granskare som måste köras innan en PR öppnas, för vilka ändringar). Säger `CLAUDE.md`:s "Agenter"-avsnitt något, gäller det före `general.md`:s "delegera till rätt expert när uppgiften tydligt hör till ett område".
+
+**Varför:** Erfarenheten från Skissboken (se beslut 8) visade att "delegera när det passar" är en tumregel, inte en garanti – en agent med tidspress kan rationalisera bort en granskning som bara "brukar" köras. Ett namngivet, läsbart avsnitt i projektets egen fil gör de obligatoriska granskningarna svåra att missa, och ger något konkret att peka på i en PR och vid kodgranskning.
+
+**Nackdel:** `install.sh` uppdaterar aldrig en projekts `CLAUDE.md` (se beslut 1 och 8), så befintliga projekt får inte avsnitten automatiskt och måste lägga till dem för hand (se CHANGELOG 2.0.0).
+

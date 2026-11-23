@@ -19,7 +19,7 @@ Uppgift att göra: $ARGUMENTS (om tomt: den första ej avbockade i `plan/tasks.m
 5. **Implementera** det minsta som får testerna gröna och följer standarden.
 6. **Verifiera.** Kör `npm run check`. Fixa tills allt är grönt. Försvaga, skippa eller ta aldrig bort tester, och stäng inte av lint-regler eller använd `any` för att bli grön.
 7. **Säkerhet.** Har uppgiften raden `Säkerhetsgranskning: ja`, eller rör den auth, behörighet, betalning eller personuppgifter? Då krävs en oberoende granskning, inte en självgranskning:
-   - **Interaktivt:** låt projektets säkerhetsgranskare läsa ändringarna innan commit. Det är den agent som `CLAUDE.md` pekar ut, annars `security`. Rätta fynden eller skriv i `progress.md` varför de inte rättas.
+   - **Interaktivt:** låt projektets säkerhetsgranskare läsa ändringarna innan commit. Det är den agent som `CLAUDE.md`:s avsnitt "Agenter" pekar ut, annars `security`. Rätta fynden eller skriv i `progress.md` varför de inte rättas.
    - **I ralph-loopen** (utan människa): **påbörja inte** uppgiften. Skriv `## BLOCKERAD` i `progress.md` med texten "Uppgift Tn kräver säkerhetsgranskning och görs interaktivt" och avsluta med `<BLOCKERAD>`.
 8. **Dokumentera.**
    - Bocka av uppgiften i `plan/tasks.md`.

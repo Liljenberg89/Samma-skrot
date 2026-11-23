@@ -62,12 +62,12 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 2. `/write-prd`: skriv `plan/prd.md`.
 3. `/prd-to-tasks`: små vertikala uppgifter i `plan/tasks.md`.
 4. `/implement-task` en i taget, eller `./scripts/ralph.sh`.
-5. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektet egna granskare enligt `CLAUDE.md` används de.
+5. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektets `CLAUDE.md` ett avsnitt "Agenter", gäller de granskare som anges där.
 6. Större tekniska beslut: `/write-adr`, eller projektets egen beslutslogg om `CLAUDE.md` anger en sådan.
 
 ## Expertagenter (`.claude/agents/`)
 
-Delegera till rätt expert när uppgiften tydligt hör till ett område. Projektet kan ha valt bort någon av dessa eller ha egna granskare i stället. Se `CLAUDE.md` och använd de agenter som faktiskt finns.
+Delegera till rätt expert när uppgiften tydligt hör till ett område. Har projektets `CLAUDE.md` ett avsnitt "Agenter"? Det gäller **före** den allmänna regeln här: de granskare som listas där som obligatoriska för en viss typ av ändring körs alltid innan en PR öppnas, oavsett vad tabellen nedan föreslår. Projektet kan också ha valt bort någon av agenterna nedan eller ha egna granskare i stället. Se `CLAUDE.md` och använd de agenter som faktiskt finns.
 
 | Agent | Använd för |
 |-------|-----------|

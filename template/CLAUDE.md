@@ -10,6 +10,14 @@
 
 _En till två meningar: vad projektet gör och för vem._
 
+## Regler som aldrig bryts
+
+_De få regler som gäller utan undantag, t.ex. kring personuppgifter, betalning eller säkerhet. Skriv "Inga utöver standarden" om inga tillkommer._
+
+- Exempel: "Lösenord lagras aldrig i klartext, inte heller i loggar eller felmeddelanden."
+
+Vill du bryta mot en regel? Säg det och fråga först.
+
 ## Avvikelser från standarden
 
 _T.ex. "ingen backend", "PostgreSQL i stället för MongoDB (se docs/adr/0002)". Skriv "Inga" om inga._
@@ -17,6 +25,13 @@ _T.ex. "ingen backend", "PostgreSQL i stället för MongoDB (se docs/adr/0002)".
 ## Domänbegrepp
 
 _Ord som betyder något speciellt i det här projektet, t.ex. "Recept = …, Samling = …"._
+
+## Agenter
+
+_Vilka agenter som används till vad, och vilka granskare som **måste** köras innan en PR öppnas, för vilka sorters ändringar. Rätta fynden, eller skriv i PR:en varför de inte rättas._
+
+- `security` för allt som rör inloggning, betalning, personuppgifter eller beroenden.
+- `ui-designer` för allt som syns på sidan.
 
 ## Lokalt
 
