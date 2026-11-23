@@ -18,8 +18,9 @@ Standard: alla filer i `.claude/agents/` i projektet. Gäller uppdraget en eller
 
 - Giltiga fält: `name`, `description` (båda obligatoriska), `tools`, `disallowedTools`, `model`, `permissionMode`, `maxTurns`, `autoCompactWindow`, `skills`, `mcpServers`, `hooks`, `memory`, `background`, `omitClaudeMd`, `effort`, `isolation`, `color`, `initialPrompt`, `experimental`. Alla är camelCase. Ett felstavat eller okänt fält ger **inget fel** – det tystas ner och ignoreras.
 - `description` styr när Claude **automatiskt** väljer agenten. Alla agenters beskrivningar ligger i kontext i varje session (inte bara när agenten körs) – vid sammanlagt över 15 000 tokens visas en varning vid start. Detaljer hör hemma i agentens kropp (som bara laddas när agenten körs), inte i `description`.
-- `tools` ärver alla verktyg om fältet saknas. Anges det, använd kommaseparerad sträng eller YAML-lista. Om *inget* namn i listan matchar ett verktyg startar agenten inte alls.
-- `model: inherit` köper modellen från den som startade agenten (huvudsessionen, eller den agent som spawnat en nästlad agent).
+- `tools` ärver alla verktyg om fältet saknas. Anges det, använd kommaseparerad sträng eller YAML-lista. Om *inget* namn i listan matchar ett verktyg startar agenten normalt inte, utan ger ett fel som namnger posterna.
+- `model` accepterar `sonnet`, `opus`, `haiku`, `fable`, ett fullständigt modell-id (t.ex. `claude-opus-5-5`) eller `inherit`. `inherit` ärver modellen från den som startade agenten (huvudsessionen, eller den agent som spawnat en nästlad agent).
+- `Bash` kan skriva filer (`sed -i`, `>`). En läsande agent med `Bash` hålls alltså läsande av sina instruktioner, inte av verktygslistan.
 
 Läs sedan projektets `CLAUDE.md` och eventuella `.claude/rules/*.md` för att lära dig den **faktiska** stacken, strukturen och arbetssättet i just det här projektet. Anta inte att det är `apps/web`/`apps/api`/MongoDB – det gäller claude-standards egna mallprojekt, inte nödvändigtvis det projekt du står i.
 

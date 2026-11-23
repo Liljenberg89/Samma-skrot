@@ -26,6 +26,10 @@ Kort motivering till de val som formar repot, så att du (och Claude) vet varfö
 
 **Varför:** `architect`, `security` och `reviewer` har inga skrivverktyg. En granskare som också fixar tappar oberoendet och gör diffen svår att följa. Specialisterna (`backend`, `frontend`, `database`, `ui-designer`, `devops`, `test-writer`) får skriva inom sitt område.
 
+`ui-designer` har två roller, eftersom `CLAUDE.md`-mallen pekar ut den som obligatorisk granskare för allt som syns. När den körs som granskare ändrar den inga filer och svarar i ett fast format.
+
+**Begränsning:** de läsande agenterna har `Bash`, och `Bash` kan skriva filer. Det är alltså instruktionen "ändrar inga filer" som håller dem läsande, inte verktygslistan.
+
 ## 6. Namn som inte krockar med inbyggda kommandon
 
 `/review-branch` och `/security-check` i stället för `/review` och `/security-review`, som finns inbyggt i Claude Code.

@@ -2,6 +2,18 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 2.0.1 – 2026-11-23
+
+Fynd från en ny genomgång av agenterna med agent-granskarens checklista.
+
+- **Rättat:** `ui-designer` var obligatorisk granskare enligt `CLAUDE.md`-mallen men fick också implementera sina förslag. Den har nu två roller: som granskare ändrar den inga filer och svarar i ett fast format.
+- **Rättat:** `frontend` och `ui-designer` bad agenten verifiera vyn vid olika skärmbredder, men agenten har ingen webbläsare. Nu räknas kontrasten ut från tokens, och visningsbredderna listas för manuell kontroll.
+- **Rättat:** `security` och `database` sa att `sanitizeFilter` "är på" i stället för att be agenten kontrollera det. `security` kontrollerar nu också `CLAUDE.md`:s "Regler som aldrig bryts".
+- **Ändrat:** `architect`, `backend`, `database`, `devops`, `frontend`, `security` och `ui-designer` följer uttryckligen `CLAUDE.md` när projektet avviker från standardens stack. `architect`s mall förutsätter inte längre Mongoose.
+- **Ändrat:** gränsen mellan `backend` (config-koden) och `devops` (miljöer, secrets, deploy) är tydlig i båda beskrivningarna. `devops`-beskrivningen och tabellen i `general.md` stämmer nu överens.
+- **Ändrat:** `backend` pekar på `.claude/agents/database.md` i stället för att "konsultera" en agent som den inte kan starta. `database` och `devops` har fått kontroll- och rapportavsnitt. `test-writer` får ändra testinfrastruktur och kör E2E med `npm run e2e`. `reviewer` noterar vilka obligatoriska granskare ändringen kräver.
+- **Ändrat:** `agent-granskare` har giltiga värden för `model`, rättat ordval och en notering om att `Bash` kan skriva filer.
+
 ## 2.0.0 – 2026-11-23
 
 Lärdomar från Skissboken: tumregeln "delegera när det passar" räckte inte för regler som faktiskt alltid måste följas.

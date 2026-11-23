@@ -104,6 +104,7 @@ apps/api/
     middleware/notFound.ts
     modules/health/health.routes.ts   GET /api/health → { ok: true, db: "up" | "down" }
     modules/health/health.test.ts
+    migrations/       (skapas vid första migreringen) idempotenta skript, YYYY-MM-DD-<namn>.ts
     test/setup.ts     mongodb-memory-server: starta före alla, töm samlingar efter varje, stoppa efter alla
 ```
 Beroenden: `express`, `mongoose`, `zod`, `helmet`, `cors`, `express-rate-limit`, `pino`, `pino-http`, `@<projekt>/shared`.
