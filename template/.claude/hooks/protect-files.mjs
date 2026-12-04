@@ -28,6 +28,9 @@ if (!isWrite || rel.startsWith("..")) process.exit(0); // utanför projektet: no
 if (base.toLowerCase() === "package-lock.json") {
   block("package-lock.json redigeras inte för hand. Kör npm install/npm uninstall (kräver godkännande).");
 }
+if (lower === ".claude/trusted-packages.local.json") {
+  block("listan över betrodda paket redigeras bara av människan. Föreslå ändringen i stället.");
+}
 if (lower === ".git" || lower.startsWith(".git/")) {
   block("filer i .git/ får inte ändras direkt. Använd git-kommandon.");
 }
@@ -36,6 +39,7 @@ if (
   (lower.startsWith(".claude/rules/standard/") ||
     lower.startsWith(".claude/hooks/") ||
     lower === ".claude/settings.json" ||
+    lower === ".claude/trusted-packages.json" ||
     lower === ".claude/.standard-manifest")
 ) {
   block(

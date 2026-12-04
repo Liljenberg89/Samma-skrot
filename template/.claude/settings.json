@@ -16,6 +16,7 @@
       "Bash(npm test -w *)",
       "Bash(npm ls *)",
       "Bash(npm view *)",
+      "Bash(node .claude/hooks/package-report.mjs *)",
       "Bash(npm audit --omit=dev)",
       "Bash(npm audit --omit=dev --audit-level=*)",
       "Bash(npx --no vitest *)",
@@ -36,9 +37,6 @@
     "ask": [
       "Bash(git push)",
       "Bash(git push *)",
-      "Bash(npm install*)",
-      "Bash(npm i *)",
-      "Bash(npm ci*)",
       "Bash(npm uninstall *)",
       "Bash(npm update*)"
     ],
@@ -97,6 +95,24 @@
             "type": "command",
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-bash.mjs"],
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-npm.mjs"],
+            "timeout": 60,
+            "statusMessage": "Kontrollerar npm-paket…"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-agent.mjs"],
             "timeout": 10
           }
         ]

@@ -26,17 +26,21 @@ MAX_STALLS=${RALPH_MAX_STALLS:-2}
 LOG=plan/ralph.log
 
 # Verktyg som loopen får använda utan att fråga. Allow-reglerna i .claude/settings.json läggs till av
-# Claude Code, och deny/ask-reglerna och hooks (guard-bash, protect-files) gäller också. Ask betyder
+# Claude Code, och deny/ask-reglerna och hooks (guard-bash, guard-npm, protect-files) gäller också. Ask betyder
 # "nekas" här, eftersom ingen kan svara. Håll listan snäv: bara de npm-skript som behövs för att verifiera.
-ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep,\
+# npm install styrs av guard-npm: granskade, betrodda paket installeras, allt annat nekas och loopen blockerar.
+# Agent(security) behövs för beroendegranskningen. guard-agent stoppar alla andra underagenter (CLAUDE_RALPH=1).
+ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep,Agent(security),\
+Bash(npm view *),Bash(node .claude/hooks/package-report.mjs *),\
 Bash(npm run check),Bash(npm run typecheck),Bash(npm run lint),Bash(npm run format),\
 Bash(npm run format:check),Bash(npm run check:unicode),Bash(npm run build),\
 Bash(npm test),Bash(npm test -- *),Bash(npm test -w *),\
 Bash(npx --no vitest *),Bash(npx --no tsc *),Bash(npx --no prettier *),\
 Bash(git status),Bash(git status *),Bash(git diff),Bash(git diff *),Bash(git log *),Bash(git show *),\
 Bash(git add *),Bash(git commit *)"
-# Ingen nätverksåtkomst, inga underagenter (de skulle ärva samma frihet utan tillsyn).
-DISALLOWED_TOOLS="WebFetch,WebSearch,Agent,Task"
+# Ingen webbåtkomst. Underagenter: bara security (se ovan och guard-agent.mjs).
+DISALLOWED_TOOLS="WebFetch,WebSearch"
+export CLAUDE_RALPH=1
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
 die() { log "$1"; exit "${2:-1}"; }

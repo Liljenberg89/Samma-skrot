@@ -2,6 +2,16 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 2.1.0 – 2026-12-04
+
+npm-installationer stoppade loopen och bad om godkännande utan att säga vad som skulle laddas ner.
+
+- **Nytt:** npm-vakten (`.claude/hooks/guard-npm.mjs`) granskar varje `npm install`, `npm ci`, `npm exec`, `npm create` och `npm update`. Nya paket måste först godkännas av `security`-agenten i samma session. Paket på den nya listan `.claude/trusted-packages.json` installeras sedan utan fråga, om versionen är minst 7 dagar gammal, saknar installationsskript och har samma utgivare som förra versionen. Allt annat frågar användaren, med en sammanfattning av vad som laddas ner och varför det inte godkändes automatiskt.
+- **Nytt:** `.claude/hooks/package-report.mjs` hämtar paketfakta, kontrollerar checksumman och söker i paketets kod efter misstänkta mönster, utan att köra något. `security`-agenten har fått ett avsnitt om beroendegranskning och ett fast svarsformat som vakten läser.
+- **Nytt:** projekt kan lägga egna betrodda paket i `.claude/trusted-packages.local.json`. Agenten kan inte ändra någon av listorna.
+- **Ändrat:** ask-reglerna för `npm install`, `npm i` och `npm ci` är borttagna ur `settings.json`, eftersom en ask-regel alltid frågar även när en hook godkänt. Vakten har tagit över. `npm update` nekas nu, och `npm exec` utan `--no` nekas som `npx`.
+- **Ändrat:** loopen får starta `security`-agenten (för beroendegranskning) men inga andra underagenter (`guard-agent.mjs`, `CLAUDE_RALPH=1`). Godkända, betrodda paket installeras i loopen. Övriga gör att loopen blockerar med vaktens sammanfattning.
+
 ## 2.0.1 – 2026-11-23
 
 Fynd från en ny genomgång av agenterna med agent-granskarens checklista.

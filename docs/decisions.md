@@ -62,3 +62,10 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Nackdel:** `install.sh` uppdaterar aldrig en projekts `CLAUDE.md` (se beslut 1 och 8), så befintliga projekt får inte avsnitten automatiskt och måste lägga till dem för hand (se CHANGELOG 2.0.0).
 
+## 12. Beroenden går genom en vakt, inte genom en ask-regel
+
+**Beslut:** `guard-npm.mjs` avgör alla npm-kommandon som laddar ner kod. Nya paket kräver ett `GODKÄND` från `security`-agenten, som vakten läser i sessionens transkript. Betrodda paket som uppfyller vaktens krav installeras utan fråga. Övriga frågar användaren med en sammanfattning.
+
+**Varför:** ask-regeln frågade utan att säga vad som skulle laddas ner, och den stoppade även självklara paket. En ask-regel i `settings.json` frågar alltid, även när en hook svarat "allow", så den måste bort för att vakten ska kunna godkänna något. Vakten stänger vid tvekan: fel, okända flaggor och nätverksproblem blir en fråga, aldrig ett tyst godkännande.
+
+**Begränsningar:** utlåtandet är modellens bedömning, inte en garanti, och paketens egna beroenden granskas inte ett och ett. Åldersgränsen på 7 dagar, kravet på samma utgivare och förbudet mot installationsskript i den automatiska vägen finns för att kapade versioner av välkända paket är den realistiska risken. Vakten matchar transkriptets format (`tool_use`/`tool_result` med `subagent_type`). Ändras formatet hittar vakten inga utlåtanden och nekar, vilket är säkert men stoppar arbetet.
