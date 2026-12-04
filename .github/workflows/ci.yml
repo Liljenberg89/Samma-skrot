@@ -31,6 +31,7 @@ jobs:
         run: node template/scripts/check-hidden-unicode.mjs
 
       - name: Syntax i hooks och skript (node --check)
+        if: ${{ !cancelled() }}
         run: |
           status=0
           for f in template/.claude/hooks/*.mjs template/scripts/*.mjs; do
@@ -39,6 +40,7 @@ jobs:
           exit $status
 
       - name: Giltig JSON
+        if: ${{ !cancelled() }}
         run: |
           status=0
           for f in template/.claude/settings.json template/.claude/trusted-packages.json; do
@@ -48,4 +50,5 @@ jobs:
           exit $status
 
       - name: Syntax i bash-skript (bash -n)
+        if: ${{ !cancelled() }}
         run: bash -n install.sh && bash -n template/scripts/ralph.sh
