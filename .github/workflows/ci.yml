@@ -1,0 +1,54 @@
+# CI för claude-standard själv: kontrollerar standardens filer innan de når projekten.
+# Projektens egna CI kör samma unicode-kontroll, så ett fel här skulle annars fälla dem.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Dolda Unicode-tecken
+        run: node template/scripts/check-hidden-unicode.mjs
+
+      - name: Syntax i hooks och skript (node --check)
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for f in template/.claude/hooks/*.mjs template/scripts/*.mjs; do
+            node --check "$f" || { echo "::error file=$f::syntaxfel"; status=1; }
+          done
+          exit $status
+
+      - name: Giltig JSON
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for f in template/.claude/settings.json template/.claude/trusted-packages.json; do
+            node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f" \
+              || { echo "::error file=$f::ogiltig JSON"; status=1; }
+          done
+          exit $status
+
+      - name: Syntax i bash-skript (bash -n)
+        if: ${{ !cancelled() }}
+        run: bash -n install.sh && bash -n template/scripts/ralph.sh

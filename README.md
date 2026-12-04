@@ -127,7 +127,7 @@ Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt.
 
 ## Uppdatera standarden
 
-1. Ändra här, uppdatera `VERSION` och `CHANGELOG.md`, och committa.
+1. Ändra här, uppdatera `VERSION` och `CHANGELOG.md`, och committa. CI (`.github/workflows/ci.yml`) kontrollerar varje PR: dolda Unicode-tecken, syntax i hooks och skript, JSON och bash. Merga inte när den är röd, för då fallerar projektens egen CI efter `--update`.
 2. I varje projekt:
    ```bash
    ~/claude-standard/install.sh ~/kod/receptappen --update --dry-run   # se vad som händer
