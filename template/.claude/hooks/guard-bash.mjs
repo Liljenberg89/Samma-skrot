@@ -45,6 +45,11 @@ const RULES = [
     reason: "`npx` utan `--no` kan ladda ner och köra paket från nätet. Använd `npx --no <verktyg>` eller ett npm-skript.",
   },
   {
+    // Listan över betrodda paket och npm-vakten styr vad som installeras utan fråga.
+    test: /trusted-packages|hooks[\\/](guard-npm|npm-lib)\.mjs/i,
+    reason: "npm-vaktens filer och listan över betrodda paket ändras bara av människan.",
+  },
+  {
     test: /\b(curl|wget)\b[^;&|\n]*\s(-d\b|--data|-F\b|--form|-T\b|--upload-file|-X\s*(POST|PUT|PATCH))/i,
     reason: "kommandot skickar data till en extern adress.",
   },

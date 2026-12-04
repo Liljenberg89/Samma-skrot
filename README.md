@@ -62,7 +62,8 @@ Claude delegerar automatiskt utifrån agentens beskrivning. Du kan också be om 
 | När | Vad |
 |-----|-----|
 | Sessionsstart | Ger Claude en lägesbild: branch, antal uppgifter kvar, eventuella blockeringar. |
-| Före filändring | Blockerar ändringar i `.env*` (utom `.env.example`), `package-lock.json`, `.git/` och standardens egna filer. |
+| Före filändring | Blockerar ändringar i `.env*` (utom `.env.example`), `package-lock.json`, `.git/`, listorna över betrodda paket och standardens egna filer. |
+| Före npm-kommandon | npm-vakten: säkerhetsagenten granskar varje nytt paket, betrodda paket installeras utan fråga, övriga visas med en sammanfattning (se Säkerhet). |
 | Efter filändring | Formaterar filen med projektets Prettier (om det är installerat). |
 | När Claude är klar | Har kod ändrats körs `typecheck` och `lint`. Fallerar de måste Claude fixa felen innan den får sluta. |
 
@@ -177,13 +178,33 @@ Hooks och behörighetsregler är **skyddsräcken, inte en säkerhetsgräns**. En
 
 - **Kör loopen i en kopia utan riktiga hemligheter**, till exempel en separat klon, en container eller en devcontainer. `ralph.sh` vägrar starta om den hittar `.env`-filer, om du inte sätter `RALPH_ALLOW_SECRETS=1`.
 - **Snäv allow-lista:** bara namngivna npm-skript (`check`, `typecheck`, `lint`, `test` …) körs utan att fråga. Andra skript, som `npm run worker`, frågar först, och i loopen nekas de.
-- **Beroenden:** `npm install`, `npm ci`, `npm update` och `npm uninstall` kräver godkännande. `npm audit fix` är spärrat. `npx` måste köras med `--no`, så att inget laddas ner.
+- **Beroenden:** allt som laddas ner passerar npm-vakten (se nedan). `npm uninstall` kräver godkännande, `npm update` och `npm audit fix` är spärrade. `npx` och `npm exec` måste köras med `--no`, så att inget laddas ner.
 - **Git:** `git push` kräver godkännande varje gång, och loopen kan aldrig pusha. `--amend`, `--no-verify`, force-operationer, `reset --hard` och `clean` är spärrade.
 - **Hemligheter:** `.env`-filer (utom `.env.example`) kan varken läsas, skrivas eller nämnas i Bash-kommandon. Det gäller alla skiftlägen, så `.ENV` på Windows och macOS stoppas också. `git diff --no-index` och `--output`, som kan gå runt skyddet, är spärrade.
-- **Loopen** har ingen tillgång till webben (WebFetch, WebSearch) eller till underagenter. Uppgifter märkta `Säkerhetsgranskning: ja` görs aldrig i loopen. De blockeras och görs interaktivt med projektets säkerhetsgranskare.
+- **Loopen** har ingen tillgång till webben (WebFetch, WebSearch) och får bara starta en underagent: `security`, för beroendegranskning. Uppgifter märkta `Säkerhetsgranskning: ja` görs aldrig i loopen. De blockeras och görs interaktivt med projektets säkerhetsgranskare.
 - **Hooks stänger vid tvekan:** trasig input blockerar i stället för att släppa igenom. Prettier körs utan shell och med `--`, så att ett filnamn aldrig kan bli ett kommando eller en flagga.
 - `scripts/check-hidden-unicode.mjs` stoppar osynliga och dubbelriktade Unicode-tecken ("Trojan Source"), som kan dölja kod eller instruktioner till en AI.
 - Kör aldrig `--dangerously-skip-permissions` utanför en container. Granska alltid diffen innan merge.
+
+### npm-vakten: vad som laddas ner
+
+`.claude/hooks/guard-npm.mjs` granskar varje `npm install`, `npm ci`, `npm exec`, `npm create` och `npm update` innan det körs:
+
+| Fall | Vad händer |
+|------|-----------|
+| Nytt paket som security-agenten inte granskat i sessionen | **Nekas.** Claude får instruktionen att köra `security` först. Agenten kör `node .claude/hooks/package-report.mjs <paket>@<version>`, som hämtar fakta från registret, kontrollerar checksumman och söker i paketets kod efter misstänkta mönster (utan att köra något). Den svarar `BEROENDEGRANSKNING: GODKÄND` eller `AVVISAD` per paket. |
+| Granskat och godkänt, **och** på `.claude/trusted-packages.json`, minst 7 dagar gammal version, inga installationsskript, samma utgivare som förra versionen, officiella registret | **Körs utan fråga.** Claude får sammanfattningen och nämner vad som installerades. |
+| Granskat och godkänt, men något av kraven ovan uppfylls inte | **Frågar dig**, med en sammanfattning: vad paketet är, licens, ålder, utgivare, nedladdningar, beroenden, installationsskript och varför det inte godkändes automatiskt. I loopen blir det ett nej, och loopen blockerar med sammanfattningen. |
+| Avvisat av säkerhetsagenten | **Nekas.** |
+| `npm ci` med committad `package.json` och `package-lock.json` | **Körs utan fråga** (inget nytt tillkommer). |
+| `npm update`, `npm exec` utan `--no` | **Nekas.** Uppdatera ett paket i taget. |
+| Git-URL:er, tarbollar, sökvägar, okända flaggor, annat register, miljövariabler före `npm` | **Frågar dig.** |
+
+Vakten stänger vid tvekan: kan den inte nå registret eller tolka kommandot frågar den dig i stället för att släppa igenom. Den läser bara säkerhetsagentens eget svar i sessionens transkript, aldrig text som Claude skrivit själv.
+
+**100 % säkert finns inte.** Även välkända paket har kapats (t.ex. `chalk` och `debug` i september 2025). Kraven ovan minskar risken: åldersgränsen ger tid för att kapningar upptäcks och dras tillbaka, utgivarbytet är ett vanligt tecken på kapning, och installationsskript är det vanligaste sättet för skadlig kod att köras. Paketens egna beroenden granskas inte ett och ett. Kör `npm audit --omit=dev` efteråt, och låt Dependabot sköta uppdateringar.
+
+Lägg till egna betrodda paket i projektets `.claude/trusted-packages.local.json` (samma format som standardens lista). Filen redigeras bara av dig, och agenten kan inte ändra den.
 
 Hooks använder exec-formen (`command` + `args`), som kräver en aktuell Claude Code. Kör `claude update` om hooks inte verkar köras.
 

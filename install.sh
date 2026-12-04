@@ -8,9 +8,10 @@
 # Två sorters filer:
 #   CENTRALA  – ägs av standarden och skrivs över vid --update (listas i .claude/.standard-manifest):
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
-#               .claude/settings.json, scripts/ralph.sh, plan/prompt.md
+#               .claude/settings.json, .claude/trusted-packages.json, scripts/ralph.sh, plan/prompt.md
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
 #               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md
+#               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
 #
 # Egna skills/agenter/regler med andra namn än standardens lämnas alltid orörda.
 # Delar av standarden som projektet inte vill ha listas i .claude/.standard-exclude (se README).
@@ -30,7 +31,7 @@ for arg in "$@"; do
   esac
 done
 
-[ -n "$TARGET" ] || { sed -n '2,15p' "$0"; exit 1; }
+[ -n "$TARGET" ] || { sed -n '2,16p' "$0"; exit 1; }
 [ "$DRY" = 1 ] || mkdir -p "$TARGET"
 TARGET="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
 [ "$TARGET" != "$ROOT" ] || { echo "Målmappen kan inte vara claude-standard själv."; exit 1; }
@@ -44,7 +45,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.claude/trusted-packages.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }
