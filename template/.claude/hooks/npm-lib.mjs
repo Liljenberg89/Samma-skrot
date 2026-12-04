@@ -194,7 +194,7 @@ export async function packageFacts(name, want, wantType) {
 /** Tar bort styrtecken och dolda Unicode-tecken och kortar ner text som kommer från registret. */
 export function clean(text, max = 200) {
   const s = String(text)
-    .replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g, " ")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, " ")
     .replace(/BEROENDEGRANSKNING/gi, "beroende-granskning")
     .trim();
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
