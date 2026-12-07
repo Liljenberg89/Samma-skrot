@@ -19,7 +19,7 @@ apps/web/src/
     <Feature>Page.tsx   kopplar ihop queries och komponenter (route-nivå)
   components/ui/        delade, generiska UI-komponenter (Button, Input, Dialog …)
   lib/                  api-klient, hjälpfunktioner
-  styles/               designtokens (CSS custom properties) och globala stilar
+  styles/               tokens.css (alla designvärden), theme.css (Tailwind-mappning), global.css
   routes.tsx            routing
 ```
 
@@ -39,9 +39,21 @@ apps/web/src/
 - **URL-tillstånd**: filter, sortering, paginering och valda flikar ligger i URL:en (search params) så att de går att länka och laddas om.
 - Formulär: kontrollerade komponenter. Validera med samma zod-schema som backend. Visa fel vid fältet.
 
+## Styling: Tailwind v4 och tokens
+
+`styles/tokens.css` är den enda källan till designvärden: färger, spacing, typskala, vikter, radier, skuggor och easing. Tailwind får värdena via `styles/theme.css`.
+
+- **`tokens.css`** innehåller bara CSS-variabler med prefixet `--ds-` (`--ds-color-bg`, `--ds-space-4`, `--ds-radius-md`) på `:root`, plus mörkt läge eller andra teman som skriver över samma variabler. Prefixet hindrar namnkrockar med Tailwinds egna variabler.
+- **`theme.css`** innehåller ett `@theme inline`-block som börjar med `--*: initial;`, vilket stänger av Tailwinds standardpalett och skalor. Därefter pekar varje rad på en token: `--color-bg: var(--ds-color-bg);`, `--spacing-4: var(--ds-space-4);`. Brytpunkterna (`--breakpoint-md: 48rem;`) är det enda undantaget, eftersom media queries inte kan läsa variabler. `inline` gör att klasserna läser token där de används, så att mörkt läge fungerar.
+- **Inga godtyckliga värden:** inga `p-[13px]`, `bg-[#f0f]`, `bg-(--x)`, `[mask-type:luminance]`, `max-[600px]:` eller `/[0.37]`. Saknas ett värde läggs det till i `tokens.css` och mappas i `theme.css`. Variantväljare som `data-[state=open]:`, `aria-[expanded=true]:`, `has-[…]:` och `[&>li]:` är tillåtna, eftersom de väljer element och inte är värden.
+- `npm run check:tokens` (`scripts/check-design-tokens.mjs`) stoppar godtyckliga värden och `@theme`-rader som inte pekar på en token. Det ingår i `npm run check`.
+- Behöver en rad verkligen ett godtyckligt värde, till exempel en exakt höjd som en tredjepartskomponent kräver, frågar du användaren först. Rader som får det markeras med `/* tokens-ok: <skäl> */`. Färg, spacing, storlek, radie, skugga, typsnitt och brytpunkter är aldrig sådana undantag.
+- Inga `style={{ … }}` med designvärden, och inga egna CSS-filer med hårdkodade färger eller mått. Använd klasser ur temat. Komponentvarianter görs med en liten map från variant till klasser, eller med `cva` om projektet redan har det.
+- Tailwind genererar ingenting för en klass som inte finns i temat, och säger inte till. Kontrollera i `theme.css` att klassen du skriver har en token.
+
 ## Design och tillgänglighet
 
-- Följ designtokens i `styles/tokens.css` (färg, typografi, spacing, radie, skugga). Inga hårdkodade färger eller pixelvärden utanför tokens.
+- Följ designtokens enligt ovan. Inga hårdkodade färger eller pixelvärden utanför `tokens.css`.
 - Semantisk HTML först: `button` för handlingar, `a` för navigering, rubriker i ordning, `label` kopplade till fält.
 - Allt ska gå att använda med tangentbord, med synlig fokusmarkering. Dialoger fångar fokus och stängs med Esc.
 - Kontrast minst WCAG 2.2 AA. Bilder har `alt`. Ikonknappar har `aria-label`.

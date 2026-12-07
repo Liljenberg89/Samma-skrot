@@ -8,7 +8,8 @@
 # Två sorters filer:
 #   CENTRALA  – ägs av standarden och skrivs över vid --update (listas i .claude/.standard-manifest):
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
-#               .claude/settings.json, .claude/trusted-packages.json, scripts/ralph.sh, plan/prompt.md
+#               .claude/settings.json, .claude/trusted-packages.json, scripts/ralph.sh,
+#               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, plan/prompt.md
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
 #               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md
 #               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
@@ -45,7 +46,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|.claude/trusted-packages.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.claude/trusted-packages.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }

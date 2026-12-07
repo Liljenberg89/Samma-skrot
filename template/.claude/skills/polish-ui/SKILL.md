@@ -59,11 +59,11 @@ Delegera arbetet till `ui-designer`, och skriv uttryckligen att den ska **bygga,
 7. **Detaljer.** Nästlade radier stämmer. Ett huvuddiagram som är tydligt störst, och mindre datablock av annat slag. En accentfärg per diagram. Statistikkort med bara siffror. Aktivt tillstånd är ett litet ytsteg, inte en gradient. Synlig fokusmarkering. Signaturen syns där den hör hemma och ingen annanstans.
 8. **Bilder och rörelse.** Ta bort dekorativ fyllnad och rörelse utan syfte. Byt inte ut borttagen dekoration mot ny, och byt inte en trend mot en annan (glas, brus, neon, bento). Behöver en vy en genererad bild, lämna en tom yta i rätt storlek och skriv bildprompten i rapporten. Rörelse: en easingkurva, korta tider, och högst en inträdesanimering vid laddning.
 
-Nya värden läggs in som tokens i `tokens.css`, inte som engångsvärden i komponenterna.
+Nya värden läggs in som tokens i `tokens.css` och mappas i `theme.css`, aldrig som godtyckliga Tailwind-värden i komponenterna.
 
 ## 6. Kontrollera
 
-- `npm run check` är grönt.
+- `npm run check` är grönt, inklusive `check:tokens`.
 - Gå igenom [signs.md](signs.md) igen. Allt som finns kvar åtgärdas.
 - **Malltestet:** byt produktnamnet mot en annan produkts. Passar vyn fortfarande? Skärp i så fall texten, höjdpunkten och signaturen.
 

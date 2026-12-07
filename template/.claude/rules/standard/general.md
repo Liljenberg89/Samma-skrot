@@ -12,12 +12,12 @@
 | Område   | Val |
 |----------|-----|
 | Runtime  | Node.js 26 LTS (`.nvmrc`), ES modules (`"type": "module"`) |
-| Frontend | React + Vite + TypeScript, React Router, TanStack Query för serverdata |
+| Frontend | React + Vite + TypeScript, React Router, TanStack Query för serverdata, Tailwind CSS v4 med designvärden från `tokens.css` |
 | Backend  | Express 5 + TypeScript |
 | Databas  | MongoDB via Mongoose |
 | Delat    | zod-scheman och typer i `packages/shared` |
 | Test     | Vitest, React Testing Library, Supertest, mongodb-memory-server, Playwright (E2E för kritiska flöden) |
-| Kvalitet | `tsc --noEmit` (strict), ESLint (flat config) eller oxlint, Prettier, kontroll av dolda Unicode-tecken |
+| Kvalitet | `tsc --noEmit` (strict), ESLint (flat config) eller oxlint, Prettier, kontroll av dolda Unicode-tecken och av godtyckliga designvärden |
 | Monorepo | npm workspaces |
 
 Avvikelser är tillåtna men ska stå i `CLAUDE.md` och motiveras i en ADR (`docs/adr/`).
@@ -53,7 +53,7 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 | `npm run typecheck` | `tsc --noEmit` i alla workspaces |
 | `npm test`          | Vitest i alla workspaces |
 | `npm run lint`      | ESLint eller oxlint |
-| `npm run check`     | format + dolda tecken + typecheck + lint + test. **Måste vara grönt innan commit.** |
+| `npm run check`     | format + dolda tecken + tokens + typecheck + lint + test. **Måste vara grönt innan commit.** |
 | `npm run e2e`       | Playwright (om det finns) |
 
 ## Arbetsflöde

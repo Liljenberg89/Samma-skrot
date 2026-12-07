@@ -77,3 +77,16 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 **Varför:** regler som bara finns i en skill följs bara när skillen körs, men det här ska gälla varje gång frontendkod skrivs. Själva putsningen är ett arbetsflöde man startar när det behövs, och passar därför som skill. Unslop tar med egna tokens, typsnitt och färger som kan krocka med projektets `tokens.css`. Den drar också in Playwright, ffmpeg och betalda bildtjänster som de flesta projekt inte behöver. Som plugin skulle framtida versioner dessutom komma in utan granskning.
 
 **Nackdel:** förbättringar i unslop kommer inte med automatiskt. Vill vi ha dem får de föras in för hand.
+
+## 14. Tailwind v4 med tokens.css som enda källa
+
+**Beslut:** frontend stylas med Tailwind CSS v4. Alla designvärden ligger som `--ds-`-variabler i `tokens.css`. `theme.css` har ett `@theme inline`-block som börjar med `--*: initial;` och där varje rad pekar på en token. `scripts/check-design-tokens.mjs` stoppar godtyckliga värden och `@theme`-rader som inte pekar på en token.
+
+**Varför:** Tailwind ger snabb och konsekvent styling, men standardpaletten och godtyckliga värden (`p-[13px]`) gör det lätt att gå förbi tokens, och då slutar `tokens.css` vara sanningen. Det är också så generisk AI-design uppstår (se beslut 13). Med paletten avstängd finns bara projektets egna värden att välja bland, och kontrollen tar resten.
+
+- `--ds-`-prefixet behövs eftersom en token med samma namn som Tailwinds variabel (`--color-bg`) ger självreferensen `--color-bg: var(--color-bg)`. Den fungerar bara av en slump, så länge `tokens.css` ligger utanför CSS-lager.
+- `inline` behövs för att klasserna ska läsa token där de används. Utan `inline` löses värdet upp på `:root`, och mörkt läge som skriver över tokens längre ner i trädet slutar fungera.
+- Brytpunkterna är det enda literala värdet i `theme.css`, eftersom media queries inte kan läsa CSS-variabler.
+- Kontrollen är ett eget skript och inte ett ESLint-plugin. Den fungerar då med både ESLint och oxlint, täcker även CSS (`@apply`) och kostar inga beroenden.
+
+**Nackdelar:** Tailwind genererar ingenting för en klass som saknas i temat, och säger inte till, så en felskriven klass syns först i webbläsaren. Kontrollen läser klassnamn med mönster, inte med Tailwinds parser, så den kan i sällsynta fall flagga kod som bara ser ut som en klass (till exempel en regex med `-[`). Då används `tokens-ok: <skäl>`. Inline-`style` och färger i andra CSS-filer kontrolleras inte automatiskt. Där gäller regeln i `frontend.md` och granskningen.

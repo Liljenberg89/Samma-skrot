@@ -2,7 +2,7 @@
 
 Min gemensamma standard för projekt som byggs med Claude Code: samma stack, struktur, arbetsflöde och kvalitetskrav i varje projekt, med skills, expertagenter och hooks som ser till att de följs.
 
-**Stack:** React + Vite + TypeScript · Express 5 · MongoDB/Mongoose · zod · Vitest · npm workspaces · Node 26 LTS
+**Stack:** React + Vite + TypeScript · Tailwind CSS v4 · Express 5 · MongoDB/Mongoose · zod · Vitest · npm workspaces · Node 26 LTS
 
 ---
 
@@ -37,6 +37,7 @@ claude-standard/
     ├── plan/                              prd.md, tasks.md, progress.md, prompt.md
     ├── scripts/ralph.sh                   loopen
     ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
+    ├── scripts/check-design-tokens.mjs    stoppar designvärden utanför tokens.css
     ├── docs/adr/                          arkitekturbeslut
     └── .github/                           CI + Dependabot
 ```
