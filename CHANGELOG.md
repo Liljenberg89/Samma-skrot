@@ -2,6 +2,10 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 3.1.1 – 2026-12-07
+
+- **Rättat:** `scripts/check-hidden-unicode.mjs` läste `.avif`-bilder som text och kunde rapportera falska träffar i dem. `.avif` räknas nu som binärt, som `.webp`. Kör `install.sh <projekt> --update`, annars skrivs en lokal fix över vid nästa uppdatering.
+
 ## 3.1.0 – 2026-12-07
 
 - **Ändrat:** `/grill-me` går snabbare. Den börjar med en karta över områden och ungefärligt antal frågor. Dyra beslut tas en i taget, billiga i grupp med förval eller som antaganden. Varje fråga visar var man är, och "kör på dina förslag" hoppar över resten av de billiga frågorna.
