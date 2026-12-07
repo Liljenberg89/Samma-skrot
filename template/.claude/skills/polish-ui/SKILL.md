@@ -34,7 +34,7 @@ Gå igenom [signs.md](signs.md) och lista varje fynd på en rad, med `fil:rad`.
 
 ## 4. Sätt riktningen och vänta
 
-Skriv fem korta rader. Härled dem från vad produkten gör och för vem, aldrig från vad som är trendigt.
+Har `CLAUDE.md` ett avsnitt "Designriktning", utgå från det: skriv Produkt-raden, ta de övriga från avsnittet och fråga bara om vyn behöver något som avsnittet inte täcker. Annars skriver du fem korta rader. Härled dem från vad produkten gör och för vem, aldrig från vad som är trendigt.
 
 - **Produkt:** vad den gör och för vem, i en mening.
 - **Karaktär:** två eller tre konkreta ord, som `lugn, exakt, lite varm` eller `snabb, teknisk, lekfull`. Ren, modern, stilren, minimal och premium är inte tillåtna, eftersom de beskriver varje mall.

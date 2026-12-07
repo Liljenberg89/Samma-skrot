@@ -4,13 +4,15 @@ Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella s
 
 ## 3.0.0 – 2026-12-07
 
-Tailwind CSS v4 ingår i stacken, och `tokens.css` är fortfarande den enda källan till designvärden. Nya `/polish-ui` och regler mot generisk AI-design.
+Tailwind CSS v4 ingår i stacken, och `tokens.css` är fortfarande den enda källan till designvärden. Nya `/polish-ui`, regler mot generisk AI-design och en snabbare `/grill-me` som tar fram en designriktning.
 
 - **Nytt:** `frontend.md` har ett avsnitt "Styling: Tailwind v4 och tokens". Tokens heter `--ds-…` och ligger i `styles/tokens.css`. `styles/theme.css` har ett `@theme inline`-block som stänger av Tailwinds standardpalett och skalor (`--*: initial;`) och pekar varje rad på en token. Godtyckliga värden som `p-[13px]` och `bg-[#f0f]` är inte tillåtna.
 - **Nytt:** `scripts/check-design-tokens.mjs` (`npm run check:tokens`, ingår i `npm run check`) stoppar godtyckliga värden, `@theme`-block utan `inline` eller `--*: initial;`, `@theme`-rader som inte pekar på en token och tokens som inte finns. Variantväljare som `data-[state=open]:` är tillåtna. Undantag kräver kommentaren `tokens-ok: <skäl>`.
 - **Ändrat:** scaffold sätter upp Tailwind (`@tailwindcss/vite`), `index.css`, `tokens.css`, `theme.css` och `global.css`. `tailwindcss` och `@tailwindcss/vite` finns i `trusted-packages.json`. `check:tokens` är tillåtet i `settings.json` och i loopen. `ui-designer`, `frontend` och `/polish-ui` följer de nya reglerna.
 - **Nytt:** `/polish-ui` putsar en vy som ser generisk eller AI-genererad ut. Den granskar vyn mot en checklista (`signs.md`), föreslår en riktning och väntar på godkännande. Sedan låter den `ui-designer` åtgärda vyn i fasta pass: spacing, färg, ikoner, text, typografi, layout, detaljer, bilder och rörelse. Skillen bygger på [unslop](https://github.com/heydamir/unslop) av Damir Sokolovsky (CC BY 4.0), förkortad och anpassad till standardens tokens och agenter.
 - **Nytt:** `frontend.md` har ett avsnitt "Undvik generisk AI-design" med de regler som ska gälla varje gång frontendkod skrivs, inte bara när `/polish-ui` körs.
+- **Ändrat:** `/grill-me` går snabbare. Den börjar med en karta över områden och ungefärligt antal frågor. Dyra beslut tas en i taget, billiga i grupp med förval eller som antaganden. Varje fråga visar var man är, och "kör på dina förslag" hoppar över resten av de billiga frågorna.
+- **Nytt:** `CLAUDE.md`-mallen har ett avsnitt "Designriktning" (karaktär, värld, höjdpunkter, signatur, varumärke, ljust/mörkt och täthet). `/grill-me` föreslår en riktning när avsnittet saknas, och `/write-prd` skriver in den i `CLAUDE.md`, även i befintliga projekt. `ui-designer` skapar tokens utifrån den, och `/polish-ui` utgår från den.
 - **Manuella steg i befintliga projekt:** `install.sh --update` installerar skriptet och reglerna, men inte Tailwind. Antingen migrerar du: installera `tailwindcss` och `@tailwindcss/vite`, byt namn på tokens till `--ds-…`, skapa `theme.css` enligt `scaffold-project/references/structure.md` och lägg till `"check:tokens": "node scripts/check-design-tokens.mjs"` i `npm run check`. Eller så skriver du "Ingen Tailwind, vanlig CSS med tokens.css" under "Avvikelser från standarden" i projektets `CLAUDE.md`.
 
 ## 2.1.1 – 2026-12-05
