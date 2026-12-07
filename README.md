@@ -2,7 +2,7 @@
 
 Min gemensamma standard för projekt som byggs med Claude Code: samma stack, struktur, arbetsflöde och kvalitetskrav i varje projekt, med skills, expertagenter och hooks som ser till att de följs.
 
-**Stack:** React + Vite + TypeScript · Express 5 · MongoDB/Mongoose · zod · Vitest · npm workspaces · Node 26 LTS
+**Stack:** React + Vite + TypeScript · Tailwind CSS v4 · Express 5 · MongoDB/Mongoose · zod · Vitest · npm workspaces · Node 26 LTS
 
 ---
 
@@ -29,6 +29,7 @@ claude-standard/
     │   │   ├── implement-task/            /implement-task – test → kod → check → commit
     │   │   ├── review-branch/             /review-branch – granskning via reviewer-agenten
     │   │   ├── security-check/            /security-check – granskning via security-agenten
+    │   │   ├── polish-ui/                 /polish-ui – putsa en vy som ser AI-genererad ut
     │   │   ├── write-adr/                 /write-adr – dokumentera arkitekturbeslut
     │   │   └── scaffold-project/          /scaffold-project – projektskelett
     │   ├── agents/                        expertagenter (se nedan)
@@ -36,6 +37,7 @@ claude-standard/
     ├── plan/                              prd.md, tasks.md, progress.md, prompt.md
     ├── scripts/ralph.sh                   loopen
     ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
+    ├── scripts/check-design-tokens.mjs    stoppar designvärden utanför tokens.css
     ├── docs/adr/                          arkitekturbeslut
     └── .github/                           CI + Dependabot
 ```
@@ -111,6 +113,8 @@ Avsluta med:
 /review-branch
 /security-check        # om featuren rör inloggning, behörighet, betalning eller personuppgifter
 ```
+Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan granskningen. Den föreslår en riktning och väntar på ditt OK innan den ändrar något.
+
 Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
 
 Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt.

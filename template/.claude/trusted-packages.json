@@ -9,6 +9,8 @@
     "@tanstack/react-query-devtools",
     "vite",
     "@vitejs/plugin-react",
+    "tailwindcss",
+    "@tailwindcss/vite",
     "typescript",
     "@types/node",
     "@types/react",

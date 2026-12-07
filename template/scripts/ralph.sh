@@ -33,7 +33,7 @@ LOG=plan/ralph.log
 ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep,Agent(security),\
 Bash(npm view *),Bash(node .claude/hooks/package-report.mjs *),\
 Bash(npm run check),Bash(npm run typecheck),Bash(npm run lint),Bash(npm run format),\
-Bash(npm run format:check),Bash(npm run check:unicode),Bash(npm run build),\
+Bash(npm run format:check),Bash(npm run check:unicode),Bash(npm run check:tokens),Bash(npm run build),\
 Bash(npm test),Bash(npm test -- *),Bash(npm test -w *),\
 Bash(npx --no vitest *),Bash(npx --no tsc *),Bash(npx --no prettier *),\
 Bash(git status),Bash(git status *),Bash(git diff),Bash(git diff *),Bash(git log *),Bash(git show *),\
