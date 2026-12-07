@@ -69,3 +69,11 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 **Varför:** ask-regeln frågade utan att säga vad som skulle laddas ner, och den stoppade även självklara paket. En ask-regel i `settings.json` frågar alltid, även när en hook svarat "allow", så den måste bort för att vakten ska kunna godkänna något. Vakten stänger vid tvekan: fel, okända flaggor och nätverksproblem blir en fråga, aldrig ett tyst godkännande.
 
 **Begränsningar:** utlåtandet är modellens bedömning, inte en garanti, och paketens egna beroenden granskas inte ett och ett. Åldersgränsen på 7 dagar, kravet på samma utgivare och förbudet mot installationsskript i den automatiska vägen finns för att kapade versioner av välkända paket är den realistiska risken. Vakten matchar transkriptets format (`tool_use`/`tool_result` med `subagent_type`). Ändras formatet hittar vakten inga utlåtanden och nekar, vilket är säkert men stoppar arbetet.
+
+## 13. Designregler i `frontend.md`, designputs som skill, unslop inte som plugin
+
+**Beslut:** reglerna mot generisk AI-design (gradienter, glöd, emoji-ikoner, hypetext och liknande) står i `frontend.md`. Processen för att putsa en befintlig vy är skillen `/polish-ui`, som bygger på unslop (CC BY 4.0) men är förkortad och anpassad. Unslop installeras inte som plugin.
+
+**Varför:** regler som bara finns i en skill följs bara när skillen körs, men det här ska gälla varje gång frontendkod skrivs. Själva putsningen är ett arbetsflöde man startar när det behövs, och passar därför som skill. Unslop tar med egna tokens, typsnitt och färger som kan krocka med projektets `tokens.css`. Den drar också in Playwright, ffmpeg och betalda bildtjänster som de flesta projekt inte behöver. Som plugin skulle framtida versioner dessutom komma in utan granskning.
+
+**Nackdel:** förbättringar i unslop kommer inte med automatiskt. Vill vi ha dem får de föras in för hand.

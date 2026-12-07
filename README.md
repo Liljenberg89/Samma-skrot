@@ -29,6 +29,7 @@ claude-standard/
     │   │   ├── implement-task/            /implement-task – test → kod → check → commit
     │   │   ├── review-branch/             /review-branch – granskning via reviewer-agenten
     │   │   ├── security-check/            /security-check – granskning via security-agenten
+    │   │   ├── polish-ui/                 /polish-ui – putsa en vy som ser AI-genererad ut
     │   │   ├── write-adr/                 /write-adr – dokumentera arkitekturbeslut
     │   │   └── scaffold-project/          /scaffold-project – projektskelett
     │   ├── agents/                        expertagenter (se nedan)
@@ -111,6 +112,8 @@ Avsluta med:
 /review-branch
 /security-check        # om featuren rör inloggning, behörighet, betalning eller personuppgifter
 ```
+Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan granskningen. Den föreslår en riktning och väntar på ditt OK innan den ändrar något.
+
 Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
 
 Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt.

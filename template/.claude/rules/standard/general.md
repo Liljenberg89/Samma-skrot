@@ -62,8 +62,9 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 2. `/write-prd`: skriv `plan/prd.md`.
 3. `/prd-to-tasks`: små vertikala uppgifter i `plan/tasks.md`.
 4. `/implement-task` en i taget, eller `./scripts/ralph.sh`.
-5. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektets `CLAUDE.md` ett avsnitt "Agenter", gäller de granskare som anges där.
-6. Större tekniska beslut: `/write-adr`, eller projektets egen beslutslogg om `CLAUDE.md` anger en sådan.
+5. Ser en vy generisk eller AI-genererad ut: `/polish-ui <vy>` innan granskningen.
+6. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektets `CLAUDE.md` ett avsnitt "Agenter", gäller de granskare som anges där.
+7. Större tekniska beslut: `/write-adr`, eller projektets egen beslutslogg om `CLAUDE.md` anger en sådan.
 
 ## Expertagenter (`.claude/agents/`)
 

@@ -2,6 +2,11 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 2.2.0 – 2026-12-07
+
+- **Nytt:** `/polish-ui` putsar en vy som ser generisk eller AI-genererad ut. Den granskar vyn mot en checklista (`signs.md`), föreslår en riktning och väntar på godkännande. Sedan låter den `ui-designer` åtgärda vyn i fasta pass: spacing, färg, ikoner, text, typografi, layout, detaljer, bilder och rörelse. Skillen bygger på [unslop](https://github.com/heydamir/unslop) av Damir Sokolovsky (CC BY 4.0), förkortad och anpassad till standardens tokens och agenter.
+- **Nytt:** `frontend.md` har ett avsnitt "Undvik generisk AI-design" med de regler som ska gälla varje gång frontendkod skrivs, inte bara när `/polish-ui` körs.
+
 ## 2.1.1 – 2026-12-05
 
 - **Rättat:** `.claude/hooks/npm-lib.mjs` innehöll sex osynliga Unicode-tecken som riktiga tecken i regexen i `clean()`, i stället för `\u`-escapes. Därför fallerade `npm run check` och CI i projekt som uppdaterats till 2.1.0. Regexen gör samma sak som förut. Kör `install.sh <projekt> --update`.

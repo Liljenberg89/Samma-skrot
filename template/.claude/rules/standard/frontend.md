@@ -48,6 +48,19 @@ apps/web/src/
 - Mobil först. Testa vid 360 px, 768 px och 1280 px.
 - Respektera `prefers-reduced-motion` och `prefers-color-scheme` om temat stöder det.
 
+## Undvik generisk AI-design
+
+Gränssnitt som ser maskingenererade ut har samma kännetecken. Undvik dem från början. `/polish-ui` städar en vy som redan har dem.
+
+- **Färg:** en neutral skala och en accentfärg som används sparsamt (primär handling, markering, den siffra som spelar roll). Inga gradienter mellan kulörer på ytor, ingen gradienttext, inga färgade glöd- eller skuggeffekter och inga dekorativa färgfläckar bakom innehållet. Ramar är diskreta hårlinjer.
+- **Spacing:** alla avstånd ligger på 4 px-rutnätet och tas från tokens. Lika saker har lika mått. Avståndet inom en grupp är mindre än mellan grupper. Inga engångsvärden som `mt-[13px]`.
+- **Ikoner:** en ikonuppsättning (projektets, annars lucide) med en storlek och en linjebredd. Ikoner har textens färg. Inga emoji som ikoner eller som dekoration i etiketter.
+- **Typografi:** några få steg ur typskalan och vikterna 400 och 500, med 600 sparsamt. Hierarki skapas med storlek och färg, inte med fetstil. Meningsversal, inte VERSALA etiketter med spärrning. Siffror har `tabular-nums` och ett enda format.
+- **Text:** rubriker säger vad produkten gör och för vem. Inga utropstecken, inga hälsningsrubriker ("Välkommen tillbaka! 👋"), inga hypeord (sömlös, superladda, magisk, AI-driven) och inga påståenden som inte går att belägga. Etiketter och knappar är korta och utan punkt. En förändring säger vad den jämförs med ("+12 % mot förra månaden"). Exempeldata ser verklig ut.
+- **Detaljer:** inre radie = yttre radie minus utfyllnaden emellan. Allt är inte pills. Inga "Nytt ✨"- eller "PRO"-märken som produkten inte behöver. Statistikkort har en etikett, en siffra och en förändring, utan dekorativa minidiagram. Ett diagram har en accentfärg, på det som spelar roll.
+- **Rörelse:** inget som loopar utan anledning (`animate-pulse` på något som inte är live), ingen `transition-all` och ingen `hover:scale` på kort. Animera `transform`, `opacity` och färger, aldrig layoutegenskaper.
+- **Bilder:** ingen dekorativ fyllnad som blanka klot, nebulosor, glödande rutnät eller robotar. Visa produkten i stället.
+
 ## Prestanda och säkerhet
 
 - Koddela per route (`lazy()` + `Suspense`).
