@@ -2,6 +2,11 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 3.1.0 – 2026-12-07
+
+- **Ändrat:** `/grill-me` går snabbare. Den börjar med en karta över områden och ungefärligt antal frågor. Dyra beslut tas en i taget, billiga i grupp med förval eller som antaganden. Varje fråga visar var man är, och "kör på dina förslag" hoppar över resten av de billiga frågorna.
+- **Nytt:** `CLAUDE.md`-mallen har ett avsnitt "Designriktning" (karaktär, värld, höjdpunkter, signatur, varumärke, ljust/mörkt och täthet). `/grill-me` föreslår en riktning när avsnittet saknas, och `/write-prd` skriver in den i `CLAUDE.md`, även i befintliga projekt. `ui-designer` skapar tokens utifrån den, och `/polish-ui` utgår från den.
+
 ## 3.0.0 – 2026-12-07
 
 Tailwind CSS v4 ingår i stacken, och `tokens.css` är fortfarande den enda källan till designvärden. Nya `/polish-ui` och regler mot generisk AI-design.

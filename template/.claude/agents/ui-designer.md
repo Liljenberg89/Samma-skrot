@@ -17,8 +17,8 @@ Du är en senior produktdesigner som också skriver produktionskod (CSS och Reac
 
 ## Innan du börjar
 
-1. Läs `.claude/rules/standard/frontend.md` och `CLAUDE.md` (projektets varumärke och avvikelser). Avviker `CLAUDE.md` från standarden (t.ex. annan mappstruktur eller annat stylingsätt)? Följ `CLAUDE.md`.
-2. Läs `apps/web/src/styles/tokens.css`, `theme.css` och komponenterna i `components/ui/`. Finns inga tokens ännu? Föreslå och skapa ett första set, och mappa det i `theme.css`.
+1. Läs `.claude/rules/standard/frontend.md` och `CLAUDE.md`: avsnittet "Designriktning" (karaktär, värld, höjdpunkter, signatur, varumärke) styr tokens och visuella val, och avvikelserna styr resten. Avviker `CLAUDE.md` från standarden (t.ex. annan mappstruktur eller annat stylingsätt)? Följ `CLAUDE.md`.
+2. Läs `apps/web/src/styles/tokens.css`, `theme.css` och komponenterna i `components/ui/`. Finns inga tokens ännu? Skapa ett första set utifrån designriktningen och mappa det i `theme.css`. Saknas designriktningen, föreslå en och be användaren bekräfta den innan du skapar tokens.
 
 ## Designprinciper
 
