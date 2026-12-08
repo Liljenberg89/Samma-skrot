@@ -1,8 +1,10 @@
 // Gemensamt för npm-vakten (guard-npm.mjs) och paketrapporten (package-report.mjs).
 // Hanteras centralt av claude-standard.
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { projectDir } from "./lib.mjs";
+import { projectDir, run } from "./lib.mjs";
 
 export const REGISTRY = "https://registry.npmjs.org";
 /** En version måste ha funnits så här länge för att godkännas automatiskt. Kapade paket upptäcks oftast inom timmar eller dagar. */
@@ -27,9 +29,45 @@ const SAFE_FLAGS = new Set([
   "--omit", "--include", "--no-save", "--silent", "-s", "--loglevel",
 ]);
 
-/** Delar en kommandorad i segment (; && || | & radbrytning). */
+/** npm-kommandon som aldrig laddar ner paket. De kör bara projektets egna skript eller läser information. */
+const NO_DOWNLOAD = new Set([
+  "run", "run-script", "rum", "urn", "test", "t", "tst", "start", "stop", "restart",
+  "ls", "list", "la", "ll", "view", "info", "show", "v", "outdated", "explain", "why", "help", "prefix", "root",
+]);
+
+/** Delar en kommandorad i segment (; && || | & radbrytning). "2>&1" och "&>" är omdirigeringar, inte bakgrundskörning. */
 function segments(cmd) {
-  return cmd.replace(/\\\r?\n/g, " ").split(/\r?\n|;|&&|\|\||\||&/).map((s) => s.trim()).filter(Boolean);
+  return cmd
+    .replace(/\\\r?\n/g, " ")
+    .replace(/(\d?)>&(\d)/g, "$1>FD$2")
+    .replace(/&>/g, ">")
+    .split(/\r?\n|;|&&|\|\||\||&/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+/** Tar bort omdirigeringar (2>&1, >/dev/null, 2>> logg, < fil, PowerShells 2>$null). De ändrar inte vad npm laddar ner. */
+function stripRedirections(seg) {
+  return seg
+    .replace(/(^|\s)[\d*]?>>?\s*\$null(?=\s|$)/gi, "$1")
+    .replace(/(^|\s)\d?>>?\s*(FD\d|[^\s"'`$()<>]+)(?=\s|$)/g, "$1").replace(/(^|\s)<\s*[^\s"'`$()<>]+(?=\s|$)/g, "$1").trim();
+}
+
+/** Inledande miljövariabler (NAMN=värde npm …). Tillåtna om ingen av dem är en npm-inställning, som npm_config_registry. */
+function stripEnvPrefix(tokens) {
+  let i = 0;
+  while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i])) {
+    if (/^npm_/i.test(tokens[i])) return null;
+    i++;
+  }
+  return tokens.slice(i);
+}
+
+/** Underkommandot när segmentet inte går att tolka helt, men början fram till underkommandot är enkel. */
+function plainSubcommand(seg) {
+  const m = seg.match(/^(?:[A-Za-z_][A-Za-z0-9_]*=[^\s"'`$()<>{}]*\s+)*npm(?:\.cmd)?\s+([a-z-]+)(?=\s|$)/i);
+  if (!m || /^npm_/i.test(seg)) return null;
+  return m[1].toLowerCase();
 }
 
 /** Enkel tokenisering med citattecken. null om segmentet innehåller skalexpansion vi inte kan tolka säkert. */
@@ -61,13 +99,21 @@ export function findNpmCalls(command) {
   const calls = [];
   for (const seg of segments(command)) {
     if (!/\bnpm(\.cmd)?\b/.test(seg)) continue;
-    const tokens = tokenize(seg);
-    if (!tokens) { calls.push({ kind: "opaque", raw: seg }); continue; }
+    const raw = seg.replace(/FD(\d)/g, "&$1");
+    const plain = stripRedirections(seg);
+    const all = tokenize(plain);
+    if (!all) {
+      // t.ex. npm test -- -t "$NAMN": underkommandot syns ändå, och run/test laddar aldrig ner något
+      if (!NO_DOWNLOAD.has(plainSubcommand(plain))) calls.push({ kind: "opaque", raw });
+      continue;
+    }
+    const tokens = stripEnvPrefix(all);
+    if (!tokens) { calls.push({ kind: "opaque", raw }); continue; } // npm_config_registry=… npm i x
     const npmAt = tokens.findIndex((t) => /^npm(\.cmd)?$/i.test(path.basename(t)));
     if (npmAt === -1) continue; // "npm" bara som del av ett ord eller en sökväg
     if (npmAt > 0) {
-      // t.ex. "npm_config_registry=… npm i x", "sudo npm i x", "xargs npm i": kan inte bedömas säkert
-      calls.push({ kind: "opaque", raw: seg });
+      // t.ex. "sudo npm i x", "xargs npm i": kan inte bedömas säkert
+      calls.push({ kind: "opaque", raw });
       continue;
     }
     let sub = null;
@@ -86,11 +132,11 @@ export function findNpmCalls(command) {
       else positional.push(t);
     }
     if (sub === null) continue;
-    if (INSTALL.has(sub)) calls.push({ kind: positional.length ? "add" : "install", specs: positional, unsafeFlags, raw: seg });
-    else if (CI.has(sub)) calls.push({ kind: "ci", specs: [], unsafeFlags, raw: seg });
-    else if (UPDATE.has(sub)) calls.push({ kind: "update", raw: seg });
-    else if (CREATE.has(sub) && positional.length) calls.push({ kind: "create", raw: seg });
-    else if (EXEC.has(sub) && !tokens.includes("--no") && !tokens.includes("--no-install")) calls.push({ kind: "exec", raw: seg });
+    if (INSTALL.has(sub)) calls.push({ kind: positional.length ? "add" : "install", specs: positional, unsafeFlags, raw });
+    else if (CI.has(sub)) calls.push({ kind: "ci", specs: [], unsafeFlags, raw });
+    else if (UPDATE.has(sub)) calls.push({ kind: "update", raw });
+    else if (CREATE.has(sub) && positional.length) calls.push({ kind: "create", raw });
+    else if (EXEC.has(sub) && !tokens.includes("--no") && !tokens.includes("--no-install")) calls.push({ kind: "exec", raw });
   }
   return calls;
 }
@@ -225,6 +271,65 @@ export function customRegistry() {
   if (!existsSync(npmrc)) return null;
   const m = readFileSync(npmrc, "utf8").match(/^\s*(@[^:\s]+:)?registry\s*=\s*(\S+)/m);
   return m && !m[2].startsWith(REGISTRY) ? `.npmrc (${clean(m[2], 80)})` : null;
+}
+
+// ---------- Sessionsminne ----------
+//
+// Det användaren har godkänt (eller vakten släppt igenom) ska inte frågas om igen i samma session.
+// guard-npm.mjs sparar vad ett kommando installerar. record-npm.mjs (PostToolUse) bekräftar det när
+// kommandot faktiskt körts, och sparar ett fingeravtryck av package.json-filerna och lockfilen.
+// Filen ligger i systemets temp-mapp och gäller bara den här sessionen.
+
+function statePath(sessionId) {
+  if (typeof sessionId !== "string" || !/^[\w-]{1,100}$/.test(sessionId)) return null;
+  return path.join(os.tmpdir(), `claude-npm-vakten-${sessionId}.json`);
+}
+
+/** { packages: ["namn@version"], fingerprints: [sha256], pending: { tool_use_id: ["namn@version"] } } */
+export function readSessionState(sessionId) {
+  const empty = { packages: [], fingerprints: [], pending: {} };
+  const p = statePath(sessionId);
+  if (!p || !existsSync(p)) return empty;
+  try {
+    const d = JSON.parse(readFileSync(p, "utf8"));
+    const strings = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === "string") : []);
+    const pending = d.pending && typeof d.pending === "object" ? d.pending : {};
+    return {
+      packages: strings(d.packages),
+      fingerprints: strings(d.fingerprints),
+      pending: Object.fromEntries(Object.entries(pending).map(([k, v]) => [k, strings(v)])),
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export function writeSessionState(sessionId, state) {
+  const p = statePath(sessionId);
+  if (!p) return;
+  try {
+    writeFileSync(p, JSON.stringify(state));
+  } catch {
+    /* utan minne frågar vakten bara igen */
+  }
+}
+
+/** sha256 av alla package.json-filer och package-lock.json i projektet (committade och nya), eller null. */
+export function depsFingerprint() {
+  const res = run("git", [
+    "ls-files", "--cached", "--others", "--exclude-standard", "--",
+    "package.json", "package-lock.json", ":(glob)**/package.json", ":(exclude,glob)**/node_modules/**",
+  ]);
+  if (!res.ok) return null;
+  const files = [...new Set(res.output.split(/\r?\n/).map((l) => l.trim()).filter(Boolean))].sort();
+  const hash = createHash("sha256");
+  for (const f of files) {
+    const p = path.join(projectDir, f);
+    const content = existsSync(p) ? readFileSync(p) : Buffer.from("(saknas)");
+    hash.update(`${f}|${content.length}|`);
+    hash.update(content);
+  }
+  return hash.digest("hex");
 }
 
 // ---------- Säkerhetsagentens utlåtanden ----------

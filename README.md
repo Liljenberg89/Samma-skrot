@@ -181,7 +181,7 @@ Har projektet en `.prettierignore` underhåller `install.sh` ett eget block där
 Hooks och behörighetsregler är **skyddsräcken, inte en säkerhetsgräns**. En agent som kan redigera filer och köra tester kan i princip köra vilken kod som helst. Därför gäller:
 
 - **Kör loopen i en kopia utan riktiga hemligheter**, till exempel en separat klon, en container eller en devcontainer. `ralph.sh` vägrar starta om den hittar `.env`-filer, om du inte sätter `RALPH_ALLOW_SECRETS=1`.
-- **Snäv allow-lista:** bara namngivna npm-skript (`check`, `typecheck`, `lint`, `test` …) körs utan att fråga. Andra skript, som `npm run worker`, frågar först, och i loopen nekas de.
+- **Snäv allow-lista:** bara namngivna npm-skript (`check`, `typecheck`, `lint`, `test`, `dev` …), läsande git-kommandon (`status`, `diff`, `log`, `fetch`, `rev-parse` …), `git switch`/`git checkout -b` och läsande `gh pr`/`gh run` körs utan att fråga. Reglerna finns både som `Bash(…)` och `PowerShell(…)`. Andra skript, som `npm run worker`, frågar först, och i loopen nekas de.
 - **Beroenden:** allt som laddas ner passerar npm-vakten (se nedan). `npm uninstall` kräver godkännande, `npm update` och `npm audit fix` är spärrade. `npx` och `npm exec` måste köras med `--no`, så att inget laddas ner.
 - **Git:** `git push` kräver godkännande varje gång, och loopen kan aldrig pusha. `--amend`, `--no-verify`, force-operationer, `reset --hard` och `clean` är spärrade.
 - **Hemligheter:** `.env`-filer (utom `.env.example`) kan varken läsas, skrivas eller nämnas i Bash-kommandon. Det gäller alla skiftlägen, så `.ENV` på Windows och macOS stoppas också. `git diff --no-index` och `--output`, som kan gå runt skyddet, är spärrade.
@@ -192,17 +192,18 @@ Hooks och behörighetsregler är **skyddsräcken, inte en säkerhetsgräns**. En
 
 ### npm-vakten: vad som laddas ner
 
-`.claude/hooks/guard-npm.mjs` granskar varje `npm install`, `npm ci`, `npm exec`, `npm create` och `npm update` innan det körs:
+`.claude/hooks/guard-npm.mjs` granskar varje `npm install`, `npm ci`, `npm exec`, `npm create` och `npm update` innan det körs, i både Bash och PowerShell. `npm run`, `npm test` och andra kommandon som inte laddar ner något släpps förbi, även med omdirigeringar (`2>&1 | tail`) eller miljövariabler (`PORT=3001 npm run dev`) i kommandot:
 
 | Fall | Vad händer |
 |------|-----------|
-| Nytt paket som security-agenten inte granskat i sessionen | **Nekas.** Claude får instruktionen att köra `security` först. Agenten kör `node .claude/hooks/package-report.mjs <paket>@<version>`, som hämtar fakta från registret, kontrollerar checksumman och söker i paketets kod efter misstänkta mönster (utan att köra något). Den svarar `BEROENDEGRANSKNING: GODKÄND` eller `AVVISAD` per paket. |
+| Nytt paket som security-agenten inte granskat i sessionen | **Nekas.** Claude får instruktionen att köra `security` först, med paketets syfte, var det ska användas och vilka alternativ som övervägts. Agenten ser inte konversationen och avvisar om syftet saknas. Agenten kör `node .claude/hooks/package-report.mjs <paket>@<version>`, som hämtar fakta från registret, kontrollerar checksumman och söker i paketets kod efter misstänkta mönster (utan att köra något). Den svarar `BEROENDEGRANSKNING: GODKÄND` eller `AVVISAD` per paket. |
 | Granskat och godkänt, **och** på `.claude/trusted-packages.json`, minst 7 dagar gammal version, inga installationsskript, samma utgivare som förra versionen, officiella registret | **Körs utan fråga.** Claude får sammanfattningen och nämner vad som installerades. |
 | Granskat och godkänt, men något av kraven ovan uppfylls inte | **Frågar dig**, med en sammanfattning: vad paketet är, licens, ålder, utgivare, nedladdningar, beroenden, installationsskript och varför det inte godkändes automatiskt. I loopen blir det ett nej, och loopen blockerar med sammanfattningen. |
 | Avvisat av säkerhetsagenten | **Nekas.** |
 | `npm ci` med committad `package.json` och `package-lock.json` | **Körs utan fråga** (inget nytt tillkommer). |
+| Samma `namn@version`, eller samma `package.json`-filer och lockfil, som redan installerats i sessionen | **Körs utan fråga.** Det du godkänt en gång frågas inte om igen förrän i nästa session. `.claude/hooks/record-npm.mjs` sparar det efter att kommandot körts, i en fil i systemets temp-mapp. |
 | `npm update`, `npm exec` utan `--no` | **Nekas.** Uppdatera ett paket i taget. |
-| Git-URL:er, tarbollar, sökvägar, okända flaggor, annat register, miljövariabler före `npm` | **Frågar dig.** |
+| Git-URL:er, tarbollar, sökvägar, okända flaggor, annat register, `npm_config_*` före `npm`, `$(…)` i ett install-kommando | **Frågar dig.** |
 
 Vakten stänger vid tvekan: kan den inte nå registret eller tolka kommandot frågar den dig i stället för att släppa igenom. Den läser bara säkerhetsagentens eget svar i sessionens transkript, aldrig text som Claude skrivit själv.
 
