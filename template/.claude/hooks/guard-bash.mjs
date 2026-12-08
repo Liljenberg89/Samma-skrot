@@ -1,4 +1,4 @@
-// PreToolUse (Bash): stoppar kommandon som går runt behörighetsreglerna.
+// PreToolUse (Bash|PowerShell): stoppar kommandon som går runt behörighetsreglerna.
 // Behörighetsregler matchar på kommandots början. Det här fångar farliga flaggor och sökvägar var som helst i kommandot.
 // Det är ett skyddsräcke och ingen säkerhetsgräns. Kör loopen utan tillsyn bara på en maskin utan riktiga hemligheter.
 import { block, readInput } from "./lib.mjs";
@@ -29,7 +29,7 @@ const RULES = [
     reason: "commits får inte skriva om historik (--amend) eller hoppa över kontroller (--no-verify).",
   },
   {
-    test: /\bgit\s+(push|branch|checkout|switch)\b[^;&|\n]*\s(-f\b|--force\b|--force-with-lease\b|-D\b|-M\b)/,
+    test: /\bgit\s+(push|branch|checkout|switch)\b[^;&|\n]*\s(-f\b|--force\b|--force-with-lease\b|--discard-changes\b|-D\b|-M\b)/,
     reason: "tvingande git-operationer (force, radera eller flytta grenar) görs av människan.",
   },
   {
@@ -46,7 +46,7 @@ const RULES = [
   },
   {
     // Listan över betrodda paket och npm-vakten styr vad som installeras utan fråga.
-    test: /trusted-packages|hooks[\\/](guard-npm|npm-lib)\.mjs/i,
+    test: /trusted-packages|claude-npm-vakten|hooks[\\/](guard-npm|npm-lib|record-npm)\.mjs/i,
     reason: "npm-vaktens filer och listan över betrodda paket ändras bara av människan.",
   },
   {

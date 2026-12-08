@@ -90,3 +90,11 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 - Kontrollen är ett eget skript och inte ett ESLint-plugin. Den fungerar då med både ESLint och oxlint, täcker även CSS (`@apply`) och kostar inga beroenden.
 
 **Nackdelar:** Tailwind genererar ingenting för en klass som saknas i temat, och säger inte till, så en felskriven klass syns först i webbläsaren. Kontrollen läser klassnamn med mönster, inte med Tailwinds parser, så den kan i sällsynta fall flagga kod som bara ser ut som en klass (till exempel en regex med `-[`). Då används `tokens-ok: <skäl>`. Inline-`style` och färger i andra CSS-filer kontrolleras inte automatiskt. Där gäller regeln i `frontend.md` och granskningen.
+
+## 15. npm-vakten minns det som godkänts under sessionen, och beroendegranskningen kräver ett syfte
+
+**Beslut:** det som redan körts i sessionen frågas inte om igen. Det gäller samma `namn@version`, eller samma `package.json`-filer och lockfil (ett fingeravtryck). `guard-npm.mjs` noterar vad ett anrop installerar, och `record-npm.mjs` (PostToolUse) bekräftar det när kommandot faktiskt körts. Minnet ligger i en fil per session i systemets temp-mapp. Uppdraget till `security` måste innehålla `SYFTE:`, `ANVÄNDS I:` och `ALTERNATIV:`, och agenten avvisar utan syfte. Vakterna lyssnar på både Bash och PowerShell.
+
+**Varför:** VM-tipparen visade 34 frågor från vakten, och alla gällde kommandon som `npm run check 2>&1 | grep …` som inte laddar ner något. Vakten såg `>` och kunde inte tolka kommandot. När en hook svarar "ask" frågar Claude Code varje gång, även om du valt "fråga inte igen", så vakten måste själv komma ihåg vad du godkänt. Agenten startar utan konversationen och kunde därför inte svara på om paketet behövs, bara gissa. PowerShell-verktyget gick tidigare helt förbi vakterna.
+
+**Nackdel:** en agent som verkligen vill kan skriva minnesfilen, trots spärren i `guard-bash.mjs`. För `npm install <paket>` ligger granskningskravet kvar, men ett förfalskat fingeravtryck kan släppa igenom `npm ci` på en ändrad lockfil utan att fråga. Det är samma nivå som resten av hooksen: ett skyddsräcke, ingen säkerhetsgräns (en agent som kan ändra `package.json` och köra `npm run check` kan redan köra vad som helst). Minnet gäller bara sessionen, så en ny session frågar en gång till.

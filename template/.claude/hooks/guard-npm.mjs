@@ -1,18 +1,24 @@
-// PreToolUse (Bash): grindvakt för allt som laddar ner npm-paket.
+// PreToolUse (Bash|PowerShell): grindvakt för allt som laddar ner npm-paket.
 //
 //   1. Varje nytt paket måste först ha granskats av security-agenten i samma session
 //      (raden "BEROENDEGRANSKNING: GODKÄND namn@version" i agentens svar). Annars nekas kommandot.
 //   2. Godkänt + på betrodda listan + minst MIN_AGE_DAYS dagar gammalt + inga installationsskript
 //      + samma utgivare som förra versionen + officiella registret → körs utan att fråga.
 //   3. Allt annat frågar människan, med en sammanfattning av vad som laddas ner.
+//   4. Det som redan körts i sessionen (godkänt av människan eller av vakten) frågas inte om igen:
+//      samma namn@version, eller samma package.json-filer och lockfil (se sessionsminnet i npm-lib.mjs).
 //
 // Stänger vid tvekan: ett fel i vakten blir en fråga till människan, aldrig ett tyst godkännande.
 import { readInput, run } from "./lib.mjs";
 import {
-  MIN_AGE_DAYS, customRegistry, findNpmCalls, packageFacts, parseSpec, securityVerdicts, summarize, trustedPackages,
+  MIN_AGE_DAYS, customRegistry, depsFingerprint, findNpmCalls, packageFacts, parseSpec, readSessionState,
+  securityVerdicts, summarize, trustedPackages, writeSessionState,
 } from "./npm-lib.mjs";
 
 let trusted = new Set();
+let session = { packages: [], fingerprints: [], pending: {} };
+/** namn@version som det här kommandot installerar. Bekräftas av record-npm.mjs när kommandot körts. */
+const pending = [];
 
 function decide(decision, reason, context) {
   const out = { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } };
@@ -22,15 +28,28 @@ function decide(decision, reason, context) {
 }
 
 const REVIEW_HOWTO = (specs) =>
-  `Kör security-agenten först (Agent med subagent_type "security") och be den göra en beroendegranskning av: ${specs.join(" ")}. ` +
-  `Den kör \`node .claude/hooks/package-report.mjs ${specs.join(" ")}\` och svarar med en rad per paket: ` +
-  "`BEROENDEGRANSKNING: GODKÄND namn@version` eller `BEROENDEGRANSKNING: AVVISAD namn@version – skäl`. " +
-  "Kör sedan exakt samma install-kommando igen. Skriv inte själv in utlåtandet: vakten läser bara agentens eget svar.";
+  `Kör security-agenten först (Agent med subagent_type "security") och be den göra en beroendegranskning av: ${specs.join(" ")}.\n` +
+  "Agenten ser inte den här konversationen. Skriv därför i uppdraget, med en rad var:\n" +
+  "  SYFTE: vad paketet ska lösa, och vilken uppgift i plan/tasks.md det hör till\n" +
+  "  ANVÄNDS I: workspace och filer där det ska användas, och om det är ett utvecklingsberoende (-D)\n" +
+  "  ALTERNATIV: vad du övervägt i stället (inbyggt i Node eller webbläsaren, paket som redan finns, skriva det själv) och varför det inte räcker\n" +
+  `Agenten kör \`node .claude/hooks/package-report.mjs ${specs.join(" ")}\` och svarar med en rad per paket: ` +
+  "`BEROENDEGRANSKNING: GODKÄND namn@version` eller `BEROENDEGRANSKNING: AVVISAD namn@version – skäl`.\n" +
+  `Installera sedan med exakt version: \`npm install ${specs.join(" ")}\` (plus -D eller -w som tidigare). ` +
+  "Skriv inte själv in utlåtandet: vakten läser bara agentens eget svar.";
+
+let fingerprint;
+/** Samma package.json-filer och lockfil som efter ett kommando som redan körts i sessionen. */
+function sameDepsAsBefore() {
+  fingerprint ??= depsFingerprint();
+  return Boolean(fingerprint && session.fingerprints.includes(fingerprint));
+}
 
 async function main() {
   const input = await readInput();
-  trusted = trustedPackages();
   if (input === null) decide("ask", "npm-vakten kunde inte tolka hook-input. Godkänn bara om du vet vad kommandot laddar ner.");
+  trusted = trustedPackages();
+  session = readSessionState(input.session_id);
   const command = input.tool_input?.command;
   if (typeof command !== "string") process.exit(0);
 
@@ -60,12 +79,14 @@ async function main() {
       case "install": {
         const status = run("git", ["status", "--porcelain"]);
         const changed = status.ok
-          ? status.output.split("\n").filter((l) => /(^|\/)(package\.json|package-lock\.json)\s*$/.test(l.trim()))
+          ? status.output.split("\n").filter((l) => /(^|[\s/"])(package\.json|package-lock\.json)"?\s*$/.test(l.trim()))
           : ["(git status misslyckades)"];
         if (call.unsafeFlags.length) {
           asks.push(`"${call.raw}" har flaggor som vakten inte känner igen som ofarliga: ${call.unsafeFlags.join(" ")}.`);
         } else if (call.kind === "ci" && changed.length === 0) {
           autoNotes.push("npm ci installerar exakt det som står i den committade package-lock.json. Inget nytt läggs till.");
+        } else if (changed.length && status.ok && sameDepsAsBefore()) {
+          autoNotes.push(`"${call.raw}": package.json och package-lock.json är oförändrade sedan ett npm-kommando som redan godkänts i den här sessionen.`);
         } else if (call.kind === "install" && changed.length === 0) {
           denies.push("Använd `npm ci` för att installera det som redan står i package-lock.json. Det godkänns automatiskt. " +
             "Ett nytt paket installeras med `npm install <paket>@<version>` efter beroendegranskning.");
@@ -82,7 +103,14 @@ async function main() {
   }
 
   if (denies.length) decide("deny", `npm-vakten: ${denies.join("\n\n")}`);
-  if (asks.length) decide("ask", `npm-vakten – det här laddas ner:\n\n${asks.join("\n\n")}`);
+  if (pending.length && typeof input.tool_use_id === "string") {
+    session.pending[input.tool_use_id] = pending;
+    writeSessionState(input.session_id, session);
+  }
+  if (asks.length) {
+    decide("ask", `npm-vakten – det här laddas ner:\n\n${asks.join("\n\n")}\n\n` +
+      "Godkänner du det här frågar vakten inte om samma versioner igen i den här sessionen.");
+  }
   decide("allow", `npm-vakten godkände automatiskt: ${autoNotes.join(" ")}`,
     `npm-vakten godkände installationen automatiskt (betrott och granskat):\n${autoNotes.join("\n")}\n` +
       "Nämn kort för användaren vad som installerades.");
@@ -129,8 +157,12 @@ async function checkAdd(call, input, asks, denies, autoNotes) {
   const registry = customRegistry();
   if (registry) why.push(`projektet hämtar paket från ett annat register: ${registry}`);
   if (call.unsafeFlags.length) why.push(`okända flaggor: ${call.unsafeFlags.join(" ")}`);
+  const earlier = new Set(session.packages);
+  const again = [];
   for (const f of facts) {
     const id = `${f.name}@${f.version}`;
+    pending.push(id);
+    if (earlier.has(id)) { again.push(id); continue; } // redan installerat i sessionen, med ditt eller vaktens godkännande
     if (!trusted.has(f.name)) why.push(`${f.name} finns inte på betrodda listan`);
     if (f.ageDays === null || f.ageDays < MIN_AGE_DAYS) {
       why.push(`${id} är bara ${f.ageDays ?? "?"} dagar gammal (gräns ${MIN_AGE_DAYS})${f.olderStable ? `. ${f.name}@${f.olderStable} är äldre och skulle kunna godkännas automatiskt` : ""}`);
@@ -144,7 +176,7 @@ async function checkAdd(call, input, asks, denies, autoNotes) {
     asks.push(`${summary}\n\nSäkerhetsagenten har granskat och godkänt. Frågar ändå eftersom:\n${why.map((w) => `    – ${w}`).join("\n")}\n` +
       "Beroendens egna beroenden granskas inte ett och ett. Kör `npm audit --omit=dev` efteråt.");
   } else {
-    autoNotes.push(summary);
+    autoNotes.push(again.length ? `${summary}\n(${again.join(", ")} har redan godkänts i den här sessionen.)` : summary);
   }
 }
 
