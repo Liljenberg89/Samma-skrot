@@ -2,6 +2,18 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 3.2.0 – 2026-12-08
+
+npm-vakten frågade om kommandon som inte laddar ner något, och om samma sak flera gånger. Granskaren visste inte vad paketen skulle användas till.
+
+- **Rättat:** `npm run check 2>&1 | grep …`, `npm test > logg` och `PORT=3001 npm run dev` räknades som otolkbara och frågade varje gång (34 gånger i VM-tipparen). Omdirigeringar och vanliga miljövariabler tolkas nu, och `npm run`/`npm test` släpps alltid förbi vakten. `npm_config_*=…` före `npm` frågar fortfarande.
+- **Rättat (säkerhet):** vakten missade ocommittade ändringar i rotens `package.json` och `package-lock.json`, så `npm ci` släpptes igenom utan fråga på en ändrad lockfil. Bara filer i undermappar upptäcktes.
+- **Rättat (säkerhet):** vakterna (`guard-bash`, `guard-npm`) lyssnade bara på Bash. Kommandon via PowerShell-verktyget, som Windows använder, passerade utan kontroll. Nu gäller båda, och reglerna i `settings.json` finns också som `PowerShell(…)`.
+- **Nytt:** vakten minns vad som godkänts i sessionen. Samma `namn@version`, eller samma `package.json`-filer och lockfil (t.ex. `npm ci` efter en godkänd installation), frågas inte om igen. Det sköts av den nya `.claude/hooks/record-npm.mjs` (PostToolUse).
+- **Ändrat:** uppdraget till `security` vid beroendegranskning ska innehålla `SYFTE:`, `ANVÄNDS I:` och `ALTERNATIV:`. Agenten läser `package.json` och uppgiften i `plan/tasks.md` själv, och avvisar om syftet saknas i stället för att gissa.
+- **Ändrat:** fler ofarliga kommandon körs utan att fråga: `npm run dev`, `npm run test`, `-w`-varianter av `typecheck`/`lint`/`build`, `npm outdated`/`explain`/`audit`, `git fetch`, `git switch`, `git checkout -b`, `git rev-parse`/`merge-base`/`ls-files`/`blame`, och läsande `gh pr`/`gh run`. `git switch --discard-changes` är spärrat.
+- Kör `install.sh <projekt> --update`. `git push` frågar fortfarande varje gång (beslut 9).
+
 ## 3.1.1 – 2026-12-07
 
 - **Rättat:** `scripts/check-hidden-unicode.mjs` läste `.avif`-bilder som text och kunde rapportera falska träffar i dem. `.avif` räknas nu som binärt, som `.webp`. Kör `install.sh <projekt> --update`, annars skrivs en lokal fix över vid nästa uppdatering.
