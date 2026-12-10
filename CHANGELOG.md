@@ -2,6 +2,12 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 3.2.1 – 2026-12-10
+
+- **Rättat:** npm-vakten såg inte security-agentens utlåtande när agenten kördes i bakgrunden (#13). Då innehåller Agent-anropets svar bara ett kvitto med `agentId`, och `npm install` nekades trots `BEROENDEGRANSKNING: GODKÄND`. Vakten läser nu slutrapporten i agentens eget transkript (`<session>/subagents/agent-<id>.jsonl`): det sista assistant-meddelandet, i praktiken ett `SubagentHandback`-anrop. Det räknas bara om `agent-<id>.meta.json` anger `agentType: "security"` och samma `toolUseId` som anropet. Hand-backen i huvudtranskriptet (`queued_command`) läses inte, eftersom den inte går att knyta säkert till anropet.
+- **Nytt:** `tests/npm-lib.test.mjs` (`node --test tests/`, körs i CI) testar transkriptformaten, så att en ändring i Claude Code märks direkt.
+- Kör `install.sh <projekt> --update`.
+
 ## 3.2.0 – 2026-12-08
 
 npm-vakten frågade om kommandon som inte laddar ner något, och om samma sak flera gånger. Granskaren visste inte vad paketen skulle användas till.
