@@ -336,9 +336,53 @@ export function depsFingerprint() {
 
 const VERDICT_RE = /^[ \t>*_`-]*BEROENDEGRANSKNING:\s*(GODK(?:Ä|A)ND|AVVISAD)\s+(\S+?)[`*_]*(?:\s+[-–—]\s*(.*))?$/gim;
 
+/** Kvittot när en subagent startas i bakgrunden: "Async agent launched successfully … agentId: a618…". */
+const ASYNC_RE = /^Async agent launched\b[\s\S]*?\bagentId:\s*([A-Za-z0-9]{1,64})\b/;
+
+const blockText = (content) => typeof content === "string"
+  ? content
+  : (Array.isArray(content) ? content.filter((c) => c?.type === "text" && typeof c.text === "string").map((c) => c.text).join("\n") : "");
+
+function readJsonLines(file) {
+  const out = [];
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    try { out.push(JSON.parse(line)); } catch { /* trasig rad: hoppas över */ }
+  }
+  return out;
+}
+
+/**
+ * Slutrapporten från en subagent som körts i bakgrunden, eller "" om den inte går att knyta säkert till anropet.
+ * Rapporten läses ur subagentens eget transkript (<session>/subagents/agent-<id>.jsonl): det sista
+ * assistant-meddelandet, antingen ett SubagentHandback-anrop eller vanlig text. Verktygsresultat och
+ * citerad text tidigare i transkriptet räknas aldrig. meta.json måste ange agenttypen security och,
+ * om fältet finns, samma tool_use_id som anropet i huvudtranskriptet.
+ */
+function asyncReport(transcriptPath, agentId, toolUseId) {
+  const dir = path.join(path.dirname(transcriptPath), path.basename(transcriptPath, ".jsonl"), "subagents");
+  const file = path.join(dir, `agent-${agentId}.jsonl`);
+  const metaFile = path.join(dir, `agent-${agentId}.meta.json`);
+  if (!existsSync(file) || !existsSync(metaFile)) return "";
+  try {
+    const meta = JSON.parse(readFileSync(metaFile, "utf8"));
+    if (meta?.agentType !== "security") return "";
+    if (meta.toolUseId !== undefined && meta.toolUseId !== toolUseId) return "";
+  } catch {
+    return "";
+  }
+  const last = readJsonLines(file).filter((e) => e?.type === "assistant" && e.isSidechain && (e.agentId ?? agentId) === agentId).at(-1);
+  const content = last?.message?.content;
+  if (!Array.isArray(content)) return "";
+  const handback = content.find((b) => b?.type === "tool_use" && b.name === "SubagentHandback" && typeof b.input?.message === "string");
+  return handback ? handback.input.message : blockText(content);
+}
+
 /**
  * Läser sessionens transkript och returnerar Map("namn@version" → { verdict, reason }) från security-agentens svar.
- * Bara svar (tool_result) på Agent-anrop med subagent_type "security" räknas, aldrig text som Claude själv skrivit.
+ * Bara svar på Agent-anrop med subagent_type "security" räknas, aldrig text som Claude själv skrivit:
+ * tool_result när agenten körs i förgrunden, agentens eget transkript när den körs i bakgrunden.
+ * Den hand-back som bakgrundsagenten skickar in i huvudtranskriptet (queued_command) läses inte, den har ingen säker koppling till anropet.
  */
 export function securityVerdicts(transcriptPath) {
   const verdicts = new Map();
@@ -356,9 +400,9 @@ export function securityVerdicts(transcriptPath) {
       if (block?.type === "tool_use" && (block.name === "Agent" || block.name === "Task") && block.input?.subagent_type === "security") {
         securityCalls.add(block.id);
       } else if (block?.type === "tool_result" && securityCalls.has(block.tool_use_id)) {
-        const text = typeof block.content === "string"
-          ? block.content
-          : (Array.isArray(block.content) ? block.content.filter((c) => c?.type === "text").map((c) => c.text).join("\n") : "");
+        let text = blockText(block.content);
+        const async = text.match(ASYNC_RE);
+        if (async) text = asyncReport(transcriptPath, async[1], block.tool_use_id);
         for (const m of text.matchAll(VERDICT_RE)) {
           verdicts.set(m[2], { verdict: m[1].toUpperCase().startsWith("GODK") ? "GODKÄND" : "AVVISAD", reason: clean(m[3] ?? "", 200) });
         }
