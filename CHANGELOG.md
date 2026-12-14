@@ -2,6 +2,12 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 3.2.2 – 2026-12-14
+
+- **Rättat:** `ralph.sh` letade efter `<KLAR>` och `<BLOCKERAD>` var som helst i svaret. En mening som "`<KLAR>` gäller inte än" avslutade loopen som klar, och "`<BLOCKERAD>`-signal behövs inte" stoppade den som blockerad (tre falska stopp i Odds). Nu räknas en signal bara när den står ensam på svarets sista icke-tomma rad. `plan/prompt.md` och `/implement-task` säger detsamma.
+- **Rättat:** loopen väntade inte vid "You've hit your 5-hour limit", eftersom mönstret bara tillät bokstäver före "limit". Den avbröts i stället med exit 1. Nu matchas även siffror och bindestreck.
+- Kör `install.sh <projekt> --update`.
+
 ## 3.2.1 – 2026-12-10
 
 - **Rättat:** npm-vakten såg inte security-agentens utlåtande när agenten kördes i bakgrunden (#13). Då innehåller Agent-anropets svar bara ett kvitto med `agentId`, och `npm install` nekades trots `BEROENDEGRANSKNING: GODKÄND`. Vakten läser nu slutrapporten i agentens eget transkript (`<session>/subagents/agent-<id>.jsonl`): det sista assistant-meddelandet, i praktiken ett `SubagentHandback`-anrop. Det räknas bara om `agent-<id>.meta.json` anger `agentType: "security"` och samma `toolUseId` som anropet. Hand-backen i huvudtranskriptet (`queued_command`) läses inte, eftersom den inte går att knyta säkert till anropet.

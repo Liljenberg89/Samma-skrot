@@ -47,4 +47,4 @@ Lyckas du inte få `npm run check` grönt efter rimliga försök, eller är uppg
 
 ## Signaler till loopen
 
-Är alla uppgifter i `plan/tasks.md` avbockade efter din commit? Avsluta med exakt `<KLAR>` sist i svaret.
+Är alla uppgifter i `plan/tasks.md` avbockade efter din commit? Avsluta med exakt `<KLAR>` ensam på svarets sista rad. Annars: skriv inte taggen alls, inte ens för att säga att den inte gäller.
