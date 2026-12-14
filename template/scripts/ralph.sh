@@ -45,6 +45,12 @@ export CLAUDE_RALPH=1
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
 die() { log "$1"; exit "${2:-1}"; }
 
+# Sant om svarets sista icke-tomma rad är exakt signalen (t.ex. <KLAR>), bortsett från blanktecken.
+# En signal som bara nämns i en mening ("<KLAR> gäller inte än") räknas alltså inte.
+signal() {
+  printf '%s\n' "$2" | tr -d '\r' | awk 'NF { last = $0 } END { gsub(/^[ \t]+|[ \t]+$/, "", last); exit !(last == sig) }' sig="$1"
+}
+
 # ---------- Förkontroller ----------
 command -v claude >/dev/null || die "Hittar inte 'claude' (Claude Code) i PATH."
 git rev-parse --git-dir >/dev/null 2>&1 || die "Inte ett git-repo."
@@ -116,7 +122,7 @@ while [ "$i" -le "$MAX" ]; do
   if echo "$last_lines" | grep -qiE "hit your weekly limit"; then
     die "Veckogränsen är nådd. Loopen avbryts (att vänta 5 h hjälper inte). Se /usage för återställningstid." 2
   fi
-  if echo "$last_lines" | grep -qiE "(you've|you have) hit your [a-z]+ limit"; then
+  if echo "$last_lines" | grep -qiE "(you've|you have) hit your [a-z0-9-]+ limit"; then
     waits=$((waits + 1))
     [ "$waits" -gt "$MAX_WAITS" ] && die "Gränsen har inte släppt efter $MAX_WAITS försök. Avbryter." 2
     reset=$(echo "$last_lines" | grep -oiE "resets [^\"]+" | head -n1)
@@ -128,11 +134,11 @@ while [ "$i" -le "$MAX" ]; do
 
   [ "$code" -ne 0 ] && die "Claude avslutade med fel (exit $code). Se $LOG." 1
 
-  if echo "$out" | grep -q "<BLOCKERAD>"; then
+  if signal "<BLOCKERAD>" "$out"; then
     die "Agenten är blockerad. Läs '## BLOCKERAD' i plan/progress.md." 3
   fi
 
-  if echo "$out" | grep -q "<KLAR>"; then
+  if signal "<KLAR>" "$out"; then
     log "Alla uppgifter klara."
     exit 0
   fi
