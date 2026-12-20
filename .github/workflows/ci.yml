@@ -51,7 +51,7 @@ jobs:
 
       - name: Syntax i bash-skript (bash -n)
         if: ${{ !cancelled() }}
-        run: bash -n install.sh && bash -n template/scripts/ralph.sh
+        run: bash -n install.sh && bash -n template/scripts/ralph.sh && bash -n template/scripts/nattskift.sh
 
       - name: Tester (node --test)
         if: ${{ !cancelled() }}

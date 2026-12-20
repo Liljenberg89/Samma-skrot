@@ -36,6 +36,7 @@ claude-standard/
     │   └── hooks/                         Node-skript (se nedan)
     ├── plan/                              prd.md, tasks.md, progress.md, prompt.md
     ├── scripts/ralph.sh                   loopen (med --borta: pushar, öppnar utkast-PR, pausar vid 90 %)
+    ├── scripts/nattskift.sh               startar loopen i borta-läget
     ├── scripts/check-push.mjs             kontroll före push i borta-läget
     ├── scripts/usage-probe.mjs            läser av användningsgränsen i borta-läget
     ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
@@ -119,11 +120,11 @@ Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan gransknin
 
 Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
 
-Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loopen jobba medan du är borta? Se [Borta-läget](#borta-läget).
+Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loopen jobba medan du är borta? Se [Nattskift](#nattskift).
 
-## Borta-läget
+## Nattskift
 
-`./scripts/ralph.sh --borta 20` är loopen för när du går iväg. Den jobbar igenom `plan/tasks.md` som vanligt, och dessutom:
+`./scripts/nattskift.sh` är loopen för när du går iväg (standard 20 varv, eller `./scripts/nattskift.sh 40`). Det är samma sak som `./scripts/ralph.sh --borta 20`, och i koden kallas läget borta-läget. Den jobbar igenom `plan/tasks.md` som vanligt, och dessutom:
 
 - **Pushar och öppnar en utkast-PR.** Agenten kan fortfarande aldrig pusha. Det gör skriptet efter varje varv med nya commits, och bara om alla kontroller går igenom:
   - `npm run check` är grönt.
@@ -137,17 +138,17 @@ Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loo
 - **Pausar vid 90 % av användningsgränsen.** Före varje varv läser skriptet av sessions- och veckogränsen med `/usage`. Vid 90 % stannar det (avslutningskod 5) och skriver `plan/nasta-steg.md`: vad som gjorts, varför det stannade, branch och PR, och exakt vad du skriver för att fortsätta. Med `RALPH_RESUME=1` väntar det i stället tills användningen sjunkit och fortsätter av sig självt.
 
 ```bash
-./scripts/ralph.sh --borta 20                         # stannar vid 90 %
-RALPH_RESUME=1 caffeinate -i ./scripts/ralph.sh --borta 20   # Mac: väntar ut gränsen och fortsätter
-RALPH_PAUSE_AT=80 ./scripts/ralph.sh --borta 20       # annan gräns
+./scripts/nattskift.sh                                # stannar vid 90 %
+RALPH_RESUME=1 caffeinate -i ./scripts/nattskift.sh   # Mac: väntar ut gränsen och fortsätter
+RALPH_PAUSE_AT=80 ./scripts/nattskift.sh              # annan gräns
 node scripts/usage-probe.mjs --debug                  # se vad skriptet läser av från /usage
 ```
 
-Krav: en remote som heter `origin` och [GitHub CLI](https://cli.github.com) inloggad (`gh auth login`). Utan `gh` pushar loopen men öppnar ingen PR. Borta-läget vägrar köra på `main`/`master`.
+Krav: en remote som heter `origin` och [GitHub CLI](https://cli.github.com) inloggad (`gh auth login`). Utan `gh` pushar loopen men öppnar ingen PR. Nattskiftet vägrar köra på `main`/`master`.
 
 Användningen kontrolleras mellan varven, så ett varv kan dra lite över 90 %. Om `/usage` inte går att tolka, till exempel efter att Claude Code ändrat formatet, varnar loopen och pausar bara när gränsen faktiskt nås. Kör `node scripts/usage-probe.mjs --debug` en gång innan du lämnar datorn första gången.
 
-Skriptet och kontrollerna (`scripts/ralph.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs`, `plan/prompt.md`) är skyddade mot ändringar från agenten. Se beslut 16 i `docs/decisions.md`.
+Skripten och kontrollerna (`scripts/ralph.sh`, `scripts/nattskift.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs`, `plan/prompt.md`) är skyddade mot ändringar från agenten. Se beslut 16 i `docs/decisions.md`.
 
 ## Loopen på Pro-planen
 
@@ -254,5 +255,5 @@ Node.js 26 (se `.nvmrc` i projekten), git, Claude Code. Loopen kräver bash. På
 | Skills eller agenter syns inte | Kör `claude` från projektets rot. Nya mappar i `.claude/` kan kräva omstart. |
 | Behörigheter frågar ändå | Godkänn mappen (workspace trust). Kör `/status` för att se vilka inställningsfiler som laddats, och `claude doctor` för fel. |
 | Kvalitetsgrinden fastnar | Den ger upp efter en fortsättning (`stop_hook_active`). Kör `npm run typecheck` själv för att se felen. |
-| Borta-läget pushar inte | Läs "Obs" i `plan/nasta-steg.md`: kontrollen säger varför. Pusha själv efter granskning. |
+| Nattskiftet pushar inte | Läs "Obs" i `plan/nasta-steg.md`: kontrollen säger varför. Pusha själv efter granskning. |
 | Loopen gör ingenting | Läs `plan/ralph.log`. Vanligast: inga öppna uppgifter, du står på `main`, eller ocommittade ändringar. |

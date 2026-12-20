@@ -43,6 +43,7 @@ if (
     lower === ".claude/.standard-manifest" ||
     // ralph.sh --borta kör de här och pushar på deras utlåtande, så agenten får inte ändra dem.
     lower === "scripts/ralph.sh" ||
+    lower === "scripts/nattskift.sh" ||
     lower === "scripts/check-push.mjs" ||
     lower === "scripts/usage-probe.mjs" ||
     lower === "plan/prompt.md")

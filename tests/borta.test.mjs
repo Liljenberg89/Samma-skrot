@@ -71,7 +71,7 @@ test("checkDiff hittar hemligheter i tillagda rader och i filnamn", () => {
 });
 
 test("checkDiff stoppar ändringar i skyddsräcken och CI-flöden", () => {
-  for (const f of [".claude/hooks/guard-npm.mjs", ".claude/settings.json", "scripts/check-push.mjs", ".github/workflows/ci.yml", ".npmrc"]) {
+  for (const f of [".claude/hooks/guard-npm.mjs", ".claude/settings.json", "scripts/check-push.mjs", "scripts/nattskift.sh", ".github/workflows/ci.yml", ".npmrc"]) {
     assert.match(checkDiff({ ...ok, names: [f], allNames: [f] }).join(), /pushar du själv/, f);
   }
 });

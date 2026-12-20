@@ -30,7 +30,7 @@ export const SECRET_FILE_RE = /(?:^|\/)(?:\.env(?:\.[\w-]+)?|id_rsa|id_ed25519|[
 const SAFE_FILE_RE = /\.(?:example|sample|template)$/i;
 export const PROTECTED_BRANCHES = ["main", "master", "develop", "production", "release"];
 // Ändringar här pushas aldrig automatiskt: standardens skyddsräcken, och CI-flöden (som kör med repots hemligheter).
-export const GUARDED_PATH_RE = /^(?:\.claude\/(?:hooks\/|rules\/standard\/|settings\.json$|trusted-packages)|scripts\/(?:ralph\.sh|check-push\.mjs|usage-probe\.mjs)$|plan\/prompt\.md$|\.github\/workflows\/|\.husky\/|\.npmrc$)/i;
+export const GUARDED_PATH_RE = /^(?:\.claude\/(?:hooks\/|rules\/standard\/|settings\.json$|trusted-packages)|scripts\/(?:ralph\.sh|nattskift\.sh|check-push\.mjs|usage-probe\.mjs)$|plan\/prompt\.md$|\.github\/workflows\/|\.husky\/|\.npmrc$)/i;
 
 /**
  * Ren kontroll av en diff. Returnerar en lista med skäl att stoppa (tom lista = OK).

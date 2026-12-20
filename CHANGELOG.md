@@ -4,11 +4,11 @@ Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella s
 
 ## 3.3.0 – 2026-12-20
 
-- **Nytt: borta-läget**, `./scripts/ralph.sh --borta 20`, för att låta loopen jobba när du inte är vid datorn (se README och beslut 16):
+- **Nytt: nattskift**, `./scripts/nattskift.sh` (samma som `./scripts/ralph.sh --borta 20`), för att låta loopen jobba när du inte är vid datorn (se README och beslut 16):
   - **Push och PR:** efter varje varv med nya commits pushar skriptet (aldrig agenten) och öppnar en utkast-PR med `gh`. Det sker bara om `npm run check` och den nya `scripts/check-push.mjs` går igenom. Kontrollen stoppar huvudbranchen, hemligheter, ändringar i skyddsräcken, CI-flöden och npm-skript, och pushar över 1 500 rader eller 60 filer.
   - **Paket:** granskade paket installeras utan fråga även om de inte står på betrodda listan, om de har minst 10 000 nedladdningar i veckan och har funnits i 90 dagar. Alla vanliga krav gäller också.
   - **Paus vid 90 %:** den nya `scripts/usage-probe.mjs` läser av användningen med `/usage` före varje varv. Vid 90 % (`RALPH_PAUSE_AT`) stannar loopen med kod 5 och skriver `plan/nasta-steg.md` med kommandot för att fortsätta. Med `RALPH_RESUME=1` väntar den i stället och fortsätter.
-- **Ändrat:** `protect-files` skyddar nu också `scripts/ralph.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs` och `plan/prompt.md`, eftersom loopen litar på dem.
+- **Ändrat:** `protect-files` skyddar nu också `scripts/ralph.sh`, `scripts/nattskift.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs` och `plan/prompt.md`, eftersom loopen litar på dem.
 - **Nytt:** `tests/borta.test.mjs`.
 - Kör `install.sh <projekt> --update`. Kör sedan `node scripts/usage-probe.mjs --debug` en gång i projektet och kontrollera att procentsiffrorna stämmer med `/usage`.
 

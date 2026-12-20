@@ -5,6 +5,7 @@
 # Användning:
 #   ./scripts/ralph.sh [MAX_VARV]            standard: 5 varv
 #   caffeinate -i ./scripts/ralph.sh 20      Mac: håll datorn vaken
+#   ./scripts/nattskift.sh 20                samma som --borta (rekommenderat sätt att starta det)
 #   ./scripts/ralph.sh --borta 20            borta-läget: pushar och öppnar utkast-PR efter egna kontroller,
 #                                            pausar vid 90 % av användningsgränsen (se README, "Borta-läget")
 #
@@ -209,7 +210,7 @@ publish() {
 write_handoff() {
   [ "$BORTA" = 1 ] || return 0
   {
-    echo "# Nästa steg (ralph --borta)"
+    echo "# Nästa steg (nattskift)"
     echo
     echo "Senast uppdaterad: $(date '+%Y-%m-%d %H:%M')"
     echo "Varför loopen stannade: ${STOP_REASON:-max antal varv ($MAX) nått}"
@@ -226,7 +227,7 @@ write_handoff() {
     echo "## Fortsätt"
     echo
     echo '```bash'
-    echo "./scripts/ralph.sh --borta $MAX"
+    if [ -n "${RALPH_LAUNCHER:-}" ]; then echo "$RALPH_LAUNCHER $MAX"; else echo "./scripts/ralph.sh --borta $MAX"; fi
     echo '```'
   } > "$HANDOFF"
   log "Överlämning skriven till $HANDOFF."
