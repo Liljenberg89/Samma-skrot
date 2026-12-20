@@ -2,6 +2,25 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.2.0 – 2026-12-20
+
+Fynd från en genomgång av hela standarden: säkerhets- och driftsluckor, agenter som inte kunde se gränssnittet, och designregler som sa emot varandra.
+
+- **Säkerhet:** `backend.md` kräver CSRF-skydd (Origin och `Sec-Fetch-Site` ovanpå `SameSite=Lax`), signerade och idempotenta webhooks, och nytt sessions-id vid inloggning. `security`-agenten kontrollerar CSRF, återställningstokens, webhooks och personuppgifter. Se beslut 18.
+- **Auth-mönster:** `scaffold-project/references/structure.md` har ett avsnitt "Auth" (sessioner i databasen, `@node-rs/argon2`, återställning, e-postverifiering, tester) och en `sameOrigin`-middleware.
+- **Drift och GDPR:** `backend.md` kräver hantering av `unhandledRejection`/`uncaughtException`, felövervakning, backup med provad återställning, och export och radering av personuppgifter. Ny projektmall `docs/drift.md` (kopieras bara om den saknas). `.env` läses med Nodes inbyggda stöd i stället för `dotenv`.
+- **Nytt: `/check-ui`.** Skärmdumpar i 360, 768 och 1280 px i ljust och mörkt läge, horisontell scroll, konsolfel, misslyckade anrop och axe (WCAG 2.2 AA). Används av `frontend`, `ui-designer`, `/polish-ui` och `/implement-task`. Kräver `@playwright/test` och `@axe-core/playwright`. Se beslut 19.
+- **Nytt: `/debug`**, från `systematic-debugging` i obra/superpowers (MIT). `implement-task` och `test-writer` använder den.
+- **Nytt: `website.md`** för publika sidor med Astro i `apps/site`. `check-design-tokens` kontrollerar också `apps/site`, `packages/ui` och `.astro`-filer. Se beslut 20.
+- **Ändrat: designreglerna.** `frontend.md` har nu "Designriktning" (fälten, bara här), "Alltid" och "Standardval" som riktningen får bryta. `grill-me`, `polish-ui`, `signs.md` och `frontend-design` hänvisar dit, och motsägelserna om betoning och inträdesrörelser är borta. Varje route får `errorElement`, och PWA nämns för mobil. Se beslut 21.
+- **Ändrat: testing.md** kräver en axe-kontroll i varje E2E-flöde.
+- **Flyttat: `agent-granskare`** till samma-skrots egen `.claude/agents/`. `--update` tar bort den ur projekten. Se beslut 22.
+- **Städat:** agenttabellen i `general.md` är ersatt av en mening, `backend`-agenten upprepar inte längre `backend.md`, `architect` avgränsas mot `database`, och mallens CI kör inte längre unicode-kontrollen två gånger.
+- **Betrodda paket:** borttaget `dotenv`. Tillagda `@node-rs/argon2`, `csrf-csrf`, `dompurify`, `lucide-react`, `class-variance-authority`, `msw`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`, `@axe-core/playwright`, `astro` och `@astrojs/sitemap`.
+- **README:** tillägg på användarnivå (Context7, MongoDB, Stripe, Sentry).
+- **Nytt: `npm run samma-skrot`** uppdaterar standarden i ett projekt: hittar samma-skrot, hämtar senaste versionen med `git pull --ff-only`, kontrollerar att projektet är committat och kör `install.sh --update`. `-- --dry-run`, `-- --no-pull` och `-- --force` finns. Claude kan inte köra det (deny-listan och `CLAUDECODE`). `install.sh` lägger till skriptet i `package.json` och sparar sökvägen i `.claude/.samma-skrot-dir`. Nytt: `tests/samma-skrot.test.mjs`. Se beslut 23.
+- Kör `install.sh <projekt> --update` en sista gång. Därefter räcker `npm run samma-skrot`. Projekt som läser `.env` med `dotenv` fungerar som förut, men nya installationer av paketet frågar. Uppdatera `CLAUDE.md` för hand om du vill ha raden "Avvikelser från standardvalen" under Designriktning.
+
 ## 4.1.0 – 2026-12-20
 
 - **Nytt:** skillen `frontend-design` från Anthropics officiella skills-repo (Apache-2.0). Claude använder den automatiskt när ett nytt gränssnitt ska byggas eller en vy göras om: designplan med färg, typografi och layout, granskning mot briefen innan koden skrivs, och självkritik. Ett tillagt avsnitt säger att `CLAUDE.md`, `frontend.md` och `tokens.css` går före skillen. `/polish-ui` är kvar för att putsa befintliga vyer. Se beslut 17.

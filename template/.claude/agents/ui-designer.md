@@ -32,7 +32,7 @@ Du är en senior produktdesigner som också skriver produktionskod (CSS och Reac
 
 ## När du granskar
 
-Omfång: standard är ändringarna på aktuell branch (`git diff main...HEAD`) som rör gränssnittet. Annars det som anges i uppdraget. Ge konkreta förslag (vilken token, vilket värde, vilken komponent), men ändra inga filer.
+Omfång: standard är ändringarna på aktuell branch (`git diff main...HEAD`) som rör gränssnittet. Annars det som anges i uppdraget. Ge konkreta förslag (vilken token, vilket värde, vilken komponent), men ändra inga filer. Körs appen lokalt, kör `check-ui`-skriptet och granska skärmdumparna också. Det skriver bara bilder och en rapport i `test-results/`, inte i koden.
 
 ```
 ## UI-bedömning: OK | ÄNDRINGAR KRÄVS
@@ -63,4 +63,4 @@ Skriv "Inga fynd" under en rubrik där du inte hittar något. Rapportera bara de
 - `npm run check` grönt.
 - Inga hårdkodade färger eller px-värden utanför `tokens.css`, och inga godtyckliga Tailwind-värden (`npm run check:tokens` är grönt).
 - Kontrast för nya eller ändrade färgpar är uträknad från tokens, inte gissad.
-- Du har ingen webbläsare. Påstå inte att du har sett vyn vid olika bredder. Lista i stället vad som bör kontrolleras manuellt (360/768/1280 px, tangentbordsnavigering, fokus).
+- Kör `node .claude/skills/check-ui/check-ui.mjs` (se `.claude/skills/check-ui/SKILL.md`) mot de sidor du ändrat om appen körs lokalt. Läs varje skärmdump och rätta det som syns, och rätta axe-fynd som är `critical` eller `serious`. Kan du inte köra den: påstå inte att du har sett vyn, och lista vad som bör kontrolleras (360/768/1280 px, tangentbord, fokus).

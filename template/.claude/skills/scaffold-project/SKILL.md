@@ -9,7 +9,7 @@ disable-model-invocation: true
 Skapa projektets skelett enligt `.claude/rules/standard/`. Fråga först (en fråga i taget, bara det som inte redan är sagt):
 
 1. Projektets namn (npm-scope, t.ex. `@recept`)?
-2. Behövs både frontend och backend, eller bara en av dem?
+2. Behövs både frontend och backend, eller bara en av dem? Finns publika sidor som ska hittas på Google (då `apps/site` med Astro enligt `website.md`)?
 3. Behövs databas (MongoDB)? Behövs inloggning eller betalning från start?
 4. Finns regler som aldrig får brytas i det här projektet, utöver standarden (t.ex. kring personuppgifter, betalning eller säkerhet)? Annars skriv "Inga utöver standarden".
 

@@ -24,14 +24,15 @@ _T.ex. "ingen backend", "PostgreSQL i stället för MongoDB (se docs/adr/0002)".
 
 ## Designriktning
 
-_Fylls i av `/grill-me` och `/write-prd` första gången projektet får ett gränssnitt. Styr `tokens.css`, `ui-designer` och `/polish-ui`. Skriv "Inget gränssnitt" om projektet saknar UI._
+_Fylls i av `/grill-me` och `/write-prd` första gången projektet får ett gränssnitt. Fälten förklaras i `.claude/rules/standard/frontend.md` ("Designriktning"). Går före standardvalen där. Skriv "Inget gränssnitt" om projektet saknar UI._
 
-- Karaktär: _två–tre konkreta ord, t.ex. "lugn, exakt, lite varm"_
-- Värld: _platsen eller materialet produkten hör hemma i_
-- Höjdpunkter: _en eller två platser där vyn får rik färg och detalj_
-- Signatur: _en liten detalj som bara den här produkten har_
-- Varumärke: _logga, färg, typsnitt som ska följas, eller "inget"_
-- Ljust/mörkt och täthet: _t.ex. "båda, kompakt"_
+- Karaktär: _…_
+- Värld: _…_
+- Höjdpunkter: _…_
+- Signatur: _…_
+- Varumärke: _…_
+- Ljust/mörkt och täthet: _…_
+- Avvikelser från standardvalen: _inga, eller vilka och varför_
 
 ## Domänbegrepp
 

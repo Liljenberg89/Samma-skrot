@@ -12,10 +12,12 @@ license: Complete terms in LICENSE.txt
 
 Det här avsnittet har företräde framför resten av skillen när de krockar.
 
-- Läs först `CLAUDE.md` (särskilt "Designriktning") och `.claude/rules/standard/frontend.md`. En designriktning som redan står i `CLAUDE.md` är briefen: följ den och hitta inte på en ny.
+- Läs först `CLAUDE.md` (särskilt "Designriktning") och `.claude/rules/standard/frontend.md`. En designriktning som redan står i `CLAUDE.md` är briefen: följ den och hitta inte på en ny. Saknas den, är designplanen nedan ett förslag till riktning, med fälten i `frontend.md`. Godkänns den, skrivs den in i `CLAUDE.md`.
+- "Alltid" i `frontend.md` gäller alltid. "Standardval" är en lugn grund som riktningen får bryta. Vill du ta en estetisk risk som bryter ett standardval, skriv den under "Avvikelser från standardvalen" i riktningen, så att granskarna ser att den är avsiktlig.
 - Designplanens färger, typsnitt, typskala, spacing, radier, skuggor och easing blir variabler i `apps/web/src/styles/tokens.css` (prefix `--ds-`) och kopplas in via `theme.css`. Inga hex-värden, pixelvärden eller typsnitt direkt i komponenter, och `npm run check:tokens` måste gå igenom.
 - Nya typsnitt och bibliotek installeras bara via npm-vakten, som vanligt.
 - Tillgänglighet följer `frontend.md` (WCAG 2.2 AA), inte bara skillens "quality floor".
+- Skärmdumpar och självgranskning: använd `/check-ui`.
 - För att putsa en befintlig vy som redan finns: använd `/polish-ui`. Den här skillen är för att sätta riktning och bygga nytt.
 
 Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.

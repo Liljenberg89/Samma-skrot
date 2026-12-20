@@ -89,14 +89,16 @@ Beroende: `zod`. Paketet konsumeras som TypeScript-källkod (inget build-steg) v
 
 ```
 apps/api/
-  package.json        scripts: dev (tsx watch src/server.ts), build (tsc -p tsconfig.build.json),
-                      start (node dist/server.js), typecheck (tsc --noEmit), test (vitest run)
+  package.json        scripts: dev (tsx watch --env-file-if-exists=.env src/server.ts),
+                      build (tsc -p tsconfig.build.json), start (node --env-file-if-exists=.env dist/server.js),
+                      typecheck (tsc --noEmit), test (vitest run)
   tsconfig.json
   vitest.config.ts    environment node, setupFiles: ["src/test/setup.ts"]
   src/
     app.ts            createApp(): helmet → cors(allowlist) → express.json({limit}) → pino-http →
-                      rateLimit på /api → routes → notFound → errorHandler
-    server.ts         connectDb() → createApp().listen(config.port) → graceful shutdown (SIGTERM/SIGINT)
+                      rateLimit på /api → sameOrigin → routes → notFound → errorHandler
+    server.ts         process.on("unhandledRejection"/"uncaughtException") → logger.fatal + exit(1),
+                      connectDb() → createApp().listen(config.port) → graceful shutdown (SIGTERM/SIGINT)
     config/env.ts     zod-validerad process.env → exporterar `config` (kraschar vid start om fel)
     config/db.ts      connectDb()/disconnectDb(), mongoose.set("strictQuery", true), mongoose.set("sanitizeFilter", true)
     lib/AppError.ts   class AppError extends Error { status, code, details? }
@@ -104,6 +106,8 @@ apps/api/
     middleware/validate.ts      validate({ body?, query?, params? }) med zod → 400 med fältfel
     middleware/errorHandler.ts  AppError → { error: { code, message, details } }, annars 500 (ingen läcka i prod)
     middleware/notFound.ts
+    middleware/sameOrigin.ts    CSRF-skydd för POST/PUT/PATCH/DELETE: 403 vid Sec-Fetch-Site "cross-site"
+                                eller Origin utanför config.corsOrigins (se backend.md), med tester
     modules/health/health.routes.ts   GET /api/health → { ok: true, db: "up" | "down" }
     modules/health/health.test.ts
     migrations/       (skapas vid första migreringen) idempotenta skript, YYYY-MM-DD-<namn>.ts
@@ -125,7 +129,8 @@ apps/web/
   index.html          lang-attribut satt
   src/
     main.tsx          QueryClientProvider + RouterProvider
-    routes.tsx        createBrowserRouter, lazy()-laddade sidor, errorElement
+    routes.tsx        createBrowserRouter, lazy()-laddade sidor, errorElement på rot- och varje sidroute
+                      (RouteError visar ErrorState med "ladda om" och loggar felet)
     lib/api.ts        fetch-wrapper: credentials "include", JSON, kastar ApiError med code/message vid !ok
     lib/queryClient.ts  QueryClient med rimliga defaults (staleTime 30 s, retry 1, ingen retry på 4xx)
     styles/index.css    @import "tailwindcss"; @import "./tokens.css"; @import "./theme.css"; @import "./global.css";
@@ -177,9 +182,52 @@ Dev: `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/us
 ```
 Verifiera att `npm run check:tokens` och `npm run build` går igenom, och att `bg-red-500` **inte** genererar någon CSS (standardpaletten är avstängd).
 
+## apps/site (Astro, bara om projektet har publika sidor)
+
+Skapa med `npm create astro@latest apps/site -- --template minimal --typescript strict --no-install --no-git` och anpassa enligt `website.md`:
+
+```
+apps/site/
+  package.json        scripts: dev, build (astro build), preview, typecheck (astro check), test (vitest run om det finns logik)
+  astro.config.mjs    site: "<produktionsadress>", integrations: [sitemap(), react()] (react bara om öar behövs),
+                      vite.plugins: [tailwindcss()]
+  public/robots.txt   Sitemap: <produktionsadress>/sitemap-index.xml
+  src/layouts/Base.astro   <html lang>, title, description, canonical, Open Graph, typsnitt, tokens
+  src/pages/index.astro, src/pages/404.astro
+```
+Delar projektet tokens med `apps/web`: flytta `tokens.css` och `theme.css` till `packages/ui/styles/` och importera dem från båda.
+
+## docs/drift.md
+
+Mallen följer med från samma-skrot. Fyll i det som är känt (lokalt, miljövariabler) och låt resten stå kvar tills projektet ska ut.
+
 ## E2E (valfritt, när det första kritiska flödet finns)
 
-`npm init playwright@latest` i roten → `e2e/`, script `"e2e": "playwright test"`. Kör mot `vite preview` + api med testdatabas. Bara 1–5 kritiska flöden.
+`npm init playwright@latest` i roten → `e2e/`, script `"e2e": "playwright test"`. Kör mot `vite preview` + api med testdatabas. Bara 1–5 kritiska flöden. Varje flöde har också en axe-kontroll med `@axe-core/playwright` (se `testing.md`). Avkommentera `e2e`-jobbet i `.github/workflows/ci.yml` i samma commit som det första testet.
+
+## Auth (när projektet har inloggning)
+
+Sessioner i databasen, inte JWT. En session kan då ogiltigförklaras direkt, vilket JWT i cookie inte kan.
+
+```
+apps/api/src/modules/auth/
+  auth.routes.ts        POST /api/auth/register, /login, /logout, /password-reset/request,
+                        /password-reset/confirm, /verify-email; GET /api/auth/me
+  auth.service.ts       hash/verify med @node-rs/argon2, skapar och tar bort sessioner
+  session.model.ts      { tokenHash, userId, expiresAt (TTL-index), createdAt, userAgent }
+  token.model.ts        { tokenHash, userId, purpose: "reset" | "verify", expiresAt (TTL-index), usedAt }
+  requireAuth.ts        middleware: läser cookien, slår upp sessionen via hash, sätter req.user, annars 401
+  auth.test.ts
+```
+
+- **Cookie:** `sid`, httpOnly, Secure (utom lokalt), `SameSite=Lax`, `Path=/`, livslängd 30 dagar (glidande). Värdet är 32 slumpmässiga byte (`crypto.randomBytes`). I databasen sparas bara SHA-256-hashen.
+- **Inloggning:** samma felmeddelande oavsett om e-posten finns. Strängare rate limit (t.ex. 5 per 15 minuter per IP och e-post). Ny session vid varje inloggning.
+- **Utloggning:** sessionen raderas i databasen och cookien rensas. Byte av lösenord raderar användarens alla andra sessioner.
+- **Återställning:** `request` svarar alltid 204 (avslöjar inte om kontot finns), skapar en engångstoken som gäller 1 timme och skickar en länk. `confirm` kontrollerar hash, utgång och `usedAt`, sätter nytt lösenord och markerar token som använd.
+- **E-postverifiering:** samma tokenmodell med `purpose: "verify"` och längre giltighet (24 timmar).
+- **E-post** skickas via en tjänst bakom ett litet gränssnitt (`lib/mailer.ts`) som loggar i stället för att skicka i utveckling och tester.
+- **Tester:** registrering, fel lösenord, rate limit, utloggning ogiltigförklarar, återställning en gång, utgången token, annan användares resurs ger 403/404.
+- **Web:** `useMe()` med TanStack Query, en `RequireAuth`-route som skickar till inloggning, och utloggning som rensar query-cachen.
 
 ## Mönster: backendmodul `modules/<x>/`
 
