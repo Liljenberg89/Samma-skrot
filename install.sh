@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installerar eller uppdaterar claude-standard i ett projekt.
+# Installerar eller uppdaterar samma-skrot i ett projekt.
 #
 #   ./install.sh <projektmapp>                 första installation
 #   ./install.sh <projektmapp> --update        uppdatera standarden
@@ -36,7 +36,7 @@ done
 [ -n "$TARGET" ] || { sed -n '2,16p' "$0"; exit 1; }
 [ "$DRY" = 1 ] || mkdir -p "$TARGET"
 TARGET="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
-[ "$TARGET" != "$ROOT" ] || { echo "Målmappen kan inte vara claude-standard själv."; exit 1; }
+[ "$TARGET" != "$ROOT" ] || { echo "Målmappen kan inte vara samma-skrot själv."; exit 1; }
 
 # ---------- Förkontroller (varningar, stoppar inte) ----------
 command -v node >/dev/null || echo "VARNING: node saknas. Hooks och projektet kräver Node.js (se .nvmrc)."
@@ -142,12 +142,13 @@ printf '%s\n' "${MANAGED[@]}" > "$MANIFEST"
 # Centrala filer formateras av standarden, inte av projektets Prettier-inställningar.
 # Finns .prettierignore underhålls ett eget block där, så att `prettier --check` inte fallerar.
 if [ -f "$TARGET/.prettierignore" ]; then
-  start="# >>> claude-standard (hanteras av install.sh)"
-  end="# <<< claude-standard"
+  start="# >>> samma-skrot (hanteras av install.sh)"
+  end="# <<< samma-skrot"
   tmp="$(mktemp)"
   # Ta bort ett tidigare block och avslutande tomma rader innan blocket läggs till igen.
-  awk -v s="$start" -v e="$end" '
-    $0==s {skip=1} !skip {lines[++n]=$0} $0==e {skip=0}
+  # Block från tiden då repot hette claude-standard tas också bort.
+  awk -v s="$start" -v e="$end" -v os="# >>> claude-standard (hanteras av install.sh)" -v oe="# <<< claude-standard" '
+    $0==s || $0==os {skip=1} !skip {lines[++n]=$0} $0==e || $0==oe {skip=0}
     END { while (n>0 && lines[n] ~ /^[ \t]*$/) n--; for (i=1; i<=n; i++) print lines[i] }
   ' "$TARGET/.prettierignore" > "$tmp"
   cat "$tmp" > "$TARGET/.prettierignore"
@@ -176,7 +177,7 @@ for line in "plan/auto-pilot.log" "plan/nasta-steg.md" ".claude/settings.local.j
 done
 
 echo
-echo "claude-standard $version ($sha): $added nya, $updated uppdaterade, $removed borttagna, $kept orörda, ${#SKIPPED[@]} undantagna."
+echo "samma-skrot $version ($sha): $added nya, $updated uppdaterade, $removed borttagna, $kept orörda, ${#SKIPPED[@]} undantagna."
 if [ "$UPDATE" = 0 ]; then
   cat <<EOF
 
@@ -188,5 +189,5 @@ Nästa steg:
   /grill-me <din första feature>
 EOF
 else
-  echo "Granska ändringarna med 'git diff' i projektet och committa: chore: update claude-standard to $version"
+  echo "Granska ändringarna med 'git diff' i projektet och committa: chore: update samma-skrot to $version"
 fi

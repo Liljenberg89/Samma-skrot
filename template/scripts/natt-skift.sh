@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Natt-skift: låt loopen jobba medan du är borta. Samma sak som ./scripts/auto-pilot.sh --borta.
-# Hanteras centralt av claude-standard. Ändringar görs där.
+# Hanteras centralt av samma-skrot. Ändringar görs där.
 #
 #   npm run natt-skift                         standard: 20 varv, stannar vid 90 % av användningsgränsen
 #   npm run natt-skift -- 40                   fler varv

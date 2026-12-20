@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Kontroll före push i auto-pilot.sh --borta. Agenten pushar aldrig själv: skriptet gör det, efter den här kontrollen
-// och efter `npm run check`. Hanteras centralt av claude-standard. Ändringar görs där.
+// och efter `npm run check`. Hanteras centralt av samma-skrot. Ändringar görs där.
 //
 //   node scripts/check-push.mjs     exit 0 = OK att pusha · exit 1 = stoppa (skälet skrivs till stderr)
 //

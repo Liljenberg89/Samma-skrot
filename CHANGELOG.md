@@ -4,8 +4,9 @@ Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella s
 
 ## 4.0.0 – 2026-12-20
 
-Ralph heter nu **auto-pilot**, och loopen har fått ett läge för när du är borta: **natt-skift**.
+Repot heter nu **samma-skrot** (tidigare claude-standard), Ralph heter **auto-pilot**, och loopen har fått ett läge för när du är borta: **natt-skift**.
 
+- **Repot har bytt namn till `samma-skrot`.** GitHub skickar vidare från den gamla adressen. Uppdatera din klon med `git remote set-url origin git@github.com:<du>/samma-skrot.git && mv ~/claude-standard ~/samma-skrot`. `install.sh` byter ut det gamla `claude-standard`-blocket i `.prettierignore`.
 - **Namnbyte (kräver manuella steg):**
   - `scripts/ralph.sh` heter nu `scripts/auto-pilot.sh`.
   - Miljövariablerna `RALPH_*` heter `AUTOPILOT_*`, till exempel `AUTOPILOT_WAIT` och `AUTOPILOT_ALLOW_SECRETS`.

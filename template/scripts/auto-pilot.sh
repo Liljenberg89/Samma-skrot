@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Auto-pilot: kör Claude Code en uppgift i taget från plan/tasks.md.
-# Hanteras centralt av claude-standard. Ändringar görs där.
+# Hanteras centralt av samma-skrot. Ändringar görs där.
 #
 # Användning:
 #   ./scripts/auto-pilot.sh [MAX_VARV]            standard: 5 varv

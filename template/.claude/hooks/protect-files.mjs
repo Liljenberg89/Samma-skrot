@@ -49,9 +49,9 @@ if (
     lower === "plan/prompt.md")
 ) {
   block(
-    `${rel} hanteras centralt i claude-standard och skrivs över vid uppdatering. ` +
+    `${rel} hanteras centralt i samma-skrot och skrivs över vid uppdatering. ` +
       "Lägg projektspecifika regler i CLAUDE.md eller .claude/rules/<eget-namn>.md, behörigheter i " +
-      ".claude/settings.local.json, eller ändra i claude-standard-repot och kör install.sh --update.",
+      ".claude/settings.local.json, eller ändra i samma-skrot-repot och kör install.sh --update.",
   );
 }
 process.exit(0);

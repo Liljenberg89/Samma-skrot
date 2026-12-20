@@ -1,4 +1,4 @@
-# claude-standard
+# samma-skrot
 
 Min gemensamma standard för projekt som byggs med Claude Code: samma stack, struktur, arbetsflöde och kvalitetskrav i varje projekt, med skills, expertagenter och hooks som ser till att de följs.
 
@@ -9,7 +9,7 @@ Min gemensamma standard för projekt som byggs med Claude Code: samma stack, str
 ## Innehåll
 
 ```
-claude-standard/
+samma-skrot/
 ├── install.sh                 installerar/uppdaterar i ett projekt
 ├── VERSION, CHANGELOG.md
 ├── docs/decisions.md          varför repot ser ut som det gör
@@ -80,11 +80,11 @@ Stäng tillfälligt av kvalitetsgrinden: `CLAUDE_SKIP_QUALITY_GATE=1 claude`. Be
 
 1. **Lägg repot på GitHub** (privat räcker) och klona det en gång:
    ```bash
-   git clone git@github.com:<du>/claude-standard.git ~/claude-standard
+   git clone git@github.com:<du>/samma-skrot.git ~/samma-skrot
    ```
 2. **Installera i ett projekt** (nytt eller befintligt):
    ```bash
-   mkdir ~/kod/receptappen && ~/claude-standard/install.sh ~/kod/receptappen
+   mkdir ~/kod/receptappen && ~/samma-skrot/install.sh ~/kod/receptappen
    cd ~/kod/receptappen && git init
    ```
    Befintliga filer skrivs aldrig över vid installation.
@@ -166,8 +166,8 @@ Skripten och kontrollerna (`scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `sc
 1. Ändra här, uppdatera `VERSION` och `CHANGELOG.md`, och committa. CI (`.github/workflows/ci.yml`) kontrollerar varje PR: dolda Unicode-tecken, syntax i hooks och skript, JSON, bash och testerna i `tests/` (`node --test tests/`). Merga inte när den är röd, för då fallerar projektens egen CI efter `--update`.
 2. I varje projekt:
    ```bash
-   ~/claude-standard/install.sh ~/kod/receptappen --update --dry-run   # se vad som händer
-   ~/claude-standard/install.sh ~/kod/receptappen --update
+   ~/samma-skrot/install.sh ~/kod/receptappen --update --dry-run   # se vad som händer
+   ~/samma-skrot/install.sh ~/kod/receptappen --update
    cd ~/kod/receptappen && git diff                                    # granska och committa
    ```
 

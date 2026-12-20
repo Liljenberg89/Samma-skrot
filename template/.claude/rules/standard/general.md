@@ -1,6 +1,6 @@
 # Projektstandard: allmänt
 
-> Hanteras centralt i `claude-standard` och skrivs över vid uppdatering. Ändra inte här.
+> Hanteras centralt i `samma-skrot` och skrivs över vid uppdatering. Ändra inte här.
 > Projektspecifika regler och avvikelser hör hemma i `CLAUDE.md` i projektets rot.
 > Detaljregler laddas automatiskt när du läser filer i respektive område:
 > `backend.md` (api/server), `frontend.md` (web/client), `testing.md` (tester). Läs dem uttryckligen innan du **skapar** filer i ett område du inte läst i.

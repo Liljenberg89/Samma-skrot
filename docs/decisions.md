@@ -1,4 +1,4 @@
-# Designbeslut för claude-standard
+# Designbeslut för samma-skrot
 
 Kort motivering till de val som formar repot, så att du (och Claude) vet varför det ser ut som det gör innan något ändras.
 

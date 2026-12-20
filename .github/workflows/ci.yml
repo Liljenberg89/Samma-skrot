@@ -1,4 +1,4 @@
-# CI för claude-standard själv: kontrollerar standardens filer innan de når projekten.
+# CI för samma-skrot själv: kontrollerar standardens filer innan de når projekten.
 # Projektens egna CI kör samma unicode-kontroll, så ett fel här skulle annars fälla dem.
 name: CI
 
