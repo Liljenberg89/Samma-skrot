@@ -2,6 +2,13 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.3.0 – 2026-12-20
+
+- **Namnbyte (kräver ett manuellt steg): `/debug` heter nu `/root-cause`.** Claude Code har redan en inbyggd skill som heter `/debug` (felsökning av själva sessionen), så namnen krockade. `--update` tar bort `.claude/skills/debug/` och lägger till `.claude/skills/root-cause/`. Skriv `/root-cause` i stället för `/debug` i egna anteckningar och i `CLAUDE.md`.
+- **Nytt i samma-skrot (installeras inte): `scripts/check-skills.mjs`.** Hittar namnkrockar mellan skills, mellan agenter och med Claude Codes kommandon och inbyggda skills (`scripts/claude-commands.json`), formfel, och beskrivningar som är så lika att Claude kan välja fel. Körs av en hook i samma-skrots `.claude/settings.json` när en skill eller agent ändras, och i CI (`--strict`). Avsiktliga par godkänns med skäl i `scripts/skills-overlap-ok.json`. Nytt: `tests/check-skills.test.mjs`. Se beslut 24.
+- **Ändrat:** `agent-granskare` granskar nu även skills och bedömer överlapp i syfte, mot befintliga skills och agenter och mot Claude Codes inbyggda skills.
+- Kör `npm run samma-skrot` i projekten (eller `install.sh <projekt> --update` om de är äldre än 4.2.0).
+
 ## 4.2.0 – 2026-12-20
 
 Fynd från en genomgång av hela standarden: säkerhets- och driftsluckor, agenter som inte kunde se gränssnittet, och designregler som sa emot varandra.

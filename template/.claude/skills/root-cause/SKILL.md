@@ -1,5 +1,5 @@
 ---
-name: debug
+name: root-cause
 description: Felsök systematiskt innan du rättar något. Används vid varje bugg, fallerande test, byggfel eller oväntat beteende, och särskilt när en första fix inte fungerade. Hitta grundorsaken, bevisa den med ett fallerande test och rätta en sak i taget.
 argument-hint: "[felet, testet eller beteendet]"
 ---

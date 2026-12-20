@@ -64,7 +64,7 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 2. `/write-prd`: skriv `plan/prd.md`.
 3. `/prd-to-tasks`: små vertikala uppgifter i `plan/tasks.md`.
 4. `/implement-task` en i taget, eller `./scripts/auto-pilot.sh`.
-   Fallerar något på ett sätt du inte förstår: `/debug`.
+   Fallerar något på ett sätt du inte förstår: `/root-cause`.
 5. Syns ändringen: `/check-ui <sidor>`. Bygger du något nytt utan förlaga följer du `/frontend-design`. Ser en befintlig vy generisk ut: `/polish-ui <vy>`. Allt innan granskningen.
 6. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektets `CLAUDE.md` ett avsnitt "Agenter", gäller de granskare som anges där.
 7. Större tekniska beslut: `/write-adr`, eller projektets egen beslutslogg om `CLAUDE.md` anger en sådan.
