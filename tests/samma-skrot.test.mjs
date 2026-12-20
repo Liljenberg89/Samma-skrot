@@ -74,7 +74,7 @@ test("vägrar när projektet har ocommittade ändringar", () => {
 
 test("hämtar ny version, uppdaterar och skriver versionen", () => {
   writeFileSync(path.join(upstreamClone, "VERSION"), "99.0.0\n");
-  writeFileSync(path.join(upstreamClone, "template/.claude/skills/debug/ny.md"), "# ny\n");
+  writeFileSync(path.join(upstreamClone, "template/.claude/skills/root-cause/ny.md"), "# ny\n");
   git(upstreamClone, "add", "-A");
   git(upstreamClone, "commit", "-qm", "ny version");
   git(upstreamClone, "push", "-q", "origin", "HEAD");
@@ -87,5 +87,5 @@ test("hämtar ny version, uppdaterar och skriver versionen", () => {
   const r = run();
   assert.equal(r.status, 0, r.stderr);
   assert.match(readFileSync(path.join(project, ".claude/.standard-version"), "utf8"), /^99\.0\.0/);
-  assert.equal(readFileSync(path.join(project, ".claude/skills/debug/ny.md"), "utf8"), "# ny\n");
+  assert.equal(readFileSync(path.join(project, ".claude/skills/root-cause/ny.md"), "utf8"), "# ny\n");
 });

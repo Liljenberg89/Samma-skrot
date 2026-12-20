@@ -29,5 +29,5 @@ Tyngdpunkt på **integrationstester** i api och **komponenttester** i web. De ge
 - Täck: lyckat fall, valideringsfel, behörighet (annan användares resurs), kantfall från PRD:n.
 - En bugfix börjar med ett test som fallerar.
 - Varje E2E-flöde kör `new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()` på sina viktigaste sidor och kräver noll fynd. Undantag skrivs med skäl i testet.
-- Ett test som fallerar oväntat eller är flaky felsöks enligt `/debug`, inte genom att lägga till väntetider.
+- Ett test som fallerar oväntat eller är flaky felsöks enligt `/root-cause`, inte genom att lägga till väntetider.
 - **Försvaga aldrig** ett test, `skip`:a eller ta bort det för att bli grön. Är testet fel, förklara varför i commit-meddelandet.

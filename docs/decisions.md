@@ -123,9 +123,9 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Nackdel:** klienter utan `Origin` och `Sec-Fetch-Site` som ändå skickar sessionscookien avvisas. Det gäller i praktiken bara mycket gamla webbläsare.
 
-## 19. /check-ui och /debug
+## 19. /check-ui och /root-cause
 
-**Beslut:** `/check-ui` tar skärmdumpar med Playwright i 360, 768 och 1280 px i ljust och mörkt läge och kör axe. Skriptet (`check-ui.mjs`) ligger i skillen, är på allow-listan och skyddas därför av `protect-files` och `check-push`. `/debug` bygger på `systematic-debugging` i obra/superpowers (MIT), översatt och anpassad. Anthropics `webapp-testing` används inte.
+**Beslut:** `/check-ui` tar skärmdumpar med Playwright i 360, 768 och 1280 px i ljust och mörkt läge och kör axe. Skriptet (`check-ui.mjs`) ligger i skillen, är på allow-listan och skyddas därför av `protect-files` och `check-push`. `/root-cause` bygger på `systematic-debugging` i obra/superpowers (MIT), översatt och anpassad. Anthropics `webapp-testing` används inte.
 
 **Varför:** agenterna slutade med "kontrollera manuellt", eftersom de inte kunde se vyn, och `frontend-design` förutsätter skärmdumpar. `webapp-testing` skriver Python-Playwright, men standarden är TypeScript och har redan `@playwright/test`. Loopen hade ingen process för fel som inte gick att förstå direkt och provade fixar tills varven tog slut.
 
@@ -158,4 +158,14 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 **Varför:** det är lättare att komma ihåg än `install.sh <projekt> --update`, och det glömmer inte att hämta senaste versionen. Men uppdateringen skriver över hooks, behörigheter och skript. Fick Claude köra den kunde en agent byta ut sina egna skyddsräcken mot det som råkar ligga i samma-skrot-klonen, och i loopen skulle det ske utan att någon såg det. Ett rent projekt gör uppdateringen till en egen commit som går att granska och backa. Sökvägen ligger utanför git eftersom den skiljer mellan datorer.
 
 **Begränsningar:** `CLAUDECODE` är en miljövariabel, så kontrollen är ett skyddsräcke och ingen säkerhetsgräns (precis som hooks). Skriptet skriver över sig självt under körningen, och därför ligger allt i en funktion som bash läser in innan den körs. Kräver bash, så på Windows Git Bash eller WSL.
+
+## 24. Kontroll av överlapp: skript för det säkra, agent för syftet
+
+**Beslut:** `scripts/check-skills.mjs` kontrollerar det som går att avgöra säkert: namn som krockar med varandra eller med Claude Codes kommandon och inbyggda skills, formfel i frontmatter, och beskrivningar som delar många ovanliga ord (tf-idf, gräns 0,3). Det körs av en hook i samma-skrot och i CI. Om två skills eller agenter gör samma sak i praktiken avgörs av `agent-granskare`. Avsiktliga par står med skäl i `scripts/skills-overlap-ok.json`, och en skill som startar en agent (`agent:` i frontmatter) godkänns automatiskt mot den.
+
+**Varför:** en skill som heter som en inbyggd i Claude Code krockar, vilket hände med `/debug`, som därför heter `/root-cause`. Två skills med liknande beskrivningar gör att Claude väljer fel eller att två versioner av samma regel glider isär (som designreglerna före beslut 21). En ordjämförelse är snabb och förutsägbar men förstår inte syfte, och den missar överlapp mellan svenska och engelska. Den hittade till exempel inte att `/check-ui` liknar Claude Codes `/verify`, eller att `frontend-design` liknar `/design`. Det kan en agent bedöma.
+
+**Bedömda överlapp med Claude Code:** `/check-ui` och `/verify` behålls båda. `/verify` bygger och provar en ändring i allmänhet, och `/check-ui` gör standardens kontroll av bredder, scheman och axe. `frontend-design` och `/design` behålls båda. `/design` gör en Claude Design-artefakt, och `frontend-design` styr koden som byggs i projektet.
+
+**Begränsningar:** listan över Claude Codes kommandon behöver uppdateras för hand. Skills på claude.ai-kontot syns inte för skriptet.
 

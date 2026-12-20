@@ -13,8 +13,12 @@ samma-skrot/
 ├── install.sh                 installerar/uppdaterar i ett projekt
 ├── VERSION, CHANGELOG.md
 ├── docs/decisions.md          varför repot ser ut som det gör
-├── .claude/agents/            agenter för arbetet i samma-skrot (installeras inte)
-│   └── agent-granskare.md     granskar agenterna i template/.claude/agents/
+├── .claude/                   för arbetet i samma-skrot (installeras inte)
+│   ├── agents/agent-granskare.md   granskar agenter och skills, även överlapp i syfte
+│   └── hooks/check-skills.mjs      kör check-skills när en skill eller agent ändras
+├── scripts/check-skills.mjs   namnkrockar och överlapp mellan skills, agenter och Claude Codes kommandon
+├── scripts/claude-commands.json    Claude Codes kommandon och inbyggda skills
+├── scripts/skills-overlap-ok.json  par som får likna varandra, med skäl
 ├── personal-skills/           allmänna skills som INTE installeras i projekten
 │   └── problemlosare/         problem → research → enklare lösning + affärskoll
 └── template/                  det som hamnar i projektet
@@ -37,7 +41,7 @@ samma-skrot/
     │   │   ├── polish-ui/                 /polish-ui – putsa en vy som ser AI-genererad ut
     │   │   ├── frontend-design/           Anthropics designskill – riktning och nytt UI som inte ser mallat ut
     │   │   ├── check-ui/                  /check-ui – skärmdumpar i tre bredder och axe-kontroll
-    │   │   ├── debug/                     /debug – grundorsak först, ett fallerande test, stopp efter tre försök
+    │   │   ├── root-cause/                /root-cause – grundorsak först, ett fallerande test, stopp efter tre försök
     │   │   ├── write-adr/                 /write-adr – dokumentera arkitekturbeslut
     │   │   └── scaffold-project/          /scaffold-project – projektskelett
     │   ├── agents/                        expertagenter (se nedan)
@@ -124,7 +128,7 @@ Avsluta med:
 /review-branch
 /security-check        # om featuren rör inloggning, behörighet, betalning eller personuppgifter
 ```
-Har featuren ändrat något som syns? Kör `/check-ui <sidor>`: Claude tar skärmdumpar i 360, 768 och 1280 px i ljust och mörkt läge, läser dem och rättar det som syns, och kör en axe-kontroll av tillgängligheten. Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan granskningen. Den föreslår en riktning och väntar på ditt OK innan den ändrar något. Fastnar något: `/debug`.
+Har featuren ändrat något som syns? Kör `/check-ui <sidor>`: Claude tar skärmdumpar i 360, 768 och 1280 px i ljust och mörkt läge, läser dem och rättar det som syns, och kör en axe-kontroll av tillgängligheten. Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan granskningen. Den föreslår en riktning och väntar på ditt OK innan den ändrar något. Fastnar något: `/root-cause`.
 
 Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
 
@@ -168,6 +172,17 @@ Skripten och kontrollerna (`scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `sc
 - Kör det i `tmux` eller med `caffeinate` (Mac) så att det överlever en stängd terminal eller viloläge.
 - Alternativ för interaktivt arbete: desktop-appens Code-flik har **Auto-continue when limits reset** för sessionsgränsen.
 - Kör `/usage` i Claude Code för att se hur mycket du har kvar.
+
+## Lägga till en skill eller agent
+
+Innan en ny skill eller agent läggs till kontrolleras att den inte redan finns, under ett annat namn eller som en del av Claude Code:
+
+- **Automatiskt:** när Claude skriver en `SKILL.md` eller en agentfil här kör en hook `scripts/check-skills.mjs`. Den stoppar namnkrockar (även med Claude Codes egna kommandon, som `/debug` och `/design`), formfel och beskrivningar som delar många ord, och påminner om nästa punkt.
+- **Syftet:** `agent-granskare` jämför den nya med alla befintliga och med Claude Codes inbyggda skills, och föreslår att slå ihop, avgränsa, godkänna eller ta bort. Den hittar också överlapp som ordjämförelsen missar, till exempel mellan svenska och engelska.
+- **I CI:** `node scripts/check-skills.mjs --strict` fäller en PR med krockar eller oförklarade överlapp. Ett avsiktligt par godkänns i `scripts/skills-overlap-ok.json` med ett skäl.
+- **Dina personliga skills:** `node scripts/check-skills.mjs ~/.claude/skills` tar med dem i jämförelsen. Ett projekts egna: `node scripts/check-skills.mjs ~/kod/receptappen`. Skills på ditt claude.ai-konto syns inte för skriptet.
+
+Claude Code får nya kommandon ibland. Be Claude uppdatera `scripts/claude-commands.json` från [kommandoreferensen](https://code.claude.com/docs/en/commands) när du uppdaterar Claude Code.
 
 ## Uppdatera standarden
 
