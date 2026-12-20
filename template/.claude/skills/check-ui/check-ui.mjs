@@ -19,6 +19,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+// Skriver utan console, så att projektens lint-regler (no-console) inte fäller standardens filer.
+const print = (text = "") => process.stdout.write(`${text}\n`);
+
 function parseArgs(argv) {
   const opts = {
     url: "http://localhost:5173",
@@ -128,8 +131,9 @@ async function main() {
           }
 
           // Horisontell scroll är nästan alltid ett layoutfel.
+          // Som sträng, så att projektens lint (no-undef för document) inte fäller filen.
           const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            "document.documentElement.scrollWidth - document.documentElement.clientWidth",
           );
           if (overflow > 1) pageReport.consoleErrors.push(`${scheme} ${width}px: horisontell scroll (${overflow}px för bred)`);
 
@@ -165,21 +169,21 @@ async function main() {
 
   await writeFile(path.join(opts.out, "rapport.json"), JSON.stringify(report, null, 2));
   for (const p of report.pages) {
-    console.log(`\n## ${p.path}`);
-    console.log(`Skärmdumpar:\n${p.screenshots.map((s) => `  ${s}`).join("\n")}`);
-    if (p.consoleErrors.length) console.log(`Fel i sidan:\n${p.consoleErrors.map((e) => `  ${e}`).join("\n")}`);
-    if (p.failedRequests.length) console.log(`Misslyckade anrop:\n${p.failedRequests.map((e) => `  ${e}`).join("\n")}`);
+    print(`\n## ${p.path}`);
+    print(`Skärmdumpar:\n${p.screenshots.map((s) => `  ${s}`).join("\n")}`);
+    if (p.consoleErrors.length) print(`Fel i sidan:\n${p.consoleErrors.map((e) => `  ${e}`).join("\n")}`);
+    if (p.failedRequests.length) print(`Misslyckade anrop:\n${p.failedRequests.map((e) => `  ${e}`).join("\n")}`);
     if (p.axe.length) {
-      console.log("Tillgänglighet (axe):");
-      for (const v of p.axe) console.log(`  [${v.impact}] ${v.id} (${v.scheme}): ${v.help}\n    ${v.nodes.join("\n    ")}`);
+      print("Tillgänglighet (axe):");
+      for (const v of p.axe) print(`  [${v.impact}] ${v.id} (${v.scheme}): ${v.help}\n    ${v.nodes.join("\n    ")}`);
     }
-    if (!p.consoleErrors.length && !p.failedRequests.length && !p.axe.length) console.log("Inga fynd.");
+    if (!p.consoleErrors.length && !p.failedRequests.length && !p.axe.length) print("Inga fynd.");
   }
-  console.log(`\nRapport: ${path.join(opts.out, "rapport.json")}`);
+  print(`\nRapport: ${path.join(opts.out, "rapport.json")}`);
   process.exit(problems > 0 ? 2 : 0);
 }
 
 main().catch((err) => {
-  console.error(`check-ui: ${err.message ?? err}`);
+  process.stderr.write(`check-ui: ${err.message ?? err}\n`);
   process.exit(1);
 });

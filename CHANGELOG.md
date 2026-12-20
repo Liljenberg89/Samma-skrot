@@ -2,6 +2,14 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.4.1 – 2026-12-20
+
+- **Rättat:** standardens skript fällde projektens lint och formatkontroll, så att `npm run check` blev rött efter en uppdatering.
+  - `npm-lib.mjs`, `package-report.mjs` och `usage-probe.mjs`: utan kontrolltecken i regex (`no-control-regex`) och utan `console` (`no-console`). Rättelserna fanns redan i projekt som installerats från en lokal samma-skrot, men hade aldrig kommit till GitHub, så 4.2.0–4.4.0 tog bort dem igen.
+  - `check-ui.mjs`: utan `console` och utan `document` i Node-koden (`no-undef`).
+  - `docs/drift.md`: formaterad med Prettier.
+- Kontrollerat mot Odds, VM-tipparen, Portfolio, skisser, bilderbok och PuderS-kert: format, dolda tecken, tokens, typecheck och lint.
+
 ## 4.4.0 – 2026-12-20
 
 - **Nytt: veckovis uppdatering.** `.github/workflows/samma-skrot.yml` hämtar senaste samma-skrot varje måndag, kör `install.sh --update` och öppnar (eller uppdaterar) en PR med diffen och ändringsloggen. Ingen PR om inget i standarden ändrats. Logiken ligger i samma-skrots `scripts/ci-update.sh`. Flödesfilen hanteras centralt och skrivs över vid uppdatering. `install.sh` skriver `.claude/.samma-skrot-source` (varifrån samma-skrot hämtas). Nytt: `tests/ci-update.test.mjs`. Se beslut 25.
