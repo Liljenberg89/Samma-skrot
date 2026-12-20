@@ -33,6 +33,7 @@ docker-compose.yml     (om databas)
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "natt-skift": "bash scripts/natt-skift.sh",
+    "samma-skrot": "bash scripts/samma-skrot.sh",
     "check:unicode": "node scripts/check-hidden-unicode.mjs",
     "check:tokens": "node scripts/check-design-tokens.mjs",
     "check": "npm run format:check && npm run check:unicode && npm run check:tokens && npm run typecheck && npm run lint && npm run test"

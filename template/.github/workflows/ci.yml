@@ -24,22 +24,39 @@ jobs:
           # Lämna inte kvar en git-token i arbetskatalogen för senare steg.
           persist-credentials: false
 
+      # Ett nytt repo har samma-skrot men inget projekt förrän /scaffold-project körts.
+      # Då kontrolleras bara dolda tecken, och resten hoppas över i stället för att fallera.
+      - name: Finns projektet?
+        id: project
+        run: |
+          if [ -f package-lock.json ] && [ -f .nvmrc ] && npm pkg get scripts.check | grep -q '"'; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Projektet är inte uppsatt än (package-lock.json, .nvmrc eller npm run check saknas). Kör /scaffold-project."
+            node scripts/check-hidden-unicode.mjs
+          fi
+
       - uses: actions/setup-node@v7
+        if: steps.project.outputs.ready == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Installera beroenden
+        if: steps.project.outputs.ready == 'true'
         run: npm ci
 
       # npm run check = format, dolda Unicode-tecken, tokens, typecheck, lint och test.
       - name: Kontroller
+        if: steps.project.outputs.ready == 'true'
         run: npm run check
 
       - name: Bygg
+        if: steps.project.outputs.ready == 'true'
         run: npm run build --if-present
 
       - name: Säkerhetsgranskning av beroenden
+        if: steps.project.outputs.ready == 'true'
         run: npm audit --omit=dev --audit-level=high
 
   # Avkommentera när projektet har Playwright-tester (npm run e2e).

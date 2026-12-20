@@ -10,7 +10,7 @@
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
 #               .claude/settings.json, .claude/trusted-packages.json, scripts/auto-pilot.sh, scripts/natt-skift.sh,
 #               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, scripts/check-push.mjs,
-#               scripts/usage-probe.mjs, scripts/samma-skrot.sh, plan/prompt.md
+#               scripts/usage-probe.mjs, scripts/samma-skrot.sh, plan/prompt.md, .github/workflows/samma-skrot.yml
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
 #               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md, docs/drift.md
 #               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
@@ -47,7 +47,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|.claude/trusted-packages.json|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/samma-skrot.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.claude/trusted-packages.json|.github/workflows/samma-skrot.yml|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/samma-skrot.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -166,6 +166,12 @@ sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "ej-git")"
 echo "$version ($sha)" > "$TARGET/.claude/.standard-version"
 # Var samma-skrot ligger på den här datorn, för npm run samma-skrot. Ignoreras av git, eftersom sökvägen skiljer mellan datorer.
 echo "$ROOT" > "$TARGET/.claude/.samma-skrot-dir"
+# Varifrån samma-skrot hämtas på GitHub, för den veckovisa uppdateringen (.github/workflows/samma-skrot.yml). Committas.
+remote="$(git -C "$ROOT" remote get-url origin 2>/dev/null || true)"
+source_repo="$(printf '%s' "$remote" | sed -nE 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+)$#\2#p' | sed -E 's#\.git$##')"
+if [ -n "$source_repo" ]; then
+  echo "$source_repo" > "$TARGET/.claude/.samma-skrot-source"
+fi
 
 # npm run natt-skift: läggs till i projektets package.json om det saknas. Ett befintligt skript med samma namn rörs inte.
 if [ -f "$TARGET/package.json" ] && [ -f "$TARGET/scripts/natt-skift.sh" ] && command -v npm >/dev/null; then

@@ -28,4 +28,4 @@ Skapa projektets skelett enligt `.claude/rules/standard/`. Fråga först (en fr�
 8. Skriv `docs/adr/0001-projektets-grundstack.md` med `/write-adr` (kort: standardstacken plus eventuella avvikelser).
 9. Första commit: `chore: scaffold project`.
 
-Skriv inte över filer som redan finns utan att fråga. Rapportera vad som skapats och eventuella manuella steg (t.ex. skapa `.env` från `.env.example`).
+Skriv inte över filer som redan finns utan att fråga. Finns `package.json` redan (t.ex. från `nytt-repo`), lägg till det som saknas och behåll skripten `samma-skrot` och `natt-skift`. Rapportera vad som skapats och eventuella manuella steg (t.ex. skapa `.env` från `.env.example`).
