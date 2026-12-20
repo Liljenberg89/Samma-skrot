@@ -20,7 +20,7 @@ Skillnaden mellan slop och hantverk är var rikedomen hamnar. Slop sprider färg
 - `apps/web/src/styles/tokens.css` och komponenterna i `components/ui/`.
 - Filerna som renderar vyn, och `plan/prd.md` om den finns, för att förstå vad produkten gör och för vem.
 
-Kan du inte se vyn i en webbläsare, bedöm den utifrån koden och säg det. Be gärna om en skärmdump när layouten är svår att avgöra.
+Se vyn med `/check-ui` innan du granskar, och igen efter varje pass i steg 5. Går det inte (appen kan inte startas), bedöm den utifrån koden och säg det, och be gärna om en skärmdump.
 
 ## 2. Granska
 
@@ -64,6 +64,7 @@ Nya värden läggs in som tokens i `tokens.css` och mappas i `theme.css`, aldrig
 ## 6. Kontrollera
 
 - `npm run check` är grönt, inklusive `check:tokens`.
+- `/check-ui` på vyn: inga axe-fynd som är `critical` eller `serious`, och skärmdumparna ser rätt ut i alla bredder och båda scheman.
 - Gå igenom [signs.md](signs.md) igen. Allt som finns kvar åtgärdas.
 - **Malltestet:** byt produktnamnet mot en annan produkts. Passar vyn fortfarande? Skärp i så fall texten, höjdpunkten och signaturen.
 
@@ -73,7 +74,7 @@ Nya värden läggs in som tokens i `tokens.css` och mappas i `theme.css`, aldrig
 - Några rader per pass om vad som ändrades.
 - Kontrast för nya eller ändrade färgpar: färgpar, kvot, AA ja/nej.
 - Förslag som inte genomfördes, påståenden som behöver bekräftas och eventuella bildprompter.
-- Vad som bör kontrolleras manuellt: 360, 768 och 1280 px, tangentbordsnavigering och fokus.
+- Vad som fortfarande bör kontrolleras av en människa: tangentbordsnavigering och fokus genom hela flödet, och bredder som `/check-ui` inte kördes i.
 
 ## Gör inte
 

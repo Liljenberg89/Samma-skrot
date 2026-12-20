@@ -38,9 +38,15 @@ Allt som laddas ner passerar npm-vakten (`.claude/hooks/guard-npm.mjs`):
 
 I auto-piloten kan ingen svara på frågan i steg 3. Nekar vakten (eller frågar den, vilket blir ett nej i loopen)? Skriv `## BLOCKERAD` i `progress.md` med vaktens sammanfattning och din motivering, i stället för att gå runt det (t.ex. genom att skriva om paketets funktionalitet själv). Ändra aldrig listan över betrodda paket.
 
+## Om något fallerar
+
+Fallerar ett test, bygget eller `npm run check` på ett sätt du inte direkt förstår: följ `/debug` (`.claude/skills/debug/SKILL.md`). Hitta grundorsaken innan du ändrar något, och sluta efter tre misslyckade fixar.
+
+Har uppgiften ändrat något som syns, och kör appen lokalt? Kör `/check-ui` på de berörda sidorna innan commit. I auto-piloten hoppar du över det om dev-servern inte redan körs, och skriver det i `progress.md`.
+
 ## Om du kör fast
 
-Lyckas du inte få `npm run check` grönt efter rimliga försök, eller är uppgiften oklar eller motsägelsefull:
+Lyckas du inte få `npm run check` grönt efter `/debug`, eller är uppgiften oklar eller motsägelsefull:
 - Committa **inte** trasig kod.
 - Skriv i `plan/progress.md` under rubriken `## BLOCKERAD`: vad som är fel, vad du försökt och vad som behövs för att gå vidare.
 - Avsluta med exakt `<BLOCKERAD>` sist i svaret.
