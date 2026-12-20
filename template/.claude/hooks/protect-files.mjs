@@ -41,6 +41,8 @@ if (
     lower === ".claude/settings.json" ||
     lower === ".claude/trusted-packages.json" ||
     lower === ".claude/.standard-manifest" ||
+    // Körs utan fråga (allow-listan), så agenten får inte ändra det.
+    lower === ".claude/skills/check-ui/check-ui.mjs" ||
     // auto-pilot.sh --borta kör de här och pushar på deras utlåtande, så agenten får inte ändra dem.
     lower === "scripts/auto-pilot.sh" ||
     lower === "scripts/natt-skift.sh" ||
