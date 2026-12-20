@@ -44,7 +44,7 @@ Dev-beroenden i roten: `typescript`, `eslint`, `@eslint/js`, `typescript-eslint`
 
 **eslint.config.js** (flat config): `@eslint/js` recommended + `typescript-eslint` recommended (type-checked om prestandan tillåter) + react-hooks + react-refresh + jsx-a11y för `apps/web/**` + `eslint-config-prettier` sist. Regler: `@typescript-eslint/no-explicit-any: "error"`, `no-console: ["error", { allow: ["warn", "error"] }]` för `apps/api/src/**` utom `server.ts`. Ignorera `**/dist`, `**/coverage`, `**/node_modules`.
 
-**.gitignore:** `node_modules`, `dist`, `coverage`, `.env`, `.env.*`, `!.env.example`, `*.log`, `plan/ralph.log`, `playwright-report`, `test-results`, `.DS_Store`.
+**.gitignore:** `node_modules`, `dist`, `coverage`, `.env`, `.env.*`, `!.env.example`, `*.log`, `plan/ralph.log`, `plan/nasta-steg.md`, `playwright-report`, `test-results`, `.DS_Store`.
 
 **docker-compose.yml**
 ```yaml

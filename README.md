@@ -35,7 +35,9 @@ claude-standard/
     │   ├── agents/                        expertagenter (se nedan)
     │   └── hooks/                         Node-skript (se nedan)
     ├── plan/                              prd.md, tasks.md, progress.md, prompt.md
-    ├── scripts/ralph.sh                   loopen
+    ├── scripts/ralph.sh                   loopen (med --borta: pushar, öppnar utkast-PR, pausar vid 90 %)
+    ├── scripts/check-push.mjs             kontroll före push i borta-läget
+    ├── scripts/usage-probe.mjs            läser av användningsgränsen i borta-läget
     ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
     ├── scripts/check-design-tokens.mjs    stoppar designvärden utanför tokens.css
     ├── docs/adr/                          arkitekturbeslut
@@ -117,7 +119,35 @@ Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan gransknin
 
 Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
 
-Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt.
+Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loopen jobba medan du är borta? Se [Borta-läget](#borta-läget).
+
+## Borta-läget
+
+`./scripts/ralph.sh --borta 20` är loopen för när du går iväg. Den jobbar igenom `plan/tasks.md` som vanligt, och dessutom:
+
+- **Pushar och öppnar en utkast-PR.** Agenten kan fortfarande aldrig pusha. Det gör skriptet efter varje varv med nya commits, och bara om alla kontroller går igenom:
+  - `npm run check` är grönt.
+  - Branchen är inte huvudbranchen.
+  - Inga hemligheter finns i diffen, varken i filer (`.env`, nycklar) eller i tillagda rader (tokens, lösenord).
+  - Diffen rör inte standardens skyddsräcken, CI-flöden, `.husky`, `.npmrc` eller npm-skripten i `package.json`.
+  - Pushen är högst 1 500 rader och 60 filer.
+
+  Om en kontroll fallerar pushas inget, och skälet står i överlämningen. Första gången öppnas en utkast-PR med `gh`. Mergen gör du.
+- **Installerar granskade paket utan att fråga.** npm-vakten kräver samma `GODKÄND` från `security`-agenten som vanligt, men paketet behöver inte stå på betrodda listan. I stället måste det ha minst 10 000 nedladdningar i veckan och ha funnits i minst 90 dagar. Alla vanliga krav gäller också: versionen ska vara minst 7 dagar gammal, ha inga installationsskript, ha samma utgivare som förra versionen och komma från det officiella registret. Annars stoppas paketet och loopen blockerar.
+- **Pausar vid 90 % av användningsgränsen.** Före varje varv läser skriptet av sessions- och veckogränsen med `/usage`. Vid 90 % stannar det (avslutningskod 5) och skriver `plan/nasta-steg.md`: vad som gjorts, varför det stannade, branch och PR, och exakt vad du skriver för att fortsätta. Med `RALPH_RESUME=1` väntar det i stället tills användningen sjunkit och fortsätter av sig självt.
+
+```bash
+./scripts/ralph.sh --borta 20                         # stannar vid 90 %
+RALPH_RESUME=1 caffeinate -i ./scripts/ralph.sh --borta 20   # Mac: väntar ut gränsen och fortsätter
+RALPH_PAUSE_AT=80 ./scripts/ralph.sh --borta 20       # annan gräns
+node scripts/usage-probe.mjs --debug                  # se vad skriptet läser av från /usage
+```
+
+Krav: en remote som heter `origin` och [GitHub CLI](https://cli.github.com) inloggad (`gh auth login`). Utan `gh` pushar loopen men öppnar ingen PR. Borta-läget vägrar köra på `main`/`master`.
+
+Användningen kontrolleras mellan varven, så ett varv kan dra lite över 90 %. Om `/usage` inte går att tolka, till exempel efter att Claude Code ändrat formatet, varnar loopen och pausar bara när gränsen faktiskt nås. Kör `node scripts/usage-probe.mjs --debug` en gång innan du lämnar datorn första gången.
+
+Skriptet och kontrollerna (`scripts/ralph.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs`, `plan/prompt.md`) är skyddade mot ändringar från agenten. Se beslut 16 i `docs/decisions.md`.
 
 ## Loopen på Pro-planen
 
@@ -183,7 +213,7 @@ Hooks och behörighetsregler är **skyddsräcken, inte en säkerhetsgräns**. En
 - **Kör loopen i en kopia utan riktiga hemligheter**, till exempel en separat klon, en container eller en devcontainer. `ralph.sh` vägrar starta om den hittar `.env`-filer, om du inte sätter `RALPH_ALLOW_SECRETS=1`.
 - **Snäv allow-lista:** bara namngivna npm-skript (`check`, `typecheck`, `lint`, `test`, `dev` …), läsande git-kommandon (`status`, `diff`, `log`, `fetch`, `rev-parse` …), `git switch`/`git checkout -b` och läsande `gh pr`/`gh run` körs utan att fråga. Reglerna finns både som `Bash(…)` och `PowerShell(…)`. Andra skript, som `npm run worker`, frågar först, och i loopen nekas de.
 - **Beroenden:** allt som laddas ner passerar npm-vakten (se nedan). `npm uninstall` kräver godkännande, `npm update` och `npm audit fix` är spärrade. `npx` och `npm exec` måste köras med `--no`, så att inget laddas ner.
-- **Git:** `git push` kräver godkännande varje gång, och loopen kan aldrig pusha. `--amend`, `--no-verify`, force-operationer, `reset --hard` och `clean` är spärrade.
+- **Git:** `git push` kräver godkännande varje gång, och agenten i loopen kan aldrig pusha. I borta-läget pushar skriptet självt efter egna kontroller (se ovan). `--amend`, `--no-verify`, force-operationer, `reset --hard` och `clean` är spärrade.
 - **Hemligheter:** `.env`-filer (utom `.env.example`) kan varken läsas, skrivas eller nämnas i Bash-kommandon. Det gäller alla skiftlägen, så `.ENV` på Windows och macOS stoppas också. `git diff --no-index` och `--output`, som kan gå runt skyddet, är spärrade.
 - **Loopen** har ingen tillgång till webben (WebFetch, WebSearch) och får bara starta en underagent: `security`, för beroendegranskning. Uppgifter märkta `Säkerhetsgranskning: ja` görs aldrig i loopen. De blockeras och görs interaktivt med projektets säkerhetsgranskare.
 - **Hooks stänger vid tvekan:** trasig input blockerar i stället för att släppa igenom. Prettier körs utan shell och med `--`, så att ett filnamn aldrig kan bli ett kommando eller en flagga.
@@ -224,4 +254,5 @@ Node.js 26 (se `.nvmrc` i projekten), git, Claude Code. Loopen kräver bash. På
 | Skills eller agenter syns inte | Kör `claude` från projektets rot. Nya mappar i `.claude/` kan kräva omstart. |
 | Behörigheter frågar ändå | Godkänn mappen (workspace trust). Kör `/status` för att se vilka inställningsfiler som laddats, och `claude doctor` för fel. |
 | Kvalitetsgrinden fastnar | Den ger upp efter en fortsättning (`stop_hook_active`). Kör `npm run typecheck` själv för att se felen. |
+| Borta-läget pushar inte | Läs "Obs" i `plan/nasta-steg.md`: kontrollen säger varför. Pusha själv efter granskning. |
 | Loopen gör ingenting | Läs `plan/ralph.log`. Vanligast: inga öppna uppgifter, du står på `main`, eller ocommittade ändringar. |

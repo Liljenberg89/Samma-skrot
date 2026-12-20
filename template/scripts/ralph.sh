@@ -5,6 +5,8 @@
 # Användning:
 #   ./scripts/ralph.sh [MAX_VARV]            standard: 5 varv
 #   caffeinate -i ./scripts/ralph.sh 20      Mac: håll datorn vaken
+#   ./scripts/ralph.sh --borta 20            borta-läget: pushar och öppnar utkast-PR efter egna kontroller,
+#                                            pausar vid 90 % av användningsgränsen (se README, "Borta-läget")
 #
 # Miljövariabler:
 #   RALPH_WAIT=1800         sekunder att vänta när sessionsgränsen nåtts (30 min)
@@ -13,13 +15,28 @@
 #   RALPH_ALLOW_DIRTY=1     tillåt start med ocommittade ändringar
 #   RALPH_ALLOW_MAIN=1      tillåt körning på main/master (avråds)
 #   RALPH_ALLOW_SECRETS=1   tillåt körning trots .env-filer i arbetskopian (avråds, se nedan)
+#   Bara med --borta:
+#   RALPH_PAUSE_AT=90       pausa när sessions- eller veckogränsen är så här många procent använd
+#   RALPH_RESUME=1          vänta tills användningen sjunkit och fortsätt, i stället för att stanna vid pausen
+#   RALPH_MAX_PUSH_LINES=1500, RALPH_MAX_PUSH_FILES=60   storleksgräns per push (scripts/check-push.mjs)
 #
 # Avslutningskoder: 0 klar/max varv · 1 fel · 2 veckogräns/gav upp att vänta · 3 blockerad · 4 ingen framdrift
+#                   5 pausad vid användningsgränsen (--borta)
 
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-MAX=${1:-5}
+MAX=5
+BORTA=0
+for arg in "$@"; do
+  case "$arg" in
+    --borta) BORTA=1 ;;
+    ''|*[!0-9]*) echo "Okänt argument: $arg (användning: ./scripts/ralph.sh [--borta] [MAX_VARV])"; exit 1 ;;
+    *) MAX=$arg ;;
+  esac
+done
+PAUSE_AT=${RALPH_PAUSE_AT:-90}
+HANDOFF=plan/nasta-steg.md
 WAIT=${RALPH_WAIT:-1800}
 MAX_WAITS=${RALPH_MAX_WAITS:-16}
 MAX_STALLS=${RALPH_MAX_STALLS:-2}
@@ -43,7 +60,8 @@ DISALLOWED_TOOLS="WebFetch,WebSearch"
 export CLAUDE_RALPH=1
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
-die() { log "$1"; exit "${2:-1}"; }
+STOP_REASON=""
+die() { STOP_REASON="$1"; log "$1"; exit "${2:-1}"; }
 
 # Sant om svarets sista icke-tomma rad är exakt signalen (t.ex. <KLAR>), bortsett från blanktecken.
 # En signal som bara nämns i en mening ("<KLAR> gäller inte än") räknas alltså inte.
@@ -71,11 +89,11 @@ open_tasks() {
 [ "$(open_tasks)" -gt 0 ] || { echo "Inga öppna uppgifter i plan/tasks.md. Kör /prd-to-tasks först."; exit 0; }
 
 branch=$(git rev-parse --abbrev-ref HEAD)
-if [[ "$branch" == "main" || "$branch" == "master" ]] && [ "${RALPH_ALLOW_MAIN:-0}" != "1" ]; then
+if [[ "$branch" == "main" || "$branch" == "master" ]] && { [ "${RALPH_ALLOW_MAIN:-0}" != "1" ] || [ "$BORTA" = 1 ]; }; then
   die "Du står på '$branch'. Skapa en branch först: git checkout -b feat/<namn>"
 fi
 
-if [ -n "$(git status --porcelain -- . ':(exclude)plan/ralph.log')" ] && [ "${RALPH_ALLOW_DIRTY:-0}" != "1" ]; then
+if [ -n "$(git status --porcelain -- . ':(exclude)plan/ralph.log' ":(exclude)$HANDOFF")" ] && [ "${RALPH_ALLOW_DIRTY:-0}" != "1" ]; then
   die "Det finns ocommittade ändringar. Committa eller stasha dem först (eller sätt RALPH_ALLOW_DIRTY=1 för att låta agenten fortsätta på dem)."
 fi
 
@@ -93,8 +111,130 @@ if claude --help 2>/dev/null | grep -q -- '--permission-prompts'; then
   EXTRA_FLAGS+=(--permission-prompts none)
 fi
 
+# ---------- Borta-läget ----------
+# Agenten pushar aldrig själv (git push är en ask-regel och nekas i loopen). I borta-läget pushar skriptet efter
+# varje varv med nya commits, men bara om `npm run check` och scripts/check-push.mjs går igenom. Sedan öppnas
+# en utkast-PR. Mergen gör du. guard-npm släpper igenom granskade paket utanför betrodda listan (CLAUDE_RALPH_AWAY).
+GH=0; PR_URL=""; PUSH_NOTE=""; USAGE_NOTE=""
+if [ "$BORTA" = 1 ]; then
+  export CLAUDE_RALPH_AWAY=1
+  git remote get-url origin >/dev/null 2>&1 || die "Borta-läget kräver en remote som heter origin."
+  if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+    GH=1; PR_URL=$(gh pr view --json url --jq .url 2>/dev/null || true)
+  else log "VARNING: gh saknas eller är inte inloggad (gh auth login). Loopen pushar men öppnar ingen PR."; fi
+  [ -f scripts/check-push.mjs ] || die "scripts/check-push.mjs saknas. Kör install.sh --update."
+  [ -f scripts/usage-probe.mjs ] || die "scripts/usage-probe.mjs saknas. Kör install.sh --update."
+fi
+
+# Hur mycket av gränsen är använt? Sätter USAGE_PCT (tomt om okänt) och USAGE_TEXT.
+USAGE_PCT=""; USAGE_TEXT=""; usage_warned=0
+read_usage() {
+  local json
+  json=$(node scripts/usage-probe.mjs 2>/dev/null) || json='{"known":false}'
+  USAGE_PCT=$(printf '%s' "$json" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const u=JSON.parse(s);process.stdout.write(u.known?String(u.max):"")}catch{}})')
+  USAGE_TEXT=$(printf '%s' "$json" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const u=JSON.parse(s);const f=(n,w)=>w?`${n} ${w.pct}%${w.resets?` (nollställs ${w.resets})`:""}`:null;process.stdout.write([f("session",u.session),f("vecka",u.week)].filter(Boolean).join(", "))}catch{}})')
+  if [ -z "$USAGE_PCT" ] && [ "$usage_warned" = 0 ]; then
+    usage_warned=1
+    USAGE_NOTE="Användningen kunde inte läsas av, så loopen pausade bara när gränsen faktiskt nåddes. Felsök med: node scripts/usage-probe.mjs --debug"
+    log "VARNING: kunde inte läsa av användningen. Pausar bara när gränsen nås. Felsök: node scripts/usage-probe.mjs --debug"
+  fi
+}
+over_limit() { [ -n "$USAGE_PCT" ] && node -e 'process.exit(Number(process.argv[1]) >= Number(process.argv[2]) ? 0 : 1)' "$USAGE_PCT" "$PAUSE_AT"; }
+
+check_usage() {
+  [ "$BORTA" = 1 ] || return 0
+  read_usage
+  over_limit || return 0
+  if [ "${RALPH_RESUME:-0}" = 1 ]; then
+    local n=0
+    while over_limit; do
+      n=$((n + 1))
+      [ "$n" -gt "$MAX_WAITS" ] && die "Användningen har inte sjunkit under $PAUSE_AT % efter $MAX_WAITS väntor ($USAGE_TEXT)." 2
+      log "Pausar vid $PAUSE_AT %: $USAGE_TEXT. Väntar $((WAIT / 60)) min ($n/$MAX_WAITS)."
+      sleep "$WAIT"
+      read_usage
+    done
+    log "Användningen är nu $USAGE_TEXT. Fortsätter."
+    return 0
+  fi
+  die "Pausad vid $PAUSE_AT % av användningsgränsen ($USAGE_TEXT)." 5
+}
+
+has_script() { node -e 'const s=JSON.parse(require("fs").readFileSync("package.json","utf8")).scripts||{};process.exit(s[process.argv[1]]?0:1)' "$1" 2>/dev/null; }
+
+publish() {
+  [ "$BORTA" = 1 ] || return 0
+  local upstream ahead out
+  upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)
+  if [ -n "$upstream" ]; then
+    ahead=$(git rev-list --count "$upstream"..HEAD 2>/dev/null || echo 1)
+    [ "$ahead" = 0 ] && return 0
+  fi
+  git fetch --quiet origin 2>/dev/null || true
+  if has_script check; then
+    if ! out=$(npm run check --silent 2>&1); then
+      PUSH_NOTE="Inte pushat: npm run check fallerade. Kör det själv för att se felen."
+      log "$PUSH_NOTE"; echo "$out" | tail -n 20 >> "$LOG"; return 0
+    fi
+  fi
+  if ! out=$(node scripts/check-push.mjs 2>&1); then
+    PUSH_NOTE="Inte pushat: $out"
+    log "$PUSH_NOTE"; return 0
+  fi
+  if ! out=$(git push --quiet -u origin HEAD 2>&1); then
+    PUSH_NOTE="Pushen avvisades av GitHub (har någon annan pushat till branchen?): $out"
+    log "$PUSH_NOTE"; return 0
+  fi
+  PUSH_NOTE=""
+  log "Pushade $branch."
+  [ "$GH" = 1 ] || return 0
+  PR_URL=$(gh pr view --json url --jq .url 2>/dev/null || true)
+  local body; body=$(mktemp)
+  {
+    echo "Skapad av \`scripts/ralph.sh --borta\` medan ingen var vid datorn. **Granska innan merge** – kör gärna \`/review-branch\`."
+    echo; echo "## Commits"; git --no-pager log --format='- %s' "$start_sha"..HEAD
+    echo; echo "Öppna uppgifter kvar i plan/tasks.md: $(open_tasks). Läget står i plan/progress.md."
+  } > "$body"
+  if [ -z "$PR_URL" ]; then
+    if PR_URL=$(gh pr create --draft --head "$branch" --title "$branch (autopilot)" --body-file "$body" 2>&1); then
+      log "Öppnade utkast-PR: $PR_URL"
+    else
+      log "Kunde inte öppna PR: $PR_URL"; PR_URL=""
+    fi
+  fi
+  rm -f "$body"
+}
+
+# Överlämningen: vad som hände och exakt vad du skriver för att fortsätta.
+write_handoff() {
+  [ "$BORTA" = 1 ] || return 0
+  {
+    echo "# Nästa steg (ralph --borta)"
+    echo
+    echo "Senast uppdaterad: $(date '+%Y-%m-%d %H:%M')"
+    echo "Varför loopen stannade: ${STOP_REASON:-max antal varv ($MAX) nått}"
+    echo "Branch: $branch · PR: ${PR_URL:-ingen än}"
+    [ -n "$USAGE_TEXT" ] && echo "Användning vid stopp: $USAGE_TEXT"
+    [ -n "$PUSH_NOTE" ] && { echo; echo "**Obs:** $PUSH_NOTE"; }
+    [ -n "$USAGE_NOTE" ] && { echo; echo "**Obs:** $USAGE_NOTE"; }
+    echo
+    echo "## Gjort under körningen"
+    git --no-pager log --format='- %s' "$start_sha"..HEAD
+    echo
+    echo "Öppna uppgifter kvar: $(open_tasks). Detaljer och eventuell blockering: plan/progress.md."
+    echo
+    echo "## Fortsätt"
+    echo
+    echo '```bash'
+    echo "./scripts/ralph.sh --borta $MAX"
+    echo '```'
+  } > "$HANDOFF"
+  log "Överlämning skriven till $HANDOFF."
+}
+
 start_sha=$(git rev-parse HEAD)
 summary() {
+  write_handoff
   echo
   log "Sammanfattning – commits under körningen:"
   git --no-pager log --oneline "$start_sha"..HEAD | tee -a "$LOG"
@@ -105,7 +245,10 @@ trap summary EXIT
 # ---------- Loopen ----------
 log "Startar ralph på '$branch' (max $MAX varv)."
 i=1; waits=0; stalls=0
+[ "$BORTA" = 1 ] && log "Borta-läge: pushar och öppnar utkast-PR efter kontroller, pausar vid $PAUSE_AT %."
+
 while [ "$i" -le "$MAX" ]; do
+  check_usage
   log "=== Varv $i/$MAX ==="
   before=$(git rev-parse HEAD)
 
@@ -134,11 +277,14 @@ while [ "$i" -le "$MAX" ]; do
 
   [ "$code" -ne 0 ] && die "Claude avslutade med fel (exit $code). Se $LOG." 1
 
+  [ "$(git rev-parse HEAD)" != "$before" ] && publish
+
   if signal "<BLOCKERAD>" "$out"; then
     die "Agenten är blockerad. Läs '## BLOCKERAD' i plan/progress.md." 3
   fi
 
   if signal "<KLAR>" "$out"; then
+    STOP_REASON="Alla uppgifter i plan/tasks.md är klara."
     log "Alla uppgifter klara."
     exit 0
   fi

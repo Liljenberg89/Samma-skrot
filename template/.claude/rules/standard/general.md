@@ -87,4 +87,4 @@ Delegera till rätt expert när uppgiften tydligt hör till ett område. Har pro
 
 - En branch per feature: `feat/<namn>`, `fix/<namn>`. Arbeta aldrig direkt på `main`.
 - En commit per avklarad uppgift. Språk och format enligt `CLAUDE.md`. Om inget anges gäller Conventional Commits: `feat(scope): …`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`.
-- Commita bara när `npm run check` är grönt. Pusha bara när användaren bett om det (push kräver alltid godkännande, och loopen kan aldrig pusha). Merga aldrig.
+- Commita bara när `npm run check` är grönt. Pusha bara när användaren bett om det (push kräver alltid godkännande, och agenten i loopen kan aldrig pusha – i borta-läget, `ralph.sh --borta`, pushar skriptet självt efter egna kontroller). Merga aldrig.

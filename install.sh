@@ -9,7 +9,8 @@
 #   CENTRALA  – ägs av standarden och skrivs över vid --update (listas i .claude/.standard-manifest):
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
 #               .claude/settings.json, .claude/trusted-packages.json, scripts/ralph.sh,
-#               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, plan/prompt.md
+#               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, scripts/check-push.mjs,
+#               scripts/usage-probe.mjs, plan/prompt.md
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
 #               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md
 #               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
@@ -46,7 +47,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|.claude/trusted-packages.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.claude/trusted-packages.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -162,7 +163,7 @@ sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "ej-git")"
 echo "$version ($sha)" > "$TARGET/.claude/.standard-version"
 
 touch "$TARGET/.gitignore"
-for line in "plan/ralph.log" ".claude/settings.local.json" ".claude/settings.json.bak"; do
+for line in "plan/ralph.log" "plan/nasta-steg.md" ".claude/settings.local.json" ".claude/settings.json.bak"; do
   grep -qxF "$line" "$TARGET/.gitignore" || echo "$line" >> "$TARGET/.gitignore"
 done
 
