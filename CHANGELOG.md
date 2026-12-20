@@ -21,6 +21,7 @@ Repot heter nu **samma-skrot** (tidigare claude-standard), Ralph heter **auto-pi
   - `install.sh` lägger till `"natt-skift": "bash scripts/natt-skift.sh"` i projektets `package.json` om det saknas.
 - **Ändrat:** `protect-files` skyddar nu också `scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs` och `plan/prompt.md`, eftersom loopen litar på dem.
 - **Nytt:** `tests/borta.test.mjs`.
+- **Rättat:** standardens filer klarar nu strängare lint i projekten: `no-control-regex` (`npm-lib.mjs`, `usage-probe.mjs`), `no-console` (`package-report.mjs` skriver med `process.stdout`), `no-underscore-dangle` och `no-useless-assignment`. Uppdateringen fällde annars `npm run lint` i projekt som lintar `.claude/` eller `scripts/`.
 - Kör `install.sh <projekt> --update`, committa och **pusha uppdateringen själv**. Natt-skiftet pushar aldrig ändringar i standardens filer eller i npm-skripten. Kör sedan `node scripts/usage-probe.mjs --debug` en gång i projektet och kontrollera att procentsiffrorna stämmer med `/usage`.
 
 ## 3.2.2 – 2026-12-14
