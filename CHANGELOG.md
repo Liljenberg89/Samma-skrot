@@ -2,6 +2,13 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.3.0 – 2026-12-20
+
+- **Namnbyte (kräver ett manuellt steg): `/debug` heter nu `/root-cause`.** Claude Code har redan en inbyggd skill som heter `/debug` (felsökning av själva sessionen), så namnen krockade. `--update` tar bort `.claude/skills/debug/` och lägger till `.claude/skills/root-cause/`. Skriv `/root-cause` i stället för `/debug` i egna anteckningar och i `CLAUDE.md`.
+- **Nytt i samma-skrot (installeras inte): `scripts/check-skills.mjs`.** Hittar namnkrockar mellan skills, mellan agenter och med Claude Codes kommandon och inbyggda skills (`scripts/claude-commands.json`), formfel, och beskrivningar som är så lika att Claude kan välja fel. Körs av en hook i samma-skrots `.claude/settings.json` när en skill eller agent ändras, och i CI (`--strict`). Avsiktliga par godkänns med skäl i `scripts/skills-overlap-ok.json`. Nytt: `tests/check-skills.test.mjs`. Se beslut 24.
+- **Ändrat:** `agent-granskare` granskar nu även skills och bedömer överlapp i syfte, mot befintliga skills och agenter och mot Claude Codes inbyggda skills.
+- Kör `npm run samma-skrot` i projekten (eller `install.sh <projekt> --update` om de är äldre än 4.2.0).
+
 ## 4.2.0 – 2026-12-20
 
 Fynd från en genomgång av hela standarden: säkerhets- och driftsluckor, agenter som inte kunde se gränssnittet, och designregler som sa emot varandra.
@@ -10,8 +17,7 @@ Fynd från en genomgång av hela standarden: säkerhets- och driftsluckor, agent
 - **Auth-mönster:** `scaffold-project/references/structure.md` har ett avsnitt "Auth" (sessioner i databasen, `@node-rs/argon2`, återställning, e-postverifiering, tester) och en `sameOrigin`-middleware.
 - **Drift och GDPR:** `backend.md` kräver hantering av `unhandledRejection`/`uncaughtException`, felövervakning, backup med provad återställning, och export och radering av personuppgifter. Ny projektmall `docs/drift.md` (kopieras bara om den saknas). `.env` läses med Nodes inbyggda stöd i stället för `dotenv`.
 - **Nytt: `/check-ui`.** Skärmdumpar i 360, 768 och 1280 px i ljust och mörkt läge, horisontell scroll, konsolfel, misslyckade anrop och axe (WCAG 2.2 AA). Används av `frontend`, `ui-designer`, `/polish-ui` och `/implement-task`. Kräver `@playwright/test` och `@axe-core/playwright`. Se beslut 19.
-- **Nytt: `/root-cause`**, från `systematic-debugging` i obra/superpowers (MIT). `implement-task` och `test-writer` använder den. Den hette först `/debug`, men det namnet har redan en inbyggd skill i Claude Code.
-- **Nytt i samma-skrot (installeras inte): `scripts/check-skills.mjs`.** Hittar namnkrockar mellan skills, mellan agenter och med Claude Codes kommandon och inbyggda skills (`scripts/claude-commands.json`), formfel, och beskrivningar som är så lika att Claude kan välja fel. Körs av en hook när en skill eller agent ändras och i CI (`--strict`). Avsiktliga par godkänns med skäl i `scripts/skills-overlap-ok.json`. `agent-granskare` granskar nu även skills och bedömer överlapp i syfte. Nytt: `tests/check-skills.test.mjs`. Se beslut 24.
+- **Nytt: `/debug`**, från `systematic-debugging` i obra/superpowers (MIT). `implement-task` och `test-writer` använder den.
 - **Nytt: `website.md`** för publika sidor med Astro i `apps/site`. `check-design-tokens` kontrollerar också `apps/site`, `packages/ui` och `.astro`-filer. Se beslut 20.
 - **Ändrat: designreglerna.** `frontend.md` har nu "Designriktning" (fälten, bara här), "Alltid" och "Standardval" som riktningen får bryta. `grill-me`, `polish-ui`, `signs.md` och `frontend-design` hänvisar dit, och motsägelserna om betoning och inträdesrörelser är borta. Varje route får `errorElement`, och PWA nämns för mobil. Se beslut 21.
 - **Ändrat: testing.md** kräver en axe-kontroll i varje E2E-flöde.
