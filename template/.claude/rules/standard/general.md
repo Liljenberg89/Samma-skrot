@@ -62,26 +62,16 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 2. `/write-prd`: skriv `plan/prd.md`.
 3. `/prd-to-tasks`: små vertikala uppgifter i `plan/tasks.md`.
 4. `/implement-task` en i taget, eller `./scripts/auto-pilot.sh`.
-5. Ser en vy generisk eller AI-genererad ut: `/polish-ui <vy>` innan granskningen.
+   Fallerar något på ett sätt du inte förstår: `/debug`.
+5. Syns ändringen: `/check-ui <sidor>`. Bygger du något nytt utan förlaga följer du `/frontend-design`. Ser en befintlig vy generisk ut: `/polish-ui <vy>`. Allt innan granskningen.
 6. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektets `CLAUDE.md` ett avsnitt "Agenter", gäller de granskare som anges där.
 7. Större tekniska beslut: `/write-adr`, eller projektets egen beslutslogg om `CLAUDE.md` anger en sådan.
 
 ## Expertagenter (`.claude/agents/`)
 
-Delegera till rätt expert när uppgiften tydligt hör till ett område. Har projektets `CLAUDE.md` ett avsnitt "Agenter"? Det gäller **före** den allmänna regeln här: de granskare som listas där som obligatoriska för en viss typ av ändring körs alltid innan en PR öppnas, oavsett vad tabellen nedan föreslår. Projektet kan också ha valt bort någon av agenterna nedan eller ha egna granskare i stället. Se `CLAUDE.md` och använd de agenter som faktiskt finns.
+Delegera till rätt expert när uppgiften tydligt hör till ett område. Agenternas beskrivningar säger när var och en används. Har projektets `CLAUDE.md` ett avsnitt "Agenter", gäller det **före** den allmänna regeln: de granskare som listas där som obligatoriska för en viss typ av ändring körs alltid innan en PR öppnas. Projektet kan också ha valt bort agenter eller ha egna. Använd de agenter som faktiskt finns.
 
-| Agent | Använd för |
-|-------|-----------|
-| `architect` | design av nya features, datamodell och API-kontrakt innan kod skrivs (läser bara) |
-| `backend` | Express-moduler, services, validering, felhantering |
-| `database` | Mongoose-scheman, index, queries, migreringar, prestanda |
-| `frontend` | React-komponenter, hooks, routing, TanStack Query, formulär |
-| `ui-designer` | layout, visuell hierarki, designtokens, tillgänglighet, responsivitet (läser bara när den körs som granskare) |
-| `security` | säkerhetsgranskning av auth, input, data och beroenden (läser bara) |
-| `test-writer` | tester och testtäckning (rör inte produktionskod) |
-| `devops` | CI, Docker, miljöer och secrets, byggen, deploy-konfiguration och beroendeuppdateringar |
-| `reviewer` | slutgranskning av en branch mot PRD och standard (läser bara) |
-| `agent-granskare` | granskning av agenterna i `.claude/agents/` när en skapas eller ändras (läser bara) |
+Granskande agenter (`architect`, `security`, `reviewer`, och `ui-designer` när den granskar) ändrar ingen kod. `test-writer` ändrar bara tester.
 
 ## Git
 

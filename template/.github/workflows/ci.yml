@@ -32,10 +32,8 @@ jobs:
       - name: Installera beroenden
         run: npm ci
 
-      - name: Dolda Unicode-tecken
-        run: node scripts/check-hidden-unicode.mjs
-
-      - name: Typecheck, lint och test
+      # npm run check = format, dolda Unicode-tecken, tokens, typecheck, lint och test.
+      - name: Kontroller
         run: npm run check
 
       - name: Bygg
