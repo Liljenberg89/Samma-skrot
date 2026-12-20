@@ -1,6 +1,6 @@
 ---
 name: nytt-repo
-description: Skapar ett nytt GitHub-repo med samma-skrot installerat från start, inklusive den veckovisa uppdateringen via GitHub Actions. Använd när användaren ber Claude skapa ett nytt repo, projekt, app eller hemsida som ska ligga på GitHub, även om samma-skrot inte nämns.
+description: Skapar ett nytt GitHub-repo med samma-skrot installerat från start, inklusive veckovis uppdatering. Använd när användaren ber Claude skapa ett nytt repo, projekt, app eller hemsida på GitHub.
 ---
 
 # Nytt repo med samma-skrot
