@@ -106,3 +106,11 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 **Varför:** loopen var gjord för att köras medan man tittar till den, och allt den gjort låg kvar lokalt tills någon pushade. Med push i ett deterministiskt skript i stället för hos agenten kan inget i en prompt eller en fil övertala något att pusha, och kontrollerna är kod som går att testa (`tests/borta.test.mjs`). Utkast-PR och ingen merge gör att resultatet alltid passerar dig. CI-flöden pushas aldrig automatiskt, eftersom de körs med repots hemligheter när de pushas. npm-skripten pushas inte heller, eftersom `npm run check` är själva kontrollen.
 
 **Begränsningar:** `/usage` är text och inget API. Ändrar Claude Code formatet hittar `usage-probe.mjs` ingen siffra, och loopen pausar då bara vid den faktiska gränsen (den varnar och skriver det i överlämningen). Användningen kontrolleras mellan varven, så ett varv kan dra över gränsen. Hemlighetskontrollen letar efter kända mönster och hittar inte allt. Precis som tidigare kan en agent som kan köra `npm run check` köra godtycklig kod. Borta-läget ska därför köras i en kopia utan riktiga hemligheter, och `auto-pilot.sh` vägrar annars (beslut 10).
+
+## 17. Anthropics `frontend-design` som skill i standarden, anpassad till tokens
+
+**Beslut:** skillen `frontend-design` från [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/frontend-design) ligger i `template/.claude/skills/frontend-design/` med sin LICENSE.txt (Apache-2.0). Texten är oförändrad utom ett tillagt avsnitt "I det här projektet": `CLAUDE.md` och `frontend.md` går före, designplanens värden blir tokens i `tokens.css`, och `/polish-ui` används för befintliga vyer.
+
+**Varför:** standarden hade regler mot generisk design (`frontend.md`) och en process för att putsa (`/polish-ui`), men ingen process för att sätta en riktning när något nytt byggs. Skillen laddas automatiskt utifrån sin beskrivning, så den behöver inte startas för hand. Den föreslår hex-värden och typsnitt fritt, vilket skulle krocka med `check:tokens`, därav tillägget.
+
+**Nackdel:** uppdateringar i Anthropics version kommer inte med automatiskt, som med unslop (beslut 13). Vill vi ha dem kopieras SKILL.md in på nytt och avsnittet läggs tillbaka.

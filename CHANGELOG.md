@@ -2,6 +2,11 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.1.0 – 2026-12-20
+
+- **Nytt:** skillen `frontend-design` från Anthropics officiella skills-repo (Apache-2.0). Claude använder den automatiskt när ett nytt gränssnitt ska byggas eller en vy göras om: designplan med färg, typografi och layout, granskning mot briefen innan koden skrivs, och självkritik. Ett tillagt avsnitt säger att `CLAUDE.md`, `frontend.md` och `tokens.css` går före skillen. `/polish-ui` är kvar för att putsa befintliga vyer. Se beslut 17.
+- Kör `install.sh <projekt> --update`.
+
 ## 4.0.0 – 2026-12-20
 
 Repot heter nu **samma-skrot** (tidigare claude-standard), Ralph heter **auto-pilot**, och loopen har fått ett läge för när du är borta: **natt-skift**.
