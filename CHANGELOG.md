@@ -2,6 +2,13 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.5.0 – 2026-12-20
+
+- **Veckouppdateringen kör `npm run check`** och skriver resultatet först i PR:en (✅, ❌ med de sista raderna, eller varför den inte kördes). Projektets CI startar inte av sig själv på PR:er som flödet skapar, så utan det syntes inte om uppdateringen bröt något. `samma-skrot.yml` sätter upp Node från `.nvmrc` och har 20 minuters tidsgräns. `SAMMA_SKROT_SKIP_CHECK=1` hoppar över kontrollen.
+- **Veckouppdateringen uppdaterar aldrig bakåt.** Har projektet en nyare version än samma-skrots `main`, till exempel efter en installation från en gren som inte mergats, görs ingenting.
+- Båda idéerna kommer från ett eget veckoflöde som en tidigare session lade i bilderbok. Det ersätts av standardens flöde vid uppdatering.
+- Nya tester i `tests/ci-update.test.mjs`.
+
 ## 4.4.1 – 2026-12-20
 
 - **Rättat:** standardens skript fällde projektens lint och formatkontroll, så att `npm run check` blev rött efter en uppdatering.
