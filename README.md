@@ -163,6 +163,17 @@ Skripten och kontrollerna (`scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `sc
 
 ## Uppdatera standarden
 
+### Automatiskt (rekommenderas)
+
+Varje projekt har `.github/workflows/samma-skrot.yml`. Flödet körs varje måndag, eller med **Actions → samma-skrot → Run workflow**. Det kör `install.sh --update` mot samma-skrots `main` och öppnar en PR, "Uppdatera samma-skrot till X", om något har ändrats. Inget mergas automatiskt.
+
+- **En inställning per repo krävs:** Settings → Actions → General → Workflow permissions → bocka i **Allow GitHub Actions to create and approve pull requests**. Annars pushas grenen `samma-skrot/uppdatering`, men ingen PR skapas.
+- PR:er från GitHub Actions startar inte projektets CI. Det är GitHubs regel. Flödet kör därför `npm run check` självt och skriver resultatet i PR:en. Stäng och öppna PR:en igen för att köra hela CI före merge.
+- Läs CHANGELOG i PR:en. En MAJOR-version kan kräva manuella steg.
+- Filen ägs av projektet efter första installationen. Ändra schema eller commit-meddelande där om projektet har andra regler.
+
+### Manuellt
+
 1. Ändra här, uppdatera `VERSION` och `CHANGELOG.md`, och committa. CI (`.github/workflows/ci.yml`) kontrollerar varje PR: dolda Unicode-tecken, syntax i hooks och skript, JSON, bash och testerna i `tests/` (`node --test tests/`). Merga inte när den är röd, för då fallerar projektens egen CI efter `--update`.
 2. I varje projekt:
    ```bash

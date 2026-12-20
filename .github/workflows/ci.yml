@@ -49,6 +49,10 @@ jobs:
           done
           exit $status
 
+      - name: Giltig YAML i mallens flöden
+        if: ${{ !cancelled() }}
+        run: ruby -ryaml -e 'ARGV.each { |f| YAML.load_file(f) }' template/.github/workflows/*.yml
+
       - name: Syntax i bash-skript (bash -n)
         if: ${{ !cancelled() }}
         run: bash -n install.sh && bash -n template/scripts/auto-pilot.sh && bash -n template/scripts/natt-skift.sh
