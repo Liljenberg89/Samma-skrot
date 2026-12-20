@@ -29,7 +29,6 @@
     "pino",
     "pino-http",
     "pino-pretty",
-    "dotenv",
     "vitest",
     "@vitest/coverage-v8",
     "@testing-library/react",
@@ -47,6 +46,17 @@
     "eslint-plugin-react-refresh",
     "globals",
     "tsx",
-    "concurrently"
+    "concurrently",
+    "@node-rs/argon2",
+    "csrf-csrf",
+    "dompurify",
+    "lucide-react",
+    "class-variance-authority",
+    "msw",
+    "eslint-plugin-jsx-a11y",
+    "eslint-config-prettier",
+    "@axe-core/playwright",
+    "astro",
+    "@astrojs/sitemap"
   ]
 }
