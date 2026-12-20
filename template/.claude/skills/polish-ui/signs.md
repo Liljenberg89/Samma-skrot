@@ -1,6 +1,6 @@
 # Tecken på generisk AI-design
 
-Gå igenom varje grupp och notera varje fynd med `fil:rad`. Varje rad visar tecknet och åtgärden.
+Gå igenom varje grupp och notera varje fynd med `fil:rad`. Varje rad visar tecknet och åtgärden. Åtgärderna utgår från standardvalen i `frontend.md`. Har Designriktningen i `CLAUDE.md` medvetet valt något annat, till exempel tunga rubriker, är det inget fynd.
 
 ## Ytor och färg
 
@@ -15,12 +15,12 @@ Gå igenom varje grupp och notera varje fynd med `fil:rad`. Varje rad visar teck
 
 ## Typografi
 
-- Rubriker med vikt 800 eller 900 → 400–500, med hierarki genom storlek
+- Rubriker med vikt 800 eller 900 utan att riktningen valt det → 400–500, med hierarki genom storlek
 - VERSALA etiketter med bred spärrning, som `NAVIGATION` → meningsversal
 - För många storlekar och vikter i samma vy → några steg ur skalan, vikterna 400 och 500
 - Siffror i blandade format, som `48 210 kr` bredvid `124 860,40 kr` → ett format, `tabular-nums`
 - Negativ spärrning på liten text → noll eller något positiv
-- Kursiv för betoning → färg eller vikt i stället
+- Ett enstaka ord i rubriken framhävt med kursiv, fetstil eller annan färg → ta bort betoningen och låt rubriken säga det själv
 
 ## Ikoner
 
@@ -82,7 +82,7 @@ Gå igenom varje grupp och notera varje fynd med `fil:rad`. Varje rad visar teck
 - `animate-pulse`, `animate-ping` eller pulserande glöd på sådant som inte är live → statiskt
 - `transition-all` och `hover:scale` på kort och knappar → färg- eller ytsteg vid hover, en liten nedskalning vid tryck
 - Studsande fjädrar och överskjut i enkla gränssnitt → en ease-out-kurva
-- Allt flyger in från olika håll vid laddning → en kort tonande rörelse uppåt med liten förskjutning mellan elementen
+- Allt flyger in från olika håll vid laddning, eller varje sektion tonar in för sig → ingen inträdesrörelse, eller en enda orkestrerad för hela vyn
 - Parallax och element som svävar vid scroll → statisk layout
 - Animerad `width`, `height`, `top` eller `left` → `transform` och `opacity`
 

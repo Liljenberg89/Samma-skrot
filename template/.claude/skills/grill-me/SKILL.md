@@ -53,14 +53,7 @@ Om du har ett verktyg för frågor med svarsalternativ, använd det. Lägg din r
 
 Utan en riktning fyller `ui-designer` och `tokens.css` tomrummet med standardval, och resultatet ser ut som alla andra AI-byggda appar. Riktningen bestämmer färgernas ton, typsnitt och var vyn får vara rik. Den gäller hela projektet och frågas därför bara en gång, när `CLAUDE.md` saknar den. Finns den redan, följ den och fråga bara om den nya featuren behöver något som inte täcks.
 
-Ställ inte åtta separata frågor om detta. Härled ett komplett förslag från det ni redan pratat om (vad produkten gör, för vem och var den används), visa det i ett block och be användaren justera:
-
-- **Karaktär:** två eller tre konkreta ord, som `lugn, exakt, lite varm`. Ren, modern, stilren, minimal och premium räknas inte, eftersom de beskriver varje mall.
-- **Värld:** platsen eller materialet produkten hör hemma i, som papper och bläck för en anteckningsapp eller instrument och nattskift för ett övervakningsverktyg. Världen ger neutralernas ton och accentfärgen.
-- **Höjdpunkter:** en eller två platser där vyn får rik färg och detalj, valda ur det produkten visar. Allt annat är lugnt.
-- **Signatur:** en liten detalj som bara den här produkten har.
-- **Varumärke:** finns logga, färg eller typsnitt som ska följas? Svaret "inget" är vanligt och helt i sin ordning.
-- **Ljust/mörkt och täthet:** ljust, mörkt eller båda, och kompakt (mycket data, som ett verktyg) eller luftigt (läsning, konsument).
+Ställ inte en fråga per fält. Läs fälten i avsnittet "Designriktning" i `.claude/rules/standard/frontend.md`, härled ett komplett förslag från det ni redan pratat om (vad produkten gör, för vem och var den används), visa det i ett block och be användaren justera. Fråga särskilt om riktningen ska bryta något av standardvalen i `frontend.md`, till exempel ett uttrycksfullt rubriktypsnitt eller mer färg. Svaret "inget varumärke" är vanligt och helt i sin ordning.
 
 Det här är ett dyrt beslut men ett snabbt samtal: för det mesta räcker ett förslag och en justering.
 

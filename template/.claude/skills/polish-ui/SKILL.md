@@ -34,15 +34,7 @@ Gå igenom [signs.md](signs.md) och lista varje fynd på en rad, med `fil:rad`.
 
 ## 4. Sätt riktningen och vänta
 
-Har `CLAUDE.md` ett avsnitt "Designriktning", utgå från det: skriv Produkt-raden, ta de övriga från avsnittet och fråga bara om vyn behöver något som avsnittet inte täcker. Annars skriver du fem korta rader. Härled dem från vad produkten gör och för vem, aldrig från vad som är trendigt.
-
-- **Produkt:** vad den gör och för vem, i en mening.
-- **Karaktär:** två eller tre konkreta ord, som `lugn, exakt, lite varm` eller `snabb, teknisk, lekfull`. Ren, modern, stilren, minimal och premium är inte tillåtna, eftersom de beskriver varje mall.
-- **Värld:** platsen eller materialet produkten hör hemma i. En anteckningsapp hör till papper och bläck, ett övervakningsverktyg till instrument och nattskift. Världen styr neutralernas ton och accentfärgen.
-- **Höjdpunkter:** en eller två platser där vyn får rik färg och detalj, valda ur det produkten visar. Allt annat är lugnt.
-- **Signatur:** en liten detalj som bara den här produkten har och som används konsekvent. Bara en, inte fem.
-
-Har projektet ett riktigt varumärke (logga, färg eller typsnitt som inte är slop), bygg riktningen kring det. En lila-till-blå gradient, gnistor och glöd räknas inte som varumärke, även om de sitter i loggan, om inte användaren säger det.
+Har `CLAUDE.md` ett avsnitt "Designriktning", utgå från det: skriv en Produkt-rad (vad den gör och för vem, i en mening), ta resten från avsnittet och fråga bara om vyn behöver något som avsnittet inte täcker. Annars föreslår du en riktning med fälten i avsnittet "Designriktning" i `.claude/rules/standard/frontend.md`, plus Produkt-raden. Härled den från vad produkten gör och för vem, aldrig från vad som är trendigt, och bygg den kring ett riktigt varumärke om ett sådant finns. Godkänns riktningen, föreslå att den skrivs in i `CLAUDE.md`.
 
 Visa granskningen och riktningen för användaren och **vänta på svar innan du ändrar något**, eftersom en ändrad riktning senare betyder att allt görs om. Hoppa bara över väntan om användaren redan sagt att du ska köra direkt.
 
@@ -51,7 +43,7 @@ Visa granskningen och riktningen för användaren och **vänta på svar innan du
 Delegera arbetet till `ui-designer`, och skriv uttryckligen att den ska **bygga, inte granska**. Skicka med omfånget, granskningen och den godkända riktningen. Passen görs i den här ordningen, och varje pass görs över hela vyn innan nästa börjar:
 
 1. **Spacing.** 4 px-rutnät via tokens. Lika saker har lika mått. Mindre avstånd inom grupper än mellan dem. Ikoner, etiketter och siffror ligger i var sin linjerade kolumn. Ta bort engångsvärden.
-2. **Färg.** I `tokens.css` finns en neutral skala som är tonad mot världen. I appar och dashboards förblir ytorna neutrala, och färgen bärs av innehållet. Tre textroller (primär, sekundär, dämpad). En accentfärg som används sällan. Semantiska färger (grön, röd) är dämpade och betyder alltid något. Kontrasten räknas ut från tokens.
+2. **Färg.** Utgå från standardvalen i `frontend.md` och riktningens avvikelser. Tre textroller (primär, sekundär, dämpad). Semantiska färger (grön, röd) är dämpade och betyder alltid något. Kontrasten räknas ut från tokens.
 3. **Ikoner.** En uppsättning, en storlek (16 eller 18 px) och en linjebredd. Textens färg. Lika bred ikonruta och lika stort avstånd till etiketten på varje rad. Ta bort ikoner som inte tillför något.
 4. **Text.** Görs före typografi och layout, eftersom rubrikens längd avgör dess storlek och placering. Använd fakta som redan står i vyn. Påståenden som inte går att belägga ("Älskas av 10 000+ team") tas bort, eller görs diskreta och specifika om användaren bekräftar att de stämmer. Lista dem i rapporten.
 5. **Typografi.** Ett typsnitt för gränssnittet som passar karaktären, plus högst ett till (mono för siffror eller ett rubriktypsnitt). Behåll projektets typsnitt om det är en del av varumärket.

@@ -30,6 +30,7 @@ apps/web/src/
 - En komponent per fil, namngiven som filen. Named exports.
 - Undvik `useEffect` för att härleda data. Räkna ut det i render. `useEffect` är för synk mot externa system.
 - Varje vy hanterar alla tillstånd: **laddar, tomt, fel, klart**.
+- Varje route har ett `errorElement`, så att ett fel i en vy visar ett begripligt felmeddelande med "ladda om" i stället för en vit sida. Felet loggas (och skickas till felövervakningen när en sådan finns).
 
 ## Data och tillstånd
 
@@ -60,18 +61,42 @@ apps/web/src/
 - Mobil först. Testa vid 360 px, 768 px och 1280 px.
 - Respektera `prefers-reduced-motion` och `prefers-color-scheme` om temat stöder det.
 
-## Undvik generisk AI-design
+## Designriktning
 
-Gränssnitt som ser maskingenererade ut har samma kännetecken. Undvik dem från början. `/polish-ui` städar en vy som redan har dem.
+Varje projekt med gränssnitt har ett avsnitt "Designriktning" i `CLAUDE.md`. Det är briefen för allt visuellt: `tokens.css`, `ui-designer`, `/frontend-design` och `/polish-ui` utgår från det. Fälten:
 
-- **Färg:** en neutral skala och en accentfärg som används sparsamt (primär handling, markering, den siffra som spelar roll). Inga gradienter mellan kulörer på ytor, ingen gradienttext, inga färgade glöd- eller skuggeffekter och inga dekorativa färgfläckar bakom innehållet. Ramar är diskreta hårlinjer.
-- **Spacing:** alla avstånd ligger på 4 px-rutnätet och tas från tokens. Lika saker har lika mått. Avståndet inom en grupp är mindre än mellan grupper. Inga engångsvärden som `mt-[13px]`.
-- **Ikoner:** en ikonuppsättning (projektets, annars lucide) med en storlek och en linjebredd. Ikoner har textens färg. Inga emoji som ikoner eller som dekoration i etiketter.
-- **Typografi:** några få steg ur typskalan och vikterna 400 och 500, med 600 sparsamt. Hierarki skapas med storlek och färg, inte med fetstil. Meningsversal, inte VERSALA etiketter med spärrning. Siffror har `tabular-nums` och ett enda format.
-- **Text:** rubriker säger vad produkten gör och för vem. Inga utropstecken, inga hälsningsrubriker ("Välkommen tillbaka! 👋"), inga hypeord (sömlös, superladda, magisk, AI-driven) och inga påståenden som inte går att belägga. Etiketter och knappar är korta och utan punkt. En förändring säger vad den jämförs med ("+12 % mot förra månaden"). Exempeldata ser verklig ut.
-- **Detaljer:** inre radie = yttre radie minus utfyllnaden emellan. Allt är inte pills. Inga "Nytt ✨"- eller "PRO"-märken som produkten inte behöver. Statistikkort har en etikett, en siffra och en förändring, utan dekorativa minidiagram. Ett diagram har en accentfärg, på det som spelar roll.
-- **Rörelse:** inget som loopar utan anledning (`animate-pulse` på något som inte är live), ingen `transition-all` och ingen `hover:scale` på kort. Animera `transform`, `opacity` och färger, aldrig layoutegenskaper.
-- **Bilder:** ingen dekorativ fyllnad som blanka klot, nebulosor, glödande rutnät eller robotar. Visa produkten i stället.
+- **Karaktär:** två eller tre konkreta ord, som `lugn, exakt, lite varm` eller `snabb, teknisk, lekfull`. Ren, modern, stilren, minimal och premium räknas inte, eftersom de beskriver varje mall.
+- **Värld:** platsen eller materialet produkten hör hemma i, som papper och bläck för en anteckningsapp eller instrument och nattskift för ett övervakningsverktyg. Världen ger neutralernas ton, accentfärgen och typsnitten.
+- **Höjdpunkter:** en eller två platser där vyn får rik färg och detalj, valda ur det produkten visar. Allt annat är lugnt.
+- **Signatur:** en liten detalj som bara den här produkten har och som används konsekvent. En, inte fem.
+- **Varumärke:** logga, färg eller typsnitt som ska följas, eller "inget". En lila-till-blå gradient, gnistor och glöd räknas inte som varumärke om inte användaren säger det.
+- **Ljust/mörkt och täthet:** ljust, mörkt eller båda, och kompakt (verktyg, mycket data) eller luftigt (läsning, konsument).
+- **Avvikelser från standardvalen** (valfritt): vilka standardval nedan riktningen medvetet bryter, och varför. Till exempel "display-typsnitt i vikt 700 för rubriker" eller "två accentfärger, en per huvudområde".
+
+Saknas avsnittet, föreslå en riktning (härledd från vad produkten gör, för vem och var den används) och be användaren bekräfta den innan tokens skapas. `/grill-me` gör det i samband med idén.
+
+## Alltid
+
+Det här gäller oavsett riktning:
+
+- Tillgänglighet enligt ovan, och kontrast uträknad från tokens.
+- **Text:** rubriker säger vad produkten gör och för vem. Inga utropstecken, inga hälsningsrubriker ("Välkommen tillbaka! 👋"), inga hypeord (sömlös, superladda, magisk, AI-driven) och inga påståenden som inte går att belägga. Etiketter och knappar är korta och utan punkt, och en handling heter samma sak genom hela flödet ("Publicera" → "Publicerad"). En förändring säger vad den jämförs med ("+12 % mot förra månaden"). Exempeldata ser verklig ut.
+- **Ikoner:** en ikonuppsättning (projektets, annars `lucide-react`) med en storlek och en linjebredd. Inga emoji som ikoner eller som dekoration i etiketter.
+- **Ytor:** ingen gradienttext, inga färgade glöd- eller skuggeffekter, inga dekorativa färgfläckar eller blobbar bakom innehållet, och inga dekorativa bilder som blanka klot, nebulosor, glödande rutnät eller robotar. Visa produkten i stället.
+- **Rörelse:** inget som loopar utan anledning (`animate-pulse` på något som inte är live), ingen `transition-all` och ingen `hover:scale` på kort. Animera `transform`, `opacity` och färger, aldrig layoutegenskaper. Högst en orkestrerad inträdesrörelse per vy, inte en per sektion.
+- **Spacing:** alla avstånd kommer från tokens. Lika saker har lika mått, och avståndet inom en grupp är mindre än mellan grupper.
+- **Siffror** har `tabular-nums` och ett enda format.
+
+## Standardval
+
+Det här gäller när Designriktningen inte säger något annat. Det är en lugn grund, inte ett utseende som alla projekt ska ha. Bryter riktningen ett standardval, skriv det under "Avvikelser från standardvalen" så att granskarna vet att det är avsiktligt.
+
+- **Färg:** en neutral skala tonad mot världen och en accentfärg som används sparsamt (primär handling, markering, den siffra som spelar roll). Ytor i appar och dashboards förblir neutrala, och färgen bärs av innehållet. Inga gradienter mellan kulörer på ytor. Ramar är diskreta hårlinjer.
+- **Typografi:** ett typsnitt för gränssnittet som passar karaktären, plus högst ett till (för rubriker eller siffror). Några få steg ur typskalan. I gränssnittstext skapas hierarki med storlek och färg, med vikterna 400 och 500 och 600 sparsamt. Meningsversal, inte VERSALA etiketter med spärrning.
+- **Detaljer:** inre radie = yttre radie minus utfyllnaden emellan. Allt är inte pills. Inga "Nytt ✨"- eller "PRO"-märken som produkten inte behöver. Statistikkort har en etikett, en siffra och en förändring. Ett diagram har en accentfärg, på det som spelar roll.
+- **Spacing:** 4 px-rutnätet.
+
+Saknar en vy egen karaktär trots att reglerna följs: `/polish-ui`. Ska något nytt byggas från grunden: `/frontend-design`.
 
 ## Prestanda och säkerhet
 
@@ -79,3 +104,4 @@ Gränssnitt som ser maskingenererade ut har samma kännetecken. Undvik dem från
 - Endast `VITE_`-variabler exponeras för klienten, och de är **publika**. Lägg aldrig hemligheter i frontend.
 - Rendera aldrig användarinnehåll med `dangerouslySetInnerHTML` utan sanering (DOMPurify).
 - Autentisering via httpOnly-cookies från backend. Spara inga tokens i localStorage.
+- Ska appen kunna installeras på mobilen: gör den till en PWA (manifest, ikoner, `theme-color`) i stället för en separat app, om inte `CLAUDE.md` säger annat. En service worker läggs bara till med ett tydligt syfte (offline), eftersom den gör uppdateringar svårare.
