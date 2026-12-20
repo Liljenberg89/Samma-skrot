@@ -18,7 +18,8 @@ Fynd från en genomgång av hela standarden: säkerhets- och driftsluckor, agent
 - **Städat:** agenttabellen i `general.md` är ersatt av en mening, `backend`-agenten upprepar inte längre `backend.md`, `architect` avgränsas mot `database`, och mallens CI kör inte längre unicode-kontrollen två gånger.
 - **Betrodda paket:** borttaget `dotenv`. Tillagda `@node-rs/argon2`, `csrf-csrf`, `dompurify`, `lucide-react`, `class-variance-authority`, `msw`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`, `@axe-core/playwright`, `astro` och `@astrojs/sitemap`.
 - **README:** tillägg på användarnivå (Context7, MongoDB, Stripe, Sentry).
-- Kör `install.sh <projekt> --update`. Projekt som läser `.env` med `dotenv` fungerar som förut, men nya installationer av paketet frågar. Uppdatera `CLAUDE.md` för hand om du vill ha raden "Avvikelser från standardvalen" under Designriktning.
+- **Nytt: `npm run samma-skrot`** uppdaterar standarden i ett projekt: hittar samma-skrot, hämtar senaste versionen med `git pull --ff-only`, kontrollerar att projektet är committat och kör `install.sh --update`. `-- --dry-run`, `-- --no-pull` och `-- --force` finns. Claude kan inte köra det (deny-listan och `CLAUDECODE`). `install.sh` lägger till skriptet i `package.json` och sparar sökvägen i `.claude/.samma-skrot-dir`. Nytt: `tests/samma-skrot.test.mjs`. Se beslut 23.
+- Kör `install.sh <projekt> --update` en sista gång. Därefter räcker `npm run samma-skrot`. Projekt som läser `.env` med `dotenv` fungerar som förut, men nya installationer av paketet frågar. Uppdatera `CLAUDE.md` för hand om du vill ha raden "Avvikelser från standardvalen" under Designriktning.
 
 ## 4.1.0 – 2026-12-20
 

@@ -46,6 +46,7 @@ if (
     // auto-pilot.sh --borta kör de här och pushar på deras utlåtande, så agenten får inte ändra dem.
     lower === "scripts/auto-pilot.sh" ||
     lower === "scripts/natt-skift.sh" ||
+    lower === "scripts/samma-skrot.sh" ||
     lower === "scripts/check-push.mjs" ||
     lower === "scripts/usage-probe.mjs" ||
     lower === "plan/prompt.md")

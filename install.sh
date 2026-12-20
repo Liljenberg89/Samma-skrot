@@ -10,7 +10,7 @@
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
 #               .claude/settings.json, .claude/trusted-packages.json, scripts/auto-pilot.sh, scripts/natt-skift.sh,
 #               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, scripts/check-push.mjs,
-#               scripts/usage-probe.mjs, plan/prompt.md
+#               scripts/usage-probe.mjs, scripts/samma-skrot.sh, plan/prompt.md
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
 #               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md, docs/drift.md
 #               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
@@ -47,7 +47,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|.claude/trusted-packages.json|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.claude/trusted-packages.json|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/samma-skrot.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -137,6 +137,7 @@ fi
 # ---------- 3. Efterarbete ----------
 [ -f "$TARGET/scripts/auto-pilot.sh" ] && chmod +x "$TARGET/scripts/auto-pilot.sh"
 [ -f "$TARGET/scripts/natt-skift.sh" ] && chmod +x "$TARGET/scripts/natt-skift.sh"
+[ -f "$TARGET/scripts/samma-skrot.sh" ] && chmod +x "$TARGET/scripts/samma-skrot.sh"
 printf '%s\n' "${MANAGED[@]}" > "$MANIFEST"
 
 # Centrala filer formateras av standarden, inte av projektets Prettier-inställningar.
@@ -163,6 +164,8 @@ fi
 version="$(cat "$ROOT/VERSION" 2>/dev/null || echo "okänd")"
 sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "ej-git")"
 echo "$version ($sha)" > "$TARGET/.claude/.standard-version"
+# Var samma-skrot ligger på den här datorn, för npm run samma-skrot. Ignoreras av git, eftersom sökvägen skiljer mellan datorer.
+echo "$ROOT" > "$TARGET/.claude/.samma-skrot-dir"
 
 # npm run natt-skift: läggs till i projektets package.json om det saknas. Ett befintligt skript med samma namn rörs inte.
 if [ -f "$TARGET/package.json" ] && [ -f "$TARGET/scripts/natt-skift.sh" ] && command -v npm >/dev/null; then
@@ -170,9 +173,15 @@ if [ -f "$TARGET/package.json" ] && [ -f "$TARGET/scripts/natt-skift.sh" ] && co
     (cd "$TARGET" && npm pkg set "scripts.natt-skift=bash scripts/natt-skift.sh") && echo "  + package.json: scripts.natt-skift"
   fi
 fi
+# npm run samma-skrot: uppdaterar standarden. Samma villkor som ovan.
+if [ -f "$TARGET/package.json" ] && [ -f "$TARGET/scripts/samma-skrot.sh" ] && command -v npm >/dev/null; then
+  if [ "$(cd "$TARGET" && npm pkg get scripts.samma-skrot 2>/dev/null)" = "{}" ]; then
+    (cd "$TARGET" && npm pkg set "scripts.samma-skrot=bash scripts/samma-skrot.sh") && echo "  + package.json: scripts.samma-skrot"
+  fi
+fi
 
 touch "$TARGET/.gitignore"
-for line in "plan/auto-pilot.log" "plan/nasta-steg.md" ".claude/settings.local.json" ".claude/settings.json.bak"; do
+for line in "plan/auto-pilot.log" "plan/nasta-steg.md" ".claude/settings.local.json" ".claude/settings.json.bak" ".claude/.samma-skrot-dir"; do
   grep -qxF "$line" "$TARGET/.gitignore" || echo "$line" >> "$TARGET/.gitignore"
 done
 
@@ -190,4 +199,5 @@ Nästa steg:
 EOF
 else
   echo "Granska ändringarna med 'git diff' i projektet och committa: chore: update samma-skrot to $version"
+  echo "Nästa gång räcker det med 'npm run samma-skrot' i projektet."
 fi

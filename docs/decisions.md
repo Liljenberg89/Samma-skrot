@@ -151,3 +151,11 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Varför:** agentfilerna ändras här, inte i projekten, och varje agents beskrivning kostar kontext i varje session i varje projekt. Plugins uppdateras av sina utgivare utan granskning, samma skäl som i beslut 13.
 
+## 23. npm run samma-skrot uppdaterar, men bara från en vanlig terminal
+
+**Beslut:** `scripts/samma-skrot.sh` (`npm run samma-skrot`) hittar samma-skrot, gör `git pull --ff-only` och kör `install.sh <projekt> --update`. Det vägrar när projektet har ocommittade ändringar, och när `CLAUDECODE` eller `CLAUDE_AUTOPILOT` är satt. Kommandot står på deny-listan, och skriptet skyddas av `protect-files` och `check-push`. Sökvägen till samma-skrot sparas i `.claude/.samma-skrot-dir`, som git ignorerar.
+
+**Varför:** det är lättare att komma ihåg än `install.sh <projekt> --update`, och det glömmer inte att hämta senaste versionen. Men uppdateringen skriver över hooks, behörigheter och skript. Fick Claude köra den kunde en agent byta ut sina egna skyddsräcken mot det som råkar ligga i samma-skrot-klonen, och i loopen skulle det ske utan att någon såg det. Ett rent projekt gör uppdateringen till en egen commit som går att granska och backa. Sökvägen ligger utanför git eftersom den skiljer mellan datorer.
+
+**Begränsningar:** `CLAUDECODE` är en miljövariabel, så kontrollen är ett skyddsräcke och ingen säkerhetsgräns (precis som hooks). Skriptet skriver över sig självt under körningen, och därför ligger allt i en funktion som bash läser in innan den körs. Kräver bash, så på Windows Git Bash eller WSL.
+

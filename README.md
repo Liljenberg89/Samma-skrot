@@ -172,12 +172,15 @@ Skripten och kontrollerna (`scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `sc
 ## Uppdatera standarden
 
 1. Ändra här, uppdatera `VERSION` och `CHANGELOG.md`, och committa. CI (`.github/workflows/ci.yml`) kontrollerar varje PR: dolda Unicode-tecken, syntax i hooks och skript, JSON, bash och testerna i `tests/` (`node --test tests/`). Merga inte när den är röd, för då fallerar projektens egen CI efter `--update`.
-2. I varje projekt:
+2. Pusha samma-skrot. Kör sedan i varje projekt, i en vanlig terminal:
    ```bash
-   ~/samma-skrot/install.sh ~/kod/receptappen --update --dry-run   # se vad som händer
-   ~/samma-skrot/install.sh ~/kod/receptappen --update
-   cd ~/kod/receptappen && git diff                                    # granska och committa
+   npm run samma-skrot -- --dry-run   # se vad som händer
+   npm run samma-skrot                # hämtar senaste samma-skrot och uppdaterar
+   git diff                           # granska och committa
    ```
+   Skriptet (`scripts/samma-skrot.sh`) hittar samma-skrot via `SAMMA_SKROT_DIR`, sökvägen som `install.sh` sparade i `.claude/.samma-skrot-dir`, eller `~/samma-skrot`. Det gör `git pull --ff-only` där (hoppas över med `-- --no-pull`, eller om klonen har egna ocommittade ändringar), vägrar om projektet har ocommittade ändringar (`-- --force` för att ändå köra) och visar versionen före och efter. Claude kan inte köra det: det står på deny-listan och vägrar när `CLAUDECODE` är satt, eftersom uppdateringen skriver över skyddsräckena. Se beslut 23.
+
+   Projekt som installerades före 4.2.0 saknar skriptet. Kör `~/samma-skrot/install.sh <projekt> --update` en gång, så finns det sedan. Det kommandot fungerar fortfarande som förut.
 
 Vid `--update` skrivs **bara** standardens filer över (listade i `.claude/.standard-manifest`). Filer som tagits bort ur standarden tas också bort. Projektets egna filer (`CLAUDE.md`, `plan/*`, `.github/*`, `docs/adr/*`) och egna skills, agenter och regler med andra namn rörs aldrig. Har du ändrat `settings.json` i projektet sparas din version som `settings.json.bak`. Lägg projektspecifika behörigheter i `.claude/settings.local.json`, eftersom listor slås ihop mellan filerna.
 
