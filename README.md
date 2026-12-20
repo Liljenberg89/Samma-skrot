@@ -19,7 +19,9 @@ samma-skrot/
 ├── scripts/check-skills.mjs   namnkrockar och överlapp mellan skills, agenter och Claude Codes kommandon
 ├── scripts/claude-commands.json    Claude Codes kommandon och inbyggda skills
 ├── scripts/skills-overlap-ok.json  par som får likna varandra, med skäl
+├── scripts/ci-update.sh      körs av projektens veckovisa uppdatering
 ├── personal-skills/           allmänna skills som INTE installeras i projekten
+│   ├── nytt-repo/             skapar ett GitHub-repo med samma-skrot från start
 │   └── problemlosare/         problem → research → enklare lösning + affärskoll
 └── template/                  det som hamnar i projektet
     ├── CLAUDE.md                          projektets egen fil (rörs aldrig vid uppdatering)
@@ -55,7 +57,7 @@ samma-skrot/
     ├── scripts/check-design-tokens.mjs    stoppar designvärden utanför tokens.css
     ├── docs/adr/                          arkitekturbeslut
     ├── docs/drift.md                      mall: miljöer, deploy, backup, felövervakning, personuppgifter
-    └── .github/                           CI + Dependabot
+    └── .github/                           CI, Dependabot och samma-skrot.yml (veckovis uppdatering)
 ```
 
 ## Expertagenterna
@@ -88,7 +90,12 @@ Stäng tillfälligt av kvalitetsgrinden: `CLAUDE_SKIP_QUALITY_GATE=1 claude`. Be
 
 ---
 
-## Kom igång
+## Nytt repo
+
+Säg till Claude att skapa ett nytt repo eller projekt. Skillen `nytt-repo` (i `personal-skills/`, se [Personliga skills](#personliga-skills)) gör resten: skapar repot på GitHub (privat om du inte säger annat), installerar senaste samma-skrot, pushar första commiten och slår på inställningen som den veckovisa uppdateringen behöver. Sedan kör du `/scaffold-project` och `/grill-me`.
+
+Utan skillen fungerar det som förut, se nedan.
+
 
 1. **Lägg repot på GitHub** (privat räcker) och klona det en gång:
    ```bash
@@ -172,6 +179,16 @@ Skripten och kontrollerna (`scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `sc
 - Kör det i `tmux` eller med `caffeinate` (Mac) så att det överlever en stängd terminal eller viloläge.
 - Alternativ för interaktivt arbete: desktop-appens Code-flik har **Auto-continue when limits reset** för sessionsgränsen.
 - Kör `/usage` i Claude Code för att se hur mycket du har kvar.
+
+## Veckovis uppdatering
+
+Varje projekt har `.github/workflows/samma-skrot.yml`. Varje måndag hämtar den senaste samma-skrot, kör `install.sh --update` och öppnar en PR med diffen, utdata och ändringsloggen sedan projektets version. Har inget i standarden ändrats händer ingenting, och finns redan en öppen uppdaterings-PR uppdateras den. Kör den direkt under Actions → Uppdatera samma-skrot → Run workflow.
+
+- **Kräver** att "Allow GitHub Actions to create and approve pull requests" är på under Settings → Actions → General. `nytt-repo` slår på den, i äldre repos gör du det själv en gång.
+- **CI på PR:en:** GitHub låter inte ett flöde starta andra flöden med sin egen token, så projektets CI startar inte av sig själv. Lägg en secret `SAMMA_SKROT_TOKEN` (fine-grained token med Contents och Pull requests: write för repot) så gör den det, eller starta CI för hand.
+- **Varifrån:** `.claude/.samma-skrot-source` (skrivs av `install.sh` från samma-skrots `origin`), eller variabeln `SAMMA_SKROT_REPO`.
+- Mergen gör du. Uppdateringen skriver över hooks och behörigheter, så den ska granskas. Branchen `samma-skrot/uppdatering` skrivs om varje vecka, så committa inte på den.
+- Logiken ligger i `scripts/ci-update.sh` här, så den kan ändras utan att flödesfilen i projekten ändras.
 
 ## Lägga till en skill eller agent
 
@@ -285,6 +302,9 @@ Plugins och MCP-servrar uppdateras av sina utgivare utan att passera samma-skrot
 Loopen har ingen webbåtkomst och använder dem inte.
 
 ## Personliga skills
+
+- `nytt-repo`: skapar ett nytt GitHub-repo med samma-skrot. Lägg upp den på ditt Claude-konto och i `~/.claude/skills/`, så används den både i Claude och i Claude Code.
+- `problemlosare`: från problem till enklare lösning och affärskoll.
 
 `personal-skills/` är en plats att versionshantera allmänna skills som inte hör till kodprojekten, t.ex. `problemlosare`. `install.sh` kopierar bara `template/`, så de här hamnar aldrig i ett projekt.
 

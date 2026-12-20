@@ -2,6 +2,14 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.4.0 – 2026-12-20
+
+- **Nytt: veckovis uppdatering.** `.github/workflows/samma-skrot.yml` hämtar senaste samma-skrot varje måndag, kör `install.sh --update` och öppnar (eller uppdaterar) en PR med diffen och ändringsloggen. Ingen PR om inget i standarden ändrats. Logiken ligger i samma-skrots `scripts/ci-update.sh`. Flödesfilen hanteras centralt och skrivs över vid uppdatering. `install.sh` skriver `.claude/.samma-skrot-source` (varifrån samma-skrot hämtas). Nytt: `tests/ci-update.test.mjs`. Se beslut 25.
+- **Nytt: `personal-skills/nytt-repo`.** När du ber Claude skapa ett repo skapas det på GitHub med samma-skrot installerat, första commiten pushad och Actions-inställningen påslagen.
+- **Ändrat: mallens CI** hoppar över install, kontroller och bygge när projektet inte är uppsatt än (ingen `package-lock.json`, `.nvmrc` eller `npm run check`), så att ett nytt repo inte får rött kryss före `/scaffold-project`. Gäller nya projekt. Befintliga projekts `ci.yml` rörs inte.
+- **Ändrat:** `scaffold-project` behåller en befintlig `package.json` och lägger in `samma-skrot`-skriptet.
+- Kör `npm run samma-skrot`. Slå sedan på **Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests"** i varje befintligt repo, och lägg gärna till secreten `SAMMA_SKROT_TOKEN` (se README, "Veckovis uppdatering"). Committa och pusha `.claude/.samma-skrot-source`.
+
 ## 4.3.0 – 2026-12-20
 
 - **Namnbyte (kräver ett manuellt steg): `/debug` heter nu `/root-cause`.** Claude Code har redan en inbyggd skill som heter `/debug` (felsökning av själva sessionen), så namnen krockade. `--update` tar bort `.claude/skills/debug/` och lägger till `.claude/skills/root-cause/`. Skriv `/root-cause` i stället för `/debug` i egna anteckningar och i `CLAUDE.md`.

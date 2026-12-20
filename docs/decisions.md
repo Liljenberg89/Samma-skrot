@@ -169,3 +169,11 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Begränsningar:** listan över Claude Codes kommandon behöver uppdateras för hand. Skills på claude.ai-kontot syns inte för skriptet.
 
+## 25. Veckovis uppdatering som PR, och nya repos via en skill
+
+**Beslut:** varje projekt har ett GitHub Actions-flöde som varje måndag kör `install.sh --update` mot senaste samma-skrot och öppnar en PR. Det mergar aldrig själv. Logiken ligger i `scripts/ci-update.sh` i samma-skrot, och flödesfilen hanteras centralt. Nya repos skapas med skillen `nytt-repo`, som installerar samma-skrot och slår på Actions-inställningen innan första push.
+
+**Varför:** projekten halkade efter när uppdateringen krävde att man kom ihåg `npm run samma-skrot` i varje repo. En PR i stället för en direkt push följer samma princip som beslut 23: uppdateringen skriver över skyddsräckena och ska granskas av en människa. PR:en innehåller ändringsloggen, så manuella steg syns där de ska göras. Logiken i samma-skrot gör att den kan rättas centralt, eftersom flödet alltid kör senaste versionen av skriptet. En skill i stället för en GitHub-mallrepo gör att varje nytt repo får den senaste standarden och inte en kopia som måste hållas i takt.
+
+**Begränsningar:** PR:er som skapas med flödets egen token startar inte projektets CI (GitHubs spärr mot flöden som startar flöden). En secret med en egen token löser det. Inställningen för att Actions får skapa PR:er måste slås på per repo. Skillen kan bara skapa repos där sessionen har behörighet, annars ber den användaren skapa ett tomt repo.
+
