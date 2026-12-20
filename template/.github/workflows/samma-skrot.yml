@@ -52,6 +52,14 @@ jobs:
       - name: Uppdatera
         id: update
         run: |
+          # Uppdatera aldrig bakåt, t.ex. om projektet installerats från en gren som ännu inte mergats.
+          have=$(cut -d' ' -f1 .claude/.standard-version 2>/dev/null || echo 0)
+          new=$(cat "$RUNNER_TEMP/samma-skrot/VERSION")
+          if [ "$(printf '%s\n%s\n' "$have" "$new" | sort -V | tail -n1)" != "$new" ]; then
+            echo "Projektet har $have, nyare än samma-skrots main ($new). Inget att göra."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           bash "$RUNNER_TEMP/samma-skrot/install.sh" "$GITHUB_WORKSPACE" --update
           rm -f .claude/settings.json.bak
           if [ -z "$(git status --porcelain)" ]; then
