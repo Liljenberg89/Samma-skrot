@@ -15,8 +15,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
-const DEFAULT_ROOTS = ['apps/web', 'client', 'web', 'frontend'];
-const CODE = /\.(tsx?|jsx?|html|css)$/i;
+const DEFAULT_ROOTS = ['apps/web', 'apps/site', 'packages/ui', 'client', 'web', 'frontend', 'site'];
+const CODE = /\.(tsx?|jsx?|html|css|astro)$/i;
 const TOKEN_PREFIX = '--ds-';
 
 // Arbitrary variants that select an element, not a design value, like

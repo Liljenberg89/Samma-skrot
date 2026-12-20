@@ -182,6 +182,21 @@ Dev: `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/us
 ```
 Verifiera att `npm run check:tokens` och `npm run build` går igenom, och att `bg-red-500` **inte** genererar någon CSS (standardpaletten är avstängd).
 
+## apps/site (Astro, bara om projektet har publika sidor)
+
+Skapa med `npm create astro@latest apps/site -- --template minimal --typescript strict --no-install --no-git` och anpassa enligt `website.md`:
+
+```
+apps/site/
+  package.json        scripts: dev, build (astro build), preview, typecheck (astro check), test (vitest run om det finns logik)
+  astro.config.mjs    site: "<produktionsadress>", integrations: [sitemap(), react()] (react bara om öar behövs),
+                      vite.plugins: [tailwindcss()]
+  public/robots.txt   Sitemap: <produktionsadress>/sitemap-index.xml
+  src/layouts/Base.astro   <html lang>, title, description, canonical, Open Graph, typsnitt, tokens
+  src/pages/index.astro, src/pages/404.astro
+```
+Delar projektet tokens med `apps/web`: flytta `tokens.css` och `theme.css` till `packages/ui/styles/` och importera dem från båda.
+
 ## docs/drift.md
 
 Mallen följer med från samma-skrot. Fyll i det som är känt (lokalt, miljövariabler) och låt resten stå kvar tills projektet ska ut.

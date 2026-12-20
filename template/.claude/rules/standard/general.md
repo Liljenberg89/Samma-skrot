@@ -3,7 +3,7 @@
 > Hanteras centralt i `samma-skrot` och skrivs över vid uppdatering. Ändra inte här.
 > Projektspecifika regler och avvikelser hör hemma i `CLAUDE.md` i projektets rot.
 > Detaljregler laddas automatiskt när du läser filer i respektive område:
-> `backend.md` (api/server), `frontend.md` (web/client), `testing.md` (tester). Läs dem uttryckligen innan du **skapar** filer i ett område du inte läst i.
+> `backend.md` (api/server), `frontend.md` (web/client), `website.md` (publika sidor i site), `testing.md` (tester). Läs dem uttryckligen innan du **skapar** filer i ett område du inte läst i.
 
 **Företräde:** säger projektets `CLAUDE.md` (eller `docs/`-beslut som den hänvisar till) något annat än standarden, om struktur, verktyg, språk, arbetssätt eller granskare, så gäller projektets regel. Standarden är grundnivån, inte ett tak. Fråga om något är oklart, och gissa inte.
 
@@ -13,6 +13,7 @@
 |----------|-----|
 | Runtime  | Node.js 26 LTS (`.nvmrc`), ES modules (`"type": "module"`) |
 | Frontend | React + Vite + TypeScript, React Router, TanStack Query för serverdata, Tailwind CSS v4 med designvärden från `tokens.css` |
+| Hemsida  | Astro med React-öar där det behövs (se `website.md`) |
 | Backend  | Express 5 + TypeScript |
 | Databas  | MongoDB via Mongoose |
 | Delat    | zod-scheman och typer i `packages/shared` |
@@ -26,6 +27,7 @@ Avvikelser är tillåtna men ska stå i `CLAUDE.md` och motiveras i en ADR (`doc
 
 ```
 apps/web/        React-app. Organiseras per feature: src/features/<feature>/
+apps/site/       publika sidor som ska hittas av sökmotorer (Astro), bara om projektet har sådana
 apps/api/        Express-API. Organiseras per modul: src/modules/<modul>/
 packages/shared/ zod-scheman + härledda typer, delas av web och api
 docs/adr/        arkitekturbeslut (ADR)
