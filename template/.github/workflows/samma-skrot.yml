@@ -1,7 +1,8 @@
 # Uppdaterar samma-skrot varje måndag och öppnar en PR med ändringarna och ändringsloggen.
 # Hanteras centralt av samma-skrot och skrivs över vid uppdatering. Ändringar görs där.
 #
-# Ingen PR om inget i standarden ändrats. Finns redan en öppen PR uppdateras den i stället.
+# Ingen PR om inget i standarden ändrats, och aldrig bakåt. Finns redan en öppen PR uppdateras den i stället.
+# npm run check körs i flödet och resultatet står i PR:en.
 # Mergen gör du: uppdateringen skriver över hooks och behörigheter, så den ska granskas.
 #
 # Kräver: Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
@@ -27,7 +28,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       GH_TOKEN: ${{ secrets.SAMMA_SKROT_TOKEN || github.token }}
       BRANCH: samma-skrot/uppdatering
@@ -54,6 +55,16 @@ jobs:
           repository: ${{ steps.source.outputs.repo }}
           path: .samma-skrot-src
           persist-credentials: false
+
+      # För npm run check i ci-update.sh. Projektets Node-version om den finns.
+      - uses: actions/setup-node@v7
+        if: hashFiles('.nvmrc') != ''
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-node@v7
+        if: hashFiles('.nvmrc') == ''
+        with:
+          node-version: lts/*
 
       - name: Uppdatera
         id: update

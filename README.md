@@ -182,7 +182,7 @@ Skripten och kontrollerna (`scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `sc
 
 ## Veckovis uppdatering
 
-Varje projekt har `.github/workflows/samma-skrot.yml`. Varje måndag hämtar den senaste samma-skrot, kör `install.sh --update` och öppnar en PR med diffen, utdata och ändringsloggen sedan projektets version. Har inget i standarden ändrats händer ingenting, och finns redan en öppen uppdaterings-PR uppdateras den. Kör den direkt under Actions → Uppdatera samma-skrot → Run workflow.
+Varje projekt har `.github/workflows/samma-skrot.yml`. Varje måndag hämtar den senaste samma-skrot, kör `install.sh --update` och `npm run check`, och öppnar en PR med resultatet av kontrollen, diffen, utdata och ändringsloggen sedan projektets version. Har inget i standarden ändrats händer ingenting, och finns redan en öppen uppdaterings-PR uppdateras den. Har projektet en nyare version än samma-skrots `main` (t.ex. installerat från en gren som inte mergats) uppdateras det aldrig bakåt. Kör den direkt under Actions → Uppdatera samma-skrot → Run workflow.
 
 - **Kräver** att "Allow GitHub Actions to create and approve pull requests" är på under Settings → Actions → General. `nytt-repo` slår på den, i äldre repos gör du det själv en gång.
 - **CI på PR:en:** GitHub låter inte ett flöde starta andra flöden med sin egen token, så projektets CI startar inte av sig själv. Lägg en secret `SAMMA_SKROT_TOKEN` (fine-grained token med Contents och Pull requests: write för repot) så gör den det, eller starta CI för hand.
