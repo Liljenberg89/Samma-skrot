@@ -8,10 +8,10 @@
 
 ## Miljöer
 
-| Miljö | Adress | Databas | Deployas när |
-|-------|--------|---------|--------------|
-| lokalt | http://localhost:5173 | Docker (`docker compose up -d`) | – |
-| produktion | _…_ | _t.ex. MongoDB Atlas, kluster …_ | _t.ex. merge till main_ |
+| Miljö      | Adress                | Databas                          | Deployas när            |
+| ---------- | --------------------- | -------------------------------- | ----------------------- |
+| lokalt     | http://localhost:5173 | Docker (`docker compose up -d`)  | –                       |
+| produktion | _…_                   | _t.ex. MongoDB Atlas, kluster …_ | _t.ex. merge till main_ |
 
 ## Hosting och deploy
 
@@ -35,9 +35,9 @@ Alla variabler står i `.env.example`. Här står var produktionsvärdena förva
 
 ## Personuppgifter
 
-| Uppgift | Varför den behövs | Lagringstid | Raderas hur |
-|---------|-------------------|-------------|-------------|
-| _e-post_ | _inloggning_ | _tills kontot raderas_ | _kontoradering_ |
+| Uppgift  | Varför den behövs | Lagringstid            | Raderas hur     |
+| -------- | ----------------- | ---------------------- | --------------- |
+| _e-post_ | _inloggning_      | _tills kontot raderas_ | _kontoradering_ |
 
 - **Export och radering:** _endpoints eller rutin._
 - **Personuppgiftsbiträden:** _tjänster som får uppgifterna, t.ex. e-post och hosting._
