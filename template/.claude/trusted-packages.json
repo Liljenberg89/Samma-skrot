@@ -1,5 +1,5 @@
 {
-  "_kommentar": "Hanteras centralt av claude-standard. Paket här installeras utan fråga OM security-agenten godkänt versionen i sessionen, versionen är minst 7 dagar gammal, inte kör installationsskript och har samma utgivare som förra versionen. Exakta namn: liknande namn (typosquatting) räknas aldrig. Projektets egna tillägg läggs i .claude/trusted-packages.local.json med samma format, och den filen redigeras bara av människan.",
+  "_kommentar": "Hanteras centralt av samma-skrot. Paket här installeras utan fråga OM security-agenten godkänt versionen i sessionen, versionen är minst 7 dagar gammal, inte kör installationsskript och har samma utgivare som förra versionen. Exakta namn: liknande namn (typosquatting) räknas aldrig. Projektets egna tillägg läggs i .claude/trusted-packages.local.json med samma format, och den filen redigeras bara av människan.",
   "packages": [
     "react",
     "react-dom",

@@ -1,4 +1,4 @@
-# Designbeslut för claude-standard
+# Designbeslut för samma-skrot
 
 Kort motivering till de val som formar repot, så att du (och Claude) vet varför det ser ut som det gör innan något ändras.
 
@@ -36,7 +36,7 @@ Kort motivering till de val som formar repot, så att du (och Claude) vet varfö
 
 ## 7. Loopen är konservativ som standard
 
-Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv utan commit, stoppar direkt vid veckogräns, pushar aldrig. Det är lättare att släppa på försiktigheten när du litar på flödet än att städa upp efter en loop som spårat ur.
+Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv utan commit, stoppar direkt vid veckogräns, pushar aldrig. Borta-läget (beslut 16) är ett uttryckligt val, inte standard. Det är lättare att släppa på försiktigheten när du litar på flödet än att städa upp efter en loop som spårat ur.
 
 ## 8. Projektet har företräde, och delar kan väljas bort
 
@@ -52,7 +52,7 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Varför:** Säkerhetsgranskningen av första installationen visade att `npm run *` tillsammans med filredigering i praktiken betyder godtycklig kodkörning, och att `.env` gick att läsa via `git diff --no-index` trots deny-regeln. Behörighetsregler matchar bara på kommandots början.
 
-**Beslut:** en snäv allow-lista med namngivna skript, ask för beroendeändringar, en Bash-vakt-hook (`guard-bash.mjs`) som matchar farliga mönster var som helst i kommandot, och hooks som stänger vid tvekan. Den viktigaste åtgärden är ändå organisatorisk: loopen körs i en kopia utan hemligheter, och `ralph.sh` vägrar annars.
+**Beslut:** en snäv allow-lista med namngivna skript, ask för beroendeändringar, en Bash-vakt-hook (`guard-bash.mjs`) som matchar farliga mönster var som helst i kommandot, och hooks som stänger vid tvekan. Den viktigaste åtgärden är ändå organisatorisk: loopen körs i en kopia utan hemligheter, och `auto-pilot.sh` vägrar annars.
 
 ## 11. `CLAUDE.md` har fasta avsnitt för orubbliga regler och obligatoriska granskare, och de går före standardens allmänna delegering
 
@@ -98,3 +98,11 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 **Varför:** VM-tipparen visade 34 frågor från vakten, och alla gällde kommandon som `npm run check 2>&1 | grep …` som inte laddar ner något. Vakten såg `>` och kunde inte tolka kommandot. När en hook svarar "ask" frågar Claude Code varje gång, även om du valt "fråga inte igen", så vakten måste själv komma ihåg vad du godkänt. Agenten startar utan konversationen och kunde därför inte svara på om paketet behövs, bara gissa. PowerShell-verktyget gick tidigare helt förbi vakterna.
 
 **Nackdel:** en agent som verkligen vill kan skriva minnesfilen, trots spärren i `guard-bash.mjs`. För `npm install <paket>` ligger granskningskravet kvar, men ett förfalskat fingeravtryck kan släppa igenom `npm ci` på en ändrad lockfil utan att fråga. Det är samma nivå som resten av hooksen: ett skyddsräcke, ingen säkerhetsgräns (en agent som kan ändra `package.json` och köra `npm run check` kan redan köra vad som helst). Minnet gäller bara sessionen, så en ny session frågar en gång till.
+
+## 16. Natt-skift (borta-läget): skriptet pushar, inte agenten
+
+**Beslut:** `scripts/natt-skift.sh` (= `auto-pilot.sh --borta`) pushar efter varje varv med nya commits och öppnar en utkast-PR med `gh`. Agenten får fortfarande aldrig pusha (beslut 9 gäller). Pushen görs av skriptet och bara om tre saker går igenom: `npm run check`, `scripts/check-push.mjs` (inte huvudbranchen, inga hemligheter, inga ändringar i skyddsräcken, CI-flöden eller npm-skript, högst 1 500 rader och 60 filer per push) och GitHub (ingen force). npm-vakten släpper igenom paket som `security` godkänt även utanför betrodda listan, om de har minst 10 000 nedladdningar i veckan och har funnits i 90 dagar och alla vanliga krav är uppfyllda. Före varje varv läser skriptet av användningen med `claude -p /usage` och stannar vid 90 % med en överlämning i `plan/nasta-steg.md`.
+
+**Varför:** loopen var gjord för att köras medan man tittar till den, och allt den gjort låg kvar lokalt tills någon pushade. Med push i ett deterministiskt skript i stället för hos agenten kan inget i en prompt eller en fil övertala något att pusha, och kontrollerna är kod som går att testa (`tests/borta.test.mjs`). Utkast-PR och ingen merge gör att resultatet alltid passerar dig. CI-flöden pushas aldrig automatiskt, eftersom de körs med repots hemligheter när de pushas. npm-skripten pushas inte heller, eftersom `npm run check` är själva kontrollen.
+
+**Begränsningar:** `/usage` är text och inget API. Ändrar Claude Code formatet hittar `usage-probe.mjs` ingen siffra, och loopen pausar då bara vid den faktiska gränsen (den varnar och skriver det i överlämningen). Användningen kontrolleras mellan varven, så ett varv kan dra över gränsen. Hemlighetskontrollen letar efter kända mönster och hittar inte allt. Precis som tidigare kan en agent som kan köra `npm run check` köra godtycklig kod. Borta-läget ska därför köras i en kopia utan riktiga hemligheter, och `auto-pilot.sh` vägrar annars (beslut 10).

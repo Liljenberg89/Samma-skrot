@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installerar eller uppdaterar claude-standard i ett projekt.
+# Installerar eller uppdaterar samma-skrot i ett projekt.
 #
 #   ./install.sh <projektmapp>                 första installation
 #   ./install.sh <projektmapp> --update        uppdatera standarden
@@ -8,8 +8,9 @@
 # Två sorters filer:
 #   CENTRALA  – ägs av standarden och skrivs över vid --update (listas i .claude/.standard-manifest):
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
-#               .claude/settings.json, .claude/trusted-packages.json, scripts/ralph.sh,
-#               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, plan/prompt.md
+#               .claude/settings.json, .claude/trusted-packages.json, scripts/auto-pilot.sh, scripts/natt-skift.sh,
+#               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, scripts/check-push.mjs,
+#               scripts/usage-probe.mjs, plan/prompt.md
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
 #               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md
 #               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
@@ -35,7 +36,7 @@ done
 [ -n "$TARGET" ] || { sed -n '2,16p' "$0"; exit 1; }
 [ "$DRY" = 1 ] || mkdir -p "$TARGET"
 TARGET="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
-[ "$TARGET" != "$ROOT" ] || { echo "Målmappen kan inte vara claude-standard själv."; exit 1; }
+[ "$TARGET" != "$ROOT" ] || { echo "Målmappen kan inte vara samma-skrot själv."; exit 1; }
 
 # ---------- Förkontroller (varningar, stoppar inte) ----------
 command -v node >/dev/null || echo "VARNING: node saknas. Hooks och projektet kräver Node.js (se .nvmrc)."
@@ -46,7 +47,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|.claude/trusted-packages.json|scripts/ralph.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.claude/trusted-packages.json|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -134,18 +135,20 @@ if [ "$DRY" = 1 ]; then
 fi
 
 # ---------- 3. Efterarbete ----------
-[ -f "$TARGET/scripts/ralph.sh" ] && chmod +x "$TARGET/scripts/ralph.sh"
+[ -f "$TARGET/scripts/auto-pilot.sh" ] && chmod +x "$TARGET/scripts/auto-pilot.sh"
+[ -f "$TARGET/scripts/natt-skift.sh" ] && chmod +x "$TARGET/scripts/natt-skift.sh"
 printf '%s\n' "${MANAGED[@]}" > "$MANIFEST"
 
 # Centrala filer formateras av standarden, inte av projektets Prettier-inställningar.
 # Finns .prettierignore underhålls ett eget block där, så att `prettier --check` inte fallerar.
 if [ -f "$TARGET/.prettierignore" ]; then
-  start="# >>> claude-standard (hanteras av install.sh)"
-  end="# <<< claude-standard"
+  start="# >>> samma-skrot (hanteras av install.sh)"
+  end="# <<< samma-skrot"
   tmp="$(mktemp)"
   # Ta bort ett tidigare block och avslutande tomma rader innan blocket läggs till igen.
-  awk -v s="$start" -v e="$end" '
-    $0==s {skip=1} !skip {lines[++n]=$0} $0==e {skip=0}
+  # Block från tiden då repot hette claude-standard tas också bort.
+  awk -v s="$start" -v e="$end" -v os="# >>> claude-standard (hanteras av install.sh)" -v oe="# <<< claude-standard" '
+    $0==s || $0==os {skip=1} !skip {lines[++n]=$0} $0==e || $0==oe {skip=0}
     END { while (n>0 && lines[n] ~ /^[ \t]*$/) n--; for (i=1; i<=n; i++) print lines[i] }
   ' "$TARGET/.prettierignore" > "$tmp"
   cat "$tmp" > "$TARGET/.prettierignore"
@@ -161,13 +164,20 @@ version="$(cat "$ROOT/VERSION" 2>/dev/null || echo "okänd")"
 sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "ej-git")"
 echo "$version ($sha)" > "$TARGET/.claude/.standard-version"
 
+# npm run natt-skift: läggs till i projektets package.json om det saknas. Ett befintligt skript med samma namn rörs inte.
+if [ -f "$TARGET/package.json" ] && [ -f "$TARGET/scripts/natt-skift.sh" ] && command -v npm >/dev/null; then
+  if [ "$(cd "$TARGET" && npm pkg get scripts.natt-skift 2>/dev/null)" = "{}" ]; then
+    (cd "$TARGET" && npm pkg set "scripts.natt-skift=bash scripts/natt-skift.sh") && echo "  + package.json: scripts.natt-skift"
+  fi
+fi
+
 touch "$TARGET/.gitignore"
-for line in "plan/ralph.log" ".claude/settings.local.json" ".claude/settings.json.bak"; do
+for line in "plan/auto-pilot.log" "plan/nasta-steg.md" ".claude/settings.local.json" ".claude/settings.json.bak"; do
   grep -qxF "$line" "$TARGET/.gitignore" || echo "$line" >> "$TARGET/.gitignore"
 done
 
 echo
-echo "claude-standard $version ($sha): $added nya, $updated uppdaterade, $removed borttagna, $kept orörda, ${#SKIPPED[@]} undantagna."
+echo "samma-skrot $version ($sha): $added nya, $updated uppdaterade, $removed borttagna, $kept orörda, ${#SKIPPED[@]} undantagna."
 if [ "$UPDATE" = 0 ]; then
   cat <<EOF
 
@@ -179,5 +189,5 @@ Nästa steg:
   /grill-me <din första feature>
 EOF
 else
-  echo "Granska ändringarna med 'git diff' i projektet och committa: chore: update claude-standard to $version"
+  echo "Granska ändringarna med 'git diff' i projektet och committa: chore: update samma-skrot to $version"
 fi

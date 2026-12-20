@@ -2,9 +2,30 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.0.0 – 2026-12-20
+
+Repot heter nu **samma-skrot** (tidigare claude-standard), Ralph heter **auto-pilot**, och loopen har fått ett läge för när du är borta: **natt-skift**.
+
+- **Repot har bytt namn till `samma-skrot`.** GitHub skickar vidare från den gamla adressen. Uppdatera din klon med `git remote set-url origin git@github.com:<du>/samma-skrot.git && mv ~/claude-standard ~/samma-skrot`. `install.sh` byter ut det gamla `claude-standard`-blocket i `.prettierignore`.
+- **Namnbyte (kräver manuella steg):**
+  - `scripts/ralph.sh` heter nu `scripts/auto-pilot.sh`.
+  - Miljövariablerna `RALPH_*` heter `AUTOPILOT_*`, till exempel `AUTOPILOT_WAIT` och `AUTOPILOT_ALLOW_SECRETS`.
+  - `CLAUDE_RALPH` heter `CLAUDE_AUTOPILOT`.
+  - Loggen heter `plan/auto-pilot.log`.
+
+  `--update` tar bort den gamla `ralph.sh`. Byt namn i egna alias och skript, och ta bort `plan/ralph.log` om du vill.
+- **Nytt: natt-skift**, `npm run natt-skift` (samma som `./scripts/natt-skift.sh` och `./scripts/auto-pilot.sh --borta 20`), låter loopen jobba när du inte är vid datorn. Se README och beslut 16.
+  - **Push och PR:** efter varje varv med nya commits pushar skriptet (aldrig agenten) och öppnar en utkast-PR med `gh`. Det sker bara om `npm run check` och den nya `scripts/check-push.mjs` går igenom. Kontrollen stoppar huvudbranchen, hemligheter, ändringar i skyddsräcken, CI-flöden och npm-skript, och pushar över 1 500 rader eller 60 filer.
+  - **Paket:** granskade paket installeras utan fråga även om de inte står på betrodda listan, om de har minst 10 000 nedladdningar i veckan och har funnits i 90 dagar. Alla vanliga krav gäller också.
+  - **Paus vid 90 %:** den nya `scripts/usage-probe.mjs` läser av användningen med `/usage` före varje varv. Vid 90 % (`AUTOPILOT_PAUSE_AT`) stannar loopen med kod 5 och skriver `plan/nasta-steg.md` med kommandot för att fortsätta. Med `AUTOPILOT_RESUME=1` väntar den i stället och fortsätter.
+  - `install.sh` lägger till `"natt-skift": "bash scripts/natt-skift.sh"` i projektets `package.json` om det saknas.
+- **Ändrat:** `protect-files` skyddar nu också `scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs` och `plan/prompt.md`, eftersom loopen litar på dem.
+- **Nytt:** `tests/borta.test.mjs`.
+- Kör `install.sh <projekt> --update`, committa och **pusha uppdateringen själv**. Natt-skiftet pushar aldrig ändringar i standardens filer eller i npm-skripten. Kör sedan `node scripts/usage-probe.mjs --debug` en gång i projektet och kontrollera att procentsiffrorna stämmer med `/usage`.
+
 ## 3.2.2 – 2026-12-14
 
-- **Rättat:** `ralph.sh` letade efter `<KLAR>` och `<BLOCKERAD>` var som helst i svaret. En mening som "`<KLAR>` gäller inte än" avslutade loopen som klar, och "`<BLOCKERAD>`-signal behövs inte" stoppade den som blockerad (tre falska stopp i Odds). Nu räknas en signal bara när den står ensam på svarets sista icke-tomma rad. `plan/prompt.md` och `/implement-task` säger detsamma.
+- **Rättat:** `auto-pilot.sh` letade efter `<KLAR>` och `<BLOCKERAD>` var som helst i svaret. En mening som "`<KLAR>` gäller inte än" avslutade loopen som klar, och "`<BLOCKERAD>`-signal behövs inte" stoppade den som blockerad (tre falska stopp i Odds). Nu räknas en signal bara när den står ensam på svarets sista icke-tomma rad. `plan/prompt.md` och `/implement-task` säger detsamma.
 - **Rättat:** loopen väntade inte vid "You've hit your 5-hour limit", eftersom mönstret bara tillät bokstäver före "limit". Den avbröts i stället med exit 1. Nu matchas även siffror och bindestreck.
 - Kör `install.sh <projekt> --update`.
 
@@ -58,7 +79,7 @@ npm-installationer stoppade loopen och bad om godkännande utan att säga vad so
 - **Nytt:** `.claude/hooks/package-report.mjs` hämtar paketfakta, kontrollerar checksumman och söker i paketets kod efter misstänkta mönster, utan att köra något. `security`-agenten har fått ett avsnitt om beroendegranskning och ett fast svarsformat som vakten läser.
 - **Nytt:** projekt kan lägga egna betrodda paket i `.claude/trusted-packages.local.json`. Agenten kan inte ändra någon av listorna.
 - **Ändrat:** ask-reglerna för `npm install`, `npm i` och `npm ci` är borttagna ur `settings.json`, eftersom en ask-regel alltid frågar även när en hook godkänt. Vakten har tagit över. `npm update` nekas nu, och `npm exec` utan `--no` nekas som `npx`.
-- **Ändrat:** loopen får starta `security`-agenten (för beroendegranskning) men inga andra underagenter (`guard-agent.mjs`, `CLAUDE_RALPH=1`). Godkända, betrodda paket installeras i loopen. Övriga gör att loopen blockerar med vaktens sammanfattning.
+- **Ändrat:** loopen får starta `security`-agenten (för beroendegranskning) men inga andra underagenter (`guard-agent.mjs`, `CLAUDE_AUTOPILOT=1`). Godkända, betrodda paket installeras i loopen. Övriga gör att loopen blockerar med vaktens sammanfattning.
 
 ## 2.0.1 – 2026-11-23
 
@@ -102,8 +123,8 @@ Lärdomar från första installationen i ett befintligt projekt (Skissboken).
 - **Säkerhet:** ny hook `guard-bash.mjs` stoppar `.env` i kommandon, `git diff --no-index` och `--output`, `--ext-diff`, `--amend`, `--no-verify`, force-operationer på git, `npm audit fix`, `npx` utan `--no` och `curl`/`wget` som skickar data.
 - **Säkerhet:** `protect-files.mjs` skyddar även mot läsning av `.env`, är skiftlägesokänslig, täcker `MultiEdit` och `NotebookEdit` och stänger vid trasig input. Den skyddar också `.claude/settings.json`.
 - **Säkerhet:** `format-file.mjs` kör Prettier via node utan shell och med `--` före sökvägen. Det förhindrar kommandoinjektion på Windows och flagginjektion.
-- **Säkerhet:** `ralph.sh` vägrar starta med `.env`-filer i arbetskopian (`RALPH_ALLOW_SECRETS=1` häver), stänger av WebFetch, WebSearch och underagenter, och blockerar uppgifter som kräver säkerhetsgranskning.
-- **Rättat:** `ralph.sh` kraschade med macOS bash 3.2 (tom array med `set -u`). Gränsdetekteringen larmade fel när svaret handlade om rate limiting, och matchar nu bara CLI:ns formulering på de sista raderna.
+- **Säkerhet:** `auto-pilot.sh` vägrar starta med `.env`-filer i arbetskopian (`AUTOPILOT_ALLOW_SECRETS=1` häver), stänger av WebFetch, WebSearch och underagenter, och blockerar uppgifter som kräver säkerhetsgranskning.
+- **Rättat:** `auto-pilot.sh` kraschade med macOS bash 3.2 (tom array med `set -u`). Gränsdetekteringen larmade fel när svaret handlade om rate limiting, och matchar nu bara CLI:ns formulering på de sista raderna.
 - **Rättat:** arbetsflödet i reglerna hänvisade till `/review` i stället för `/review-branch`.
 - **Rättat:** formatexemplet i `plan/tasks.md` räknades som en öppen uppgift, så loopen kunde starta på en tom lista och lägesbilden visade fel. Kryssrutor i HTML-kommentarer ignoreras nu, och mallen har inget exempel.
 
@@ -115,5 +136,5 @@ Första versionen.
 - Skills: `grill-me`, `write-prd`, `prd-to-tasks`, `implement-task`, `review-branch`, `security-check`, `write-adr`, `scaffold-project`.
 - Expertagenter: `architect`, `backend`, `database`, `frontend`, `ui-designer`, `security`, `test-writer`, `devops`, `reviewer`.
 - Hooks: skydd av hemligheter och centrala filer, Prettier efter ändring, kvalitetsgrind (typecheck + lint) innan Claude avslutar, lägesbild vid sessionsstart.
-- `scripts/ralph.sh`: loop med väntan på sessionsgräns, stopp vid veckogräns, framdriftskontroll.
+- `scripts/auto-pilot.sh`: loop med väntan på sessionsgräns, stopp vid veckogräns, framdriftskontroll.
 - CI (GitHub Actions), Dependabot, ADR-mall.

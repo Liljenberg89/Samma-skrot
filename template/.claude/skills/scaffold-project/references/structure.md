@@ -32,6 +32,7 @@ docker-compose.yml     (om databas)
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "natt-skift": "bash scripts/natt-skift.sh",
     "check:unicode": "node scripts/check-hidden-unicode.mjs",
     "check:tokens": "node scripts/check-design-tokens.mjs",
     "check": "npm run format:check && npm run check:unicode && npm run check:tokens && npm run typecheck && npm run lint && npm run test"
@@ -44,7 +45,7 @@ Dev-beroenden i roten: `typescript`, `eslint`, `@eslint/js`, `typescript-eslint`
 
 **eslint.config.js** (flat config): `@eslint/js` recommended + `typescript-eslint` recommended (type-checked om prestandan tillåter) + react-hooks + react-refresh + jsx-a11y för `apps/web/**` + `eslint-config-prettier` sist. Regler: `@typescript-eslint/no-explicit-any: "error"`, `no-console: ["error", { allow: ["warn", "error"] }]` för `apps/api/src/**` utom `server.ts`. Ignorera `**/dist`, `**/coverage`, `**/node_modules`.
 
-**.gitignore:** `node_modules`, `dist`, `coverage`, `.env`, `.env.*`, `!.env.example`, `*.log`, `plan/ralph.log`, `playwright-report`, `test-results`, `.DS_Store`.
+**.gitignore:** `node_modules`, `dist`, `coverage`, `.env`, `.env.*`, `!.env.example`, `*.log`, `plan/auto-pilot.log`, `plan/nasta-steg.md`, `playwright-report`, `test-results`, `.DS_Store`.
 
 **docker-compose.yml**
 ```yaml

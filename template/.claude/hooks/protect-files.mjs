@@ -40,12 +40,18 @@ if (
     lower.startsWith(".claude/hooks/") ||
     lower === ".claude/settings.json" ||
     lower === ".claude/trusted-packages.json" ||
-    lower === ".claude/.standard-manifest")
+    lower === ".claude/.standard-manifest" ||
+    // auto-pilot.sh --borta kör de här och pushar på deras utlåtande, så agenten får inte ändra dem.
+    lower === "scripts/auto-pilot.sh" ||
+    lower === "scripts/natt-skift.sh" ||
+    lower === "scripts/check-push.mjs" ||
+    lower === "scripts/usage-probe.mjs" ||
+    lower === "plan/prompt.md")
 ) {
   block(
-    `${rel} hanteras centralt i claude-standard och skrivs över vid uppdatering. ` +
+    `${rel} hanteras centralt i samma-skrot och skrivs över vid uppdatering. ` +
       "Lägg projektspecifika regler i CLAUDE.md eller .claude/rules/<eget-namn>.md, behörigheter i " +
-      ".claude/settings.local.json, eller ändra i claude-standard-repot och kör install.sh --update.",
+      ".claude/settings.local.json, eller ändra i samma-skrot-repot och kör install.sh --update.",
   );
 }
 process.exit(0);

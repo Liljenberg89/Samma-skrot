@@ -1,5 +1,5 @@
 // Beroendegranskning: node .claude/hooks/package-report.mjs <paket>[@version] ...
-// Körs av security-agenten innan ett paket installeras. Hanteras centralt av claude-standard.
+// Körs av security-agenten innan ett paket installeras. Hanteras centralt av samma-skrot.
 //
 // Hämtar fakta från npm-registret och laddar ner paketets tarboll till minnet (inget skrivs till disk,
 // inget körs). Kontrollerar checksumman mot registret och söker efter mönster som brukar finnas i skadlig kod.

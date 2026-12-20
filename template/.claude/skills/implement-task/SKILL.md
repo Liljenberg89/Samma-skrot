@@ -1,6 +1,6 @@
 ---
 name: implement-task
-description: Implementera nästa (eller en angiven) uppgift från plan/tasks.md med test först, verifiera med npm run check och committa. Används både manuellt och av scripts/ralph.sh.
+description: Implementera nästa (eller en angiven) uppgift från plan/tasks.md med test först, verifiera med npm run check och committa. Används både manuellt och av scripts/auto-pilot.sh.
 argument-hint: "[uppgifts-id, t.ex. T3]"
 ---
 
@@ -11,7 +11,7 @@ Uppgift att göra: $ARGUMENTS (om tomt: den första ej avbockade i `plan/tasks.m
 ## Steg
 
 1. **Läs läget.** `plan/prd.md`, `plan/tasks.md`, `plan/progress.md` och `git status`.
-   - Står `main`/`master` som branch? Stoppa och be om en feature-branch (i ralph-loopen kontrollerar skriptet detta).
+   - Står `main`/`master` som branch? Stoppa och be om en feature-branch (i auto-piloten kontrollerar skriptet detta).
    - Finns ocommittade ändringar? Då avbröts förra försöket. Utgå från dem och slutför uppgiften i stället för att börja om.
 2. **Gör bara en uppgift.** Ingen "medan jag ändå är här"-refaktorering. Notera sådant i `progress.md` i stället.
 3. **Läs reglerna för området:** `.claude/rules/standard/backend.md`, `frontend.md` och `testing.md` efter vad uppgiften rör. Följ befintliga mönster i liknande moduler eller features.
@@ -20,7 +20,7 @@ Uppgift att göra: $ARGUMENTS (om tomt: den första ej avbockade i `plan/tasks.m
 6. **Verifiera.** Kör `npm run check`. Fixa tills allt är grönt. Försvaga, skippa eller ta aldrig bort tester, och stäng inte av lint-regler eller använd `any` för att bli grön.
 7. **Säkerhet.** Har uppgiften raden `Säkerhetsgranskning: ja`, eller rör den auth, behörighet, betalning eller personuppgifter? Då krävs en oberoende granskning, inte en självgranskning:
    - **Interaktivt:** låt projektets säkerhetsgranskare läsa ändringarna innan commit. Det är den agent som `CLAUDE.md`:s avsnitt "Agenter" pekar ut, annars `security`. Rätta fynden eller skriv i `progress.md` varför de inte rättas.
-   - **I ralph-loopen** (utan människa): **påbörja inte** uppgiften. Skriv `## BLOCKERAD` i `progress.md` med texten "Uppgift Tn kräver säkerhetsgranskning och görs interaktivt" och avsluta med `<BLOCKERAD>`.
+   - **I auto-piloten** (utan människa): **påbörja inte** uppgiften. Skriv `## BLOCKERAD` i `progress.md` med texten "Uppgift Tn kräver säkerhetsgranskning och görs interaktivt" och avsluta med `<BLOCKERAD>`.
 8. **Dokumentera.**
    - Bocka av uppgiften i `plan/tasks.md`.
    - Lägg till 1–3 rader i `plan/progress.md`: vad som gjordes, beslut som togs, och allt nästa uppgift behöver veta.
@@ -36,7 +36,7 @@ Allt som laddas ner passerar npm-vakten (`.claude/hooks/guard-npm.mjs`):
 3. Kör `npm install <paket>@<version>` (med `-D` för utvecklingsberoenden, `-w <workspace>` vid behov). Paket på `.claude/trusted-packages.json` som uppfyller vaktens krav installeras direkt. Övriga visas för användaren med en sammanfattning, och användaren godkänner. Det som godkänts en gång frågas inte om igen i sessionen.
 4. Installera det som redan står i lockfilen med `npm ci`. Det godkänns automatiskt när `package.json` och `package-lock.json` är committade. `npm update` nekas: uppdatera ett paket i taget som ovan.
 
-I ralph-loopen kan ingen svara på frågan i steg 3. Nekar vakten (eller frågar den, vilket blir ett nej i loopen)? Skriv `## BLOCKERAD` i `progress.md` med vaktens sammanfattning och din motivering, i stället för att gå runt det (t.ex. genom att skriva om paketets funktionalitet själv). Ändra aldrig listan över betrodda paket.
+I auto-piloten kan ingen svara på frågan i steg 3. Nekar vakten (eller frågar den, vilket blir ett nej i loopen)? Skriv `## BLOCKERAD` i `progress.md` med vaktens sammanfattning och din motivering, i stället för att gå runt det (t.ex. genom att skriva om paketets funktionalitet själv). Ändra aldrig listan över betrodda paket.
 
 ## Om du kör fast
 

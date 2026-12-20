@@ -1,5 +1,5 @@
 // Gemensamt för npm-vakten (guard-npm.mjs) och paketrapporten (package-report.mjs).
-// Hanteras centralt av claude-standard.
+// Hanteras centralt av samma-skrot.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
