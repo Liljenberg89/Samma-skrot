@@ -23,7 +23,7 @@ Reglerna för struktur, API, validering, säkerhet och databas står i `backend.
 - Ny inloggning eller sessioner: följ avsnittet "Auth" i `.claude/skills/scaffold-project/references/structure.md`.
 - Schemaändringar som kräver index eller migrering: läs avsnitten "Principer" och "Migreringar" i `.claude/agents/database.md` och följ dem (index, `lean()`, transaktioner). Är ändringen stor, nämn i rapporten att `database`-agenten bör granska den.
 - Integrationstester enligt `testing.md`: lyckat fall, valideringsfel, 404, behörighet.
-- Fallerar något oväntat: följ `.claude/skills/debug/SKILL.md`.
+- Fallerar något oväntat: följ `.claude/skills/root-cause/SKILL.md`.
 
 ## Kontroll innan du är klar
 

@@ -40,13 +40,13 @@ I auto-piloten kan ingen svara på frågan i steg 3. Nekar vakten (eller frågar
 
 ## Om något fallerar
 
-Fallerar ett test, bygget eller `npm run check` på ett sätt du inte direkt förstår: följ `/debug` (`.claude/skills/debug/SKILL.md`). Hitta grundorsaken innan du ändrar något, och sluta efter tre misslyckade fixar.
+Fallerar ett test, bygget eller `npm run check` på ett sätt du inte direkt förstår: följ `/root-cause` (`.claude/skills/root-cause/SKILL.md`). Hitta grundorsaken innan du ändrar något, och sluta efter tre misslyckade fixar.
 
 Har uppgiften ändrat något som syns? Kör `/check-ui` på de berörda sidorna innan commit. I auto-piloten går det inte (loopen startar ingen server), så skriv i stället i `progress.md` vilka sidor som behöver `/check-ui` innan granskningen.
 
 ## Om du kör fast
 
-Lyckas du inte få `npm run check` grönt efter `/debug`, eller är uppgiften oklar eller motsägelsefull:
+Lyckas du inte få `npm run check` grönt efter `/root-cause`, eller är uppgiften oklar eller motsägelsefull:
 - Committa **inte** trasig kod.
 - Skriv i `plan/progress.md` under rubriken `## BLOCKERAD`: vad som är fel, vad du försökt och vad som behövs för att gå vidare.
 - Avsluta med exakt `<BLOCKERAD>` sist i svaret.

@@ -1,0 +1,15 @@
+{
+  "_kommentar": "Par av skills och agenter som får ha liknande beskrivningar, med skäl. Används av scripts/check-skills.mjs. Format: skill:<namn>, agent:<namn> eller builtin:<namn>. En skill med agent: <namn> i frontmatter behöver inte stå här.",
+  "pairs": [
+    {
+      "a": "agent:frontend",
+      "b": "agent:ui-designer",
+      "reason": "Delat ansvar för samma filer: frontend äger logik och datahämtning, ui-designer utseende och tillgänglighet. Beskrivningarna hänvisar till varandra."
+    },
+    {
+      "a": "agent:backend",
+      "b": "agent:devops",
+      "reason": "Båda rör config. backend äger config-koden i API:t, devops CI, Docker och miljöer. Beskrivningarna hänvisar till varandra."
+    }
+  ]
+}
