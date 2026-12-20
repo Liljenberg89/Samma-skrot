@@ -13,6 +13,8 @@ claude-standard/
 ├── install.sh                 installerar/uppdaterar i ett projekt
 ├── VERSION, CHANGELOG.md
 ├── docs/decisions.md          varför repot ser ut som det gör
+├── personal-skills/           allmänna skills som INTE installeras i projekten
+│   └── problemlosare/         problem → research → enklare lösning + affärskoll
 └── template/                  det som hamnar i projektet
     ├── CLAUDE.md                          projektets egen fil (rörs aldrig vid uppdatering)
     ├── .claude/
@@ -212,6 +214,12 @@ Vakten stänger vid tvekan: kan den inte nå registret eller tolka kommandot fr�
 Lägg till egna betrodda paket i projektets `.claude/trusted-packages.local.json` (samma format som standardens lista). Filen redigeras bara av dig, och agenten kan inte ändra den.
 
 Hooks använder exec-formen (`command` + `args`), som kräver en aktuell Claude Code. Kör `claude update` om hooks inte verkar köras.
+
+## Personliga skills
+
+`personal-skills/` är en plats att versionshantera allmänna skills som inte hör till kodprojekten, t.ex. `problemlosare`. `install.sh` kopierar bara `template/`, så de här hamnar aldrig i ett projekt.
+
+Ändra en skill här och lägg sedan upp den på ditt Claude-konto (Inställningar → Skills), så finns den i alla chattar. Eller kopiera mappen till `~/.claude/skills/` för att använda den i Claude Code överallt.
 
 ## Krav
 
