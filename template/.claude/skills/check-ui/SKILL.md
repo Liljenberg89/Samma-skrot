@@ -35,7 +35,7 @@ Läs **varje** skärmdump med Read. Rapporten räcker inte, eftersom det mesta s
 - **Hierarki:** syns vyns syfte och primära handling direkt?
 - **Mörkt läge:** text eller ikoner som försvinner, kvarglömda ljusa ytor, bilder som inte passar.
 - **Tillstånd:** visar vyn tom, laddar och fel rimligt? Kontrollera dem i komponenttester om de inte går att framkalla här.
-- **Mot Designriktningen** i `CLAUDE.md`, och mot "Undvik generisk AI-design" i `frontend.md`.
+- **Mot Designriktningen** i `CLAUDE.md`, och mot "Alltid" och "Standardval" i `frontend.md`.
 
 ## 4. Rätta och kör igen
 

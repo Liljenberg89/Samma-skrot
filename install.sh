@@ -12,7 +12,7 @@
 #               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, scripts/check-push.mjs,
 #               scripts/usage-probe.mjs, plan/prompt.md
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
-#               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md
+#               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md, docs/drift.md
 #               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
 #
 # Egna skills/agenter/regler med andra namn än standardens lämnas alltid orörda.

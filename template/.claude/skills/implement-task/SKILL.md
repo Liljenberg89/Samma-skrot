@@ -42,7 +42,7 @@ I auto-piloten kan ingen svara på frågan i steg 3. Nekar vakten (eller frågar
 
 Fallerar ett test, bygget eller `npm run check` på ett sätt du inte direkt förstår: följ `/debug` (`.claude/skills/debug/SKILL.md`). Hitta grundorsaken innan du ändrar något, och sluta efter tre misslyckade fixar.
 
-Har uppgiften ändrat något som syns, och kör appen lokalt? Kör `/check-ui` på de berörda sidorna innan commit. I auto-piloten hoppar du över det om dev-servern inte redan körs, och skriver det i `progress.md`.
+Har uppgiften ändrat något som syns? Kör `/check-ui` på de berörda sidorna innan commit. I auto-piloten går det inte (loopen startar ingen server), så skriv i stället i `progress.md` vilka sidor som behöver `/check-ui` innan granskningen.
 
 ## Om du kör fast
 

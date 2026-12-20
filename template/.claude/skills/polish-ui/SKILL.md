@@ -16,7 +16,7 @@ Skillnaden mellan slop och hantverk är var rikedomen hamnar. Slop sprider färg
 
 ## 1. Läs in
 
-- `.claude/rules/standard/frontend.md`, särskilt "Undvik generisk AI-design", och `CLAUDE.md` (varumärke och avvikelser från standarden). `CLAUDE.md` har företräde.
+- `.claude/rules/standard/frontend.md`, särskilt "Designriktning", "Alltid" och "Standardval", och `CLAUDE.md` (Designriktningen och avvikelser från standarden). `CLAUDE.md` har företräde.
 - `apps/web/src/styles/tokens.css` och komponenterna i `components/ui/`.
 - Filerna som renderar vyn, och `plan/prd.md` om den finns, för att förstå vad produkten gör och för vem.
 

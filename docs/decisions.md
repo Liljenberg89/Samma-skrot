@@ -114,3 +114,40 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 **Varför:** standarden hade regler mot generisk design (`frontend.md`) och en process för att putsa (`/polish-ui`), men ingen process för att sätta en riktning när något nytt byggs. Skillen laddas automatiskt utifrån sin beskrivning, så den behöver inte startas för hand. Den föreslår hex-värden och typsnitt fritt, vilket skulle krocka med `check:tokens`, därav tillägget.
 
 **Nackdel:** uppdateringar i Anthropics version kommer inte med automatiskt, som med unslop (beslut 13). Vill vi ha dem kopieras SKILL.md in på nytt och avsnittet läggs tillbaka.
+
+## 18. CSRF med Origin och Fetch Metadata, sessioner i databasen
+
+**Beslut:** varje muterande anrop avvisas om `Sec-Fetch-Site` är `cross-site` eller `Origin` ligger utanför `CORS_ORIGINS`, ovanpå `SameSite=Lax`. `csrf-csrf` används bara när API:t tar emot formulär från andra origins. Inloggning görs med sessioner i databasen (slumpmässigt id i en httpOnly-cookie, hashat i databasen), inte JWT. Lösenord hashas med `@node-rs/argon2`.
+
+**Varför:** standarden krävde cookies men nämnde aldrig CSRF. Origin- och Fetch Metadata-kontrollen kräver inget paket och ingen ändring i klienten, och alla aktuella webbläsare skickar headers som den behöver. Sessioner i databasen går att ogiltigförklara direkt vid utloggning och lösenordsbyte, vilket JWT i cookie inte kan. `argon2` och `bcrypt` har installationsskript och kan därför aldrig installeras utan fråga av npm-vakten, men `@node-rs/argon2` levereras färdigbyggd.
+
+**Nackdel:** klienter utan `Origin` och `Sec-Fetch-Site` som ändå skickar sessionscookien avvisas. Det gäller i praktiken bara mycket gamla webbläsare.
+
+## 19. /check-ui och /debug
+
+**Beslut:** `/check-ui` tar skärmdumpar med Playwright i 360, 768 och 1280 px i ljust och mörkt läge och kör axe. Skriptet (`check-ui.mjs`) ligger i skillen, är på allow-listan och skyddas därför av `protect-files` och `check-push`. `/debug` bygger på `systematic-debugging` i obra/superpowers (MIT), översatt och anpassad. Anthropics `webapp-testing` används inte.
+
+**Varför:** agenterna slutade med "kontrollera manuellt", eftersom de inte kunde se vyn, och `frontend-design` förutsätter skärmdumpar. `webapp-testing` skriver Python-Playwright, men standarden är TypeScript och har redan `@playwright/test`. Loopen hade ingen process för fel som inte gick att förstå direkt och provade fixar tills varven tog slut.
+
+**Begränsningar:** `/check-ui` kräver en körande server och en webbläsare, så loopen kör den inte. Tangentbordsnavigering och skärmläsare kräver fortfarande en människa.
+
+## 20. Hemsidor med Astro i apps/site
+
+**Beslut:** publika sidor som ska hittas av sökmotorer byggs med Astro i `apps/site`, med React-öar bara där något är interaktivt. `website.md` innehåller krav på metadata, sitemap, Open Graph, prestanda och samtycke. Projekt med både app och hemsida delar tokens via `packages/ui`.
+
+**Varför:** standardens React-SPA visar en tom sida tills JavaScript körts, vilket sökmotorer och länkförhandsvisningar hanterar dåligt. Astro ger färdig HTML utan att byta språk eller designsystem, och React-komponenter går att återanvända. Alternativet, React Router i framework-läge med förrendering, hade krävt att appens routing byggdes om.
+
+**Nackdel:** en ny teknik i stacken. För en eller två sidor i en befintlig app är det overkill, och då får sidorna ligga i `apps/web` som en dokumenterad avvikelse.
+
+## 21. Designregler: Alltid och Standardval
+
+**Beslut:** `frontend.md` delar designreglerna i "Alltid" (tillgänglighet, text, ikoner, ytor, rörelse) och "Standardval" (färg, typografi, detaljer). Designriktningen i projektets `CLAUDE.md` får bryta standardvalen om det står under "Avvikelser från standardvalen". Fälten i Designriktningen beskrivs bara i `frontend.md`.
+
+**Varför:** reglerna mot generisk design stod på fem ställen och började säga emot varandra (till exempel om betoning i rubriker och inträdesrörelser). De var också så strikta att varje projekt fick samma lugna, neutrala utseende, vilket i sig blir en mall. `frontend-design` ber om avsiktliga, egna val, och de behöver ett godkänt utrymme.
+
+## 22. agent-granskare i samma-skrot, tillägg på användarnivå
+
+**Beslut:** `agent-granskare` ligger i samma-skrots egen `.claude/agents/` och installeras inte i projekten. Context7, MongoDB:s, Stripes och Sentrys plugins rekommenderas på användarnivå i README, inte i mallen.
+
+**Varför:** agentfilerna ändras här, inte i projekten, och varje agents beskrivning kostar kontext i varje session i varje projekt. Plugins uppdateras av sina utgivare utan granskning, samma skäl som i beslut 13.
+

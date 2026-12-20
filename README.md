@@ -13,6 +13,8 @@ samma-skrot/
 ├── install.sh                 installerar/uppdaterar i ett projekt
 ├── VERSION, CHANGELOG.md
 ├── docs/decisions.md          varför repot ser ut som det gör
+├── .claude/agents/            agenter för arbetet i samma-skrot (installeras inte)
+│   └── agent-granskare.md     granskar agenterna i template/.claude/agents/
 ├── personal-skills/           allmänna skills som INTE installeras i projekten
 │   └── problemlosare/         problem → research → enklare lösning + affärskoll
 └── template/                  det som hamnar i projektet
@@ -21,8 +23,9 @@ samma-skrot/
     │   ├── settings.json                  behörigheter + hooks
     │   ├── rules/standard/                regler som laddas automatiskt
     │   │   ├── general.md                 stack, struktur, principer, arbetsflöde, git
-    │   │   ├── backend.md                 (apps/api) lager, API, säkerhet, drift, Mongoose
-    │   │   ├── frontend.md                (apps/web) komponenter, TanStack Query, a11y, design
+    │   │   ├── backend.md                 (apps/api) lager, API, säkerhet och CSRF, drift, GDPR, Mongoose
+    │   │   ├── frontend.md                (apps/web) komponenter, TanStack Query, a11y, designriktning, standardval
+    │   │   ├── website.md                 (apps/site) hemsidor med Astro: SEO, Open Graph, prestanda
     │   │   └── testing.md                 (testfiler) testnivåer och regler
     │   ├── skills/
     │   │   ├── grill-me/                  /grill-me – intervju tills idén är tydlig
@@ -33,6 +36,8 @@ samma-skrot/
     │   │   ├── security-check/            /security-check – granskning via security-agenten
     │   │   ├── polish-ui/                 /polish-ui – putsa en vy som ser AI-genererad ut
     │   │   ├── frontend-design/           Anthropics designskill – riktning och nytt UI som inte ser mallat ut
+    │   │   ├── check-ui/                  /check-ui – skärmdumpar i tre bredder och axe-kontroll
+    │   │   ├── debug/                     /debug – grundorsak först, ett fallerande test, stopp efter tre försök
     │   │   ├── write-adr/                 /write-adr – dokumentera arkitekturbeslut
     │   │   └── scaffold-project/          /scaffold-project – projektskelett
     │   ├── agents/                        expertagenter (se nedan)
@@ -45,6 +50,7 @@ samma-skrot/
     ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
     ├── scripts/check-design-tokens.mjs    stoppar designvärden utanför tokens.css
     ├── docs/adr/                          arkitekturbeslut
+    ├── docs/drift.md                      mall: miljöer, deploy, backup, felövervakning, personuppgifter
     └── .github/                           CI + Dependabot
 ```
 
@@ -61,7 +67,6 @@ samma-skrot/
 | `test-writer` | Vitest, RTL, Supertest, Playwright, kantfall | bara tester |
 | `devops` | CI, Docker, config, Node-versioner, Dependabot | ja |
 | `reviewer` | slutgranskning mot PRD och standard | nej |
-| `agent-granskare` | granskar agenterna i `.claude/agents/` | nej |
 
 Claude delegerar automatiskt utifrån agentens beskrivning. Du kan också be om en agent uttryckligen: *"Använd ui-designer för att se över inställningssidan"* eller `@agent-security`.
 
@@ -119,7 +124,7 @@ Avsluta med:
 /review-branch
 /security-check        # om featuren rör inloggning, behörighet, betalning eller personuppgifter
 ```
-Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan granskningen. Den föreslår en riktning och väntar på ditt OK innan den ändrar något.
+Har featuren ändrat något som syns? Kör `/check-ui <sidor>`: Claude tar skärmdumpar i 360, 768 och 1280 px i ljust och mörkt läge, läser dem och rättar det som syns, och kör en axe-kontroll av tillgängligheten. Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan granskningen. Den föreslår en riktning och väntar på ditt OK innan den ändrar något. Fastnar något: `/debug`.
 
 Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
 
@@ -247,6 +252,19 @@ Vakten stänger vid tvekan: kan den inte nå registret eller tolka kommandot fr�
 Lägg till egna betrodda paket i projektets `.claude/trusted-packages.local.json` (samma format som standardens lista). Filen redigeras bara av dig, och agenten kan inte ändra den.
 
 Hooks använder exec-formen (`command` + `args`), som kräver en aktuell Claude Code. Kör `claude update` om hooks inte verkar köras.
+
+## Tillägg utanför mallen
+
+Plugins och MCP-servrar uppdateras av sina utgivare utan att passera samma-skrot, så de ligger inte i mallen (beslut 13 och 22). Installera dem på användarnivå när de behövs:
+
+| Tillägg | När | Installera |
+|---------|-----|-----------|
+| Context7 | aktuell dokumentation för Express 5, Mongoose, TanStack Query, Tailwind v4 m.fl. | `claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp` |
+| MongoDB (officiellt) | schemadesign, queries och prestanda med MongoDB:s egna skills och MCP-server | `/plugin install mongodb@claude-plugins-official`. Låt MCP-servern bara nå en utvecklingsdatabas, aldrig produktion. |
+| Stripe (officiellt) | projekt med betalning | `stripe-best-practices`, se [docs.stripe.com/skills](https://docs.stripe.com/skills) |
+| Sentry (officiellt) | sätta upp felövervakning | se [getsentry/sentry-for-ai](https://github.com/getsentry/sentry-for-ai) |
+
+Loopen har ingen webbåtkomst och använder dem inte.
 
 ## Personliga skills
 
