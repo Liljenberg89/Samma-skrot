@@ -32,6 +32,7 @@ samma-skrot/
     │   │   ├── review-branch/             /review-branch – granskning via reviewer-agenten
     │   │   ├── security-check/            /security-check – granskning via security-agenten
     │   │   ├── polish-ui/                 /polish-ui – putsa en vy som ser AI-genererad ut
+    │   │   ├── frontend-design/           Anthropics designskill – riktning och nytt UI som inte ser mallat ut
     │   │   ├── write-adr/                 /write-adr – dokumentera arkitekturbeslut
     │   │   └── scaffold-project/          /scaffold-project – projektskelett
     │   ├── agents/                        expertagenter (se nedan)
