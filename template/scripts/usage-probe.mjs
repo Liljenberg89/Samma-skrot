@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Läser av hur mycket av planens användningsgränser som är använt, för ralph.sh --borta.
+// Läser av hur mycket av planens användningsgränser som är använt, för auto-pilot.sh --borta.
 // Hanteras centralt av claude-standard. Ändringar görs där.
 //
 //   node scripts/usage-probe.mjs           skriver JSON: {"known":true,"session":{"pct":42,"resets":"3pm"},"week":{...},"max":42}

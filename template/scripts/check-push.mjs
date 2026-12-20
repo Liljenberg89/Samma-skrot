@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Kontroll före push i ralph.sh --borta. Agenten pushar aldrig själv: skriptet gör det, efter den här kontrollen
+// Kontroll före push i auto-pilot.sh --borta. Agenten pushar aldrig själv: skriptet gör det, efter den här kontrollen
 // och efter `npm run check`. Hanteras centralt av claude-standard. Ändringar görs där.
 //
 //   node scripts/check-push.mjs     exit 0 = OK att pusha · exit 1 = stoppa (skälet skrivs till stderr)
@@ -10,7 +10,7 @@
 //   – inga tillagda rader som ser ut som nycklar, tokens eller lösenord
 //   – inga ändringar i standardens skyddsräcken, CI-flöden, .husky eller .npmrc (pushas av dig)
 //   – npm-skripten i rotens package.json är oförändrade (check, test … är det kontrollen bygger på)
-//   – storleken: högst RALPH_MAX_PUSH_LINES rader (1500) och RALPH_MAX_PUSH_FILES filer (60) per push
+//   – storleken: högst AUTOPILOT_MAX_PUSH_LINES rader (1500) och AUTOPILOT_MAX_PUSH_FILES filer (60) per push
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
@@ -30,7 +30,7 @@ export const SECRET_FILE_RE = /(?:^|\/)(?:\.env(?:\.[\w-]+)?|id_rsa|id_ed25519|[
 const SAFE_FILE_RE = /\.(?:example|sample|template)$/i;
 export const PROTECTED_BRANCHES = ["main", "master", "develop", "production", "release"];
 // Ändringar här pushas aldrig automatiskt: standardens skyddsräcken, och CI-flöden (som kör med repots hemligheter).
-export const GUARDED_PATH_RE = /^(?:\.claude\/(?:hooks\/|rules\/standard\/|settings\.json$|trusted-packages)|scripts\/(?:ralph\.sh|nattskift\.sh|check-push\.mjs|usage-probe\.mjs)$|plan\/prompt\.md$|\.github\/workflows\/|\.husky\/|\.npmrc$)/i;
+export const GUARDED_PATH_RE = /^(?:\.claude\/(?:hooks\/|rules\/standard\/|settings\.json$|trusted-packages)|scripts\/(?:auto-pilot\.sh|natt-skift\.sh|check-push\.mjs|usage-probe\.mjs)$|plan\/prompt\.md$|\.github\/workflows\/|\.husky\/|\.npmrc$)/i;
 
 /**
  * Ren kontroll av en diff. Returnerar en lista med skäl att stoppa (tom lista = OK).
@@ -119,7 +119,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         allNames: git("diff", "--name-only", range).split("\n").filter(Boolean),
         changedScripts: diffScripts(tryGit("show", `${mergeBase}:package.json`) ?? "", tryGit("show", "HEAD:package.json") ?? ""),
       },
-      { maxLines: Number(process.env.RALPH_MAX_PUSH_LINES) || undefined, maxFiles: Number(process.env.RALPH_MAX_PUSH_FILES) || undefined },
+      { maxLines: Number(process.env.AUTOPILOT_MAX_PUSH_LINES) || undefined, maxFiles: Number(process.env.AUTOPILOT_MAX_PUSH_FILES) || undefined },
     );
     if (problems.length) {
       process.stderr.write(`Push stoppad:\n${problems.map((p) => `  – ${p}`).join("\n")}\n`);

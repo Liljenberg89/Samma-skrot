@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# Ralph-loop: kör Claude Code en uppgift i taget från plan/tasks.md.
+# Auto-pilot: kör Claude Code en uppgift i taget från plan/tasks.md.
 # Hanteras centralt av claude-standard. Ändringar görs där.
 #
 # Användning:
-#   ./scripts/ralph.sh [MAX_VARV]            standard: 5 varv
-#   caffeinate -i ./scripts/ralph.sh 20      Mac: håll datorn vaken
-#   ./scripts/nattskift.sh 20                samma som --borta (rekommenderat sätt att starta det)
-#   ./scripts/ralph.sh --borta 20            borta-läget: pushar och öppnar utkast-PR efter egna kontroller,
+#   ./scripts/auto-pilot.sh [MAX_VARV]            standard: 5 varv
+#   caffeinate -i ./scripts/auto-pilot.sh 20      Mac: håll datorn vaken
+#   ./scripts/natt-skift.sh 20                samma som --borta (rekommenderat sätt att starta det)
+#   ./scripts/auto-pilot.sh --borta 20            borta-läget: pushar och öppnar utkast-PR efter egna kontroller,
 #                                            pausar vid 90 % av användningsgränsen (se README, "Borta-läget")
 #
 # Miljövariabler:
-#   RALPH_WAIT=1800         sekunder att vänta när sessionsgränsen nåtts (30 min)
-#   RALPH_MAX_WAITS=16      max antal väntor innan loopen ger upp (16 × 30 min = 8 h)
-#   RALPH_MAX_STALLS=2      avbryt efter så här många varv i rad utan ny commit
-#   RALPH_ALLOW_DIRTY=1     tillåt start med ocommittade ändringar
-#   RALPH_ALLOW_MAIN=1      tillåt körning på main/master (avråds)
-#   RALPH_ALLOW_SECRETS=1   tillåt körning trots .env-filer i arbetskopian (avråds, se nedan)
+#   AUTOPILOT_WAIT=1800         sekunder att vänta när sessionsgränsen nåtts (30 min)
+#   AUTOPILOT_MAX_WAITS=16      max antal väntor innan loopen ger upp (16 × 30 min = 8 h)
+#   AUTOPILOT_MAX_STALLS=2      avbryt efter så här många varv i rad utan ny commit
+#   AUTOPILOT_ALLOW_DIRTY=1     tillåt start med ocommittade ändringar
+#   AUTOPILOT_ALLOW_MAIN=1      tillåt körning på main/master (avråds)
+#   AUTOPILOT_ALLOW_SECRETS=1   tillåt körning trots .env-filer i arbetskopian (avråds, se nedan)
 #   Bara med --borta:
-#   RALPH_PAUSE_AT=90       pausa när sessions- eller veckogränsen är så här många procent använd
-#   RALPH_RESUME=1          vänta tills användningen sjunkit och fortsätt, i stället för att stanna vid pausen
-#   RALPH_MAX_PUSH_LINES=1500, RALPH_MAX_PUSH_FILES=60   storleksgräns per push (scripts/check-push.mjs)
+#   AUTOPILOT_PAUSE_AT=90       pausa när sessions- eller veckogränsen är så här många procent använd
+#   AUTOPILOT_RESUME=1          vänta tills användningen sjunkit och fortsätt, i stället för att stanna vid pausen
+#   AUTOPILOT_MAX_PUSH_LINES=1500, AUTOPILOT_MAX_PUSH_FILES=60   storleksgräns per push (scripts/check-push.mjs)
 #
 # Avslutningskoder: 0 klar/max varv · 1 fel · 2 veckogräns/gav upp att vänta · 3 blockerad · 4 ingen framdrift
 #                   5 pausad vid användningsgränsen (--borta)
@@ -32,22 +32,22 @@ BORTA=0
 for arg in "$@"; do
   case "$arg" in
     --borta) BORTA=1 ;;
-    ''|*[!0-9]*) echo "Okänt argument: $arg (användning: ./scripts/ralph.sh [--borta] [MAX_VARV])"; exit 1 ;;
+    ''|*[!0-9]*) echo "Okänt argument: $arg (användning: ./scripts/auto-pilot.sh [--borta] [MAX_VARV])"; exit 1 ;;
     *) MAX=$arg ;;
   esac
 done
-PAUSE_AT=${RALPH_PAUSE_AT:-90}
+PAUSE_AT=${AUTOPILOT_PAUSE_AT:-90}
 HANDOFF=plan/nasta-steg.md
-WAIT=${RALPH_WAIT:-1800}
-MAX_WAITS=${RALPH_MAX_WAITS:-16}
-MAX_STALLS=${RALPH_MAX_STALLS:-2}
-LOG=plan/ralph.log
+WAIT=${AUTOPILOT_WAIT:-1800}
+MAX_WAITS=${AUTOPILOT_MAX_WAITS:-16}
+MAX_STALLS=${AUTOPILOT_MAX_STALLS:-2}
+LOG=plan/auto-pilot.log
 
 # Verktyg som loopen får använda utan att fråga. Allow-reglerna i .claude/settings.json läggs till av
 # Claude Code, och deny/ask-reglerna och hooks (guard-bash, guard-npm, protect-files) gäller också. Ask betyder
 # "nekas" här, eftersom ingen kan svara. Håll listan snäv: bara de npm-skript som behövs för att verifiera.
 # npm install styrs av guard-npm: granskade, betrodda paket installeras, allt annat nekas och loopen blockerar.
-# Agent(security) behövs för beroendegranskningen. guard-agent stoppar alla andra underagenter (CLAUDE_RALPH=1).
+# Agent(security) behövs för beroendegranskningen. guard-agent stoppar alla andra underagenter (CLAUDE_AUTOPILOT=1).
 ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep,Agent(security),\
 Bash(npm view *),Bash(node .claude/hooks/package-report.mjs *),\
 Bash(npm run check),Bash(npm run typecheck),Bash(npm run lint),Bash(npm run format),\
@@ -58,7 +58,7 @@ Bash(git status),Bash(git status *),Bash(git diff),Bash(git diff *),Bash(git log
 Bash(git add *),Bash(git commit *)"
 # Ingen webbåtkomst. Underagenter: bara security (se ovan och guard-agent.mjs).
 DISALLOWED_TOOLS="WebFetch,WebSearch"
-export CLAUDE_RALPH=1
+export CLAUDE_AUTOPILOT=1
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
 STOP_REASON=""
@@ -90,20 +90,20 @@ open_tasks() {
 [ "$(open_tasks)" -gt 0 ] || { echo "Inga öppna uppgifter i plan/tasks.md. Kör /prd-to-tasks först."; exit 0; }
 
 branch=$(git rev-parse --abbrev-ref HEAD)
-if [[ "$branch" == "main" || "$branch" == "master" ]] && { [ "${RALPH_ALLOW_MAIN:-0}" != "1" ] || [ "$BORTA" = 1 ]; }; then
+if [[ "$branch" == "main" || "$branch" == "master" ]] && { [ "${AUTOPILOT_ALLOW_MAIN:-0}" != "1" ] || [ "$BORTA" = 1 ]; }; then
   die "Du står på '$branch'. Skapa en branch först: git checkout -b feat/<namn>"
 fi
 
-if [ -n "$(git status --porcelain -- . ':(exclude)plan/ralph.log' ":(exclude)$HANDOFF")" ] && [ "${RALPH_ALLOW_DIRTY:-0}" != "1" ]; then
-  die "Det finns ocommittade ändringar. Committa eller stasha dem först (eller sätt RALPH_ALLOW_DIRTY=1 för att låta agenten fortsätta på dem)."
+if [ -n "$(git status --porcelain -- . ':(exclude)plan/auto-pilot.log' ":(exclude)$HANDOFF")" ] && [ "${AUTOPILOT_ALLOW_DIRTY:-0}" != "1" ]; then
+  die "Det finns ocommittade ändringar. Committa eller stasha dem först (eller sätt AUTOPILOT_ALLOW_DIRTY=1 för att låta agenten fortsätta på dem)."
 fi
 
 # Hemligheter i arbetskopian: hooks och regler är skyddsräcken, ingen säkerhetsgräns. En loop utan tillsyn
 # bör köras i en kopia utan riktiga nycklar (t.ex. en separat klon, en container eller en devcontainer).
 secrets=$(find . -maxdepth 4 -name node_modules -prune -o -type f -iname '.env*' ! -iname '.env.example' -print 2>/dev/null | head -n 5)
-if [ -n "$secrets" ] && [ "${RALPH_ALLOW_SECRETS:-0}" != "1" ]; then
+if [ -n "$secrets" ] && [ "${AUTOPILOT_ALLOW_SECRETS:-0}" != "1" ]; then
   die "Hittade filer med hemligheter: $(echo "$secrets" | tr '\n' ' ')
-Kör loopen i en kopia utan dem (rekommenderas), eller sätt RALPH_ALLOW_SECRETS=1 om du accepterar risken."
+Kör loopen i en kopia utan dem (rekommenderas), eller sätt AUTOPILOT_ALLOW_SECRETS=1 om du accepterar risken."
 fi
 
 EXTRA_FLAGS=()
@@ -115,10 +115,10 @@ fi
 # ---------- Borta-läget ----------
 # Agenten pushar aldrig själv (git push är en ask-regel och nekas i loopen). I borta-läget pushar skriptet efter
 # varje varv med nya commits, men bara om `npm run check` och scripts/check-push.mjs går igenom. Sedan öppnas
-# en utkast-PR. Mergen gör du. guard-npm släpper igenom granskade paket utanför betrodda listan (CLAUDE_RALPH_AWAY).
+# en utkast-PR. Mergen gör du. guard-npm släpper igenom granskade paket utanför betrodda listan (CLAUDE_AUTOPILOT_AWAY).
 GH=0; PR_URL=""; PUSH_NOTE=""; USAGE_NOTE=""
 if [ "$BORTA" = 1 ]; then
-  export CLAUDE_RALPH_AWAY=1
+  export CLAUDE_AUTOPILOT_AWAY=1
   git remote get-url origin >/dev/null 2>&1 || die "Borta-läget kräver en remote som heter origin."
   if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
     GH=1; PR_URL=$(gh pr view --json url --jq .url 2>/dev/null || true)
@@ -146,7 +146,7 @@ check_usage() {
   [ "$BORTA" = 1 ] || return 0
   read_usage
   over_limit || return 0
-  if [ "${RALPH_RESUME:-0}" = 1 ]; then
+  if [ "${AUTOPILOT_RESUME:-0}" = 1 ]; then
     local n=0
     while over_limit; do
       n=$((n + 1))
@@ -192,7 +192,7 @@ publish() {
   PR_URL=$(gh pr view --json url --jq .url 2>/dev/null || true)
   local body; body=$(mktemp)
   {
-    echo "Skapad av \`scripts/ralph.sh --borta\` medan ingen var vid datorn. **Granska innan merge** – kör gärna \`/review-branch\`."
+    echo "Skapad av \`scripts/auto-pilot.sh --borta\` medan ingen var vid datorn. **Granska innan merge** – kör gärna \`/review-branch\`."
     echo; echo "## Commits"; git --no-pager log --format='- %s' "$start_sha"..HEAD
     echo; echo "Öppna uppgifter kvar i plan/tasks.md: $(open_tasks). Läget står i plan/progress.md."
   } > "$body"
@@ -210,7 +210,7 @@ publish() {
 write_handoff() {
   [ "$BORTA" = 1 ] || return 0
   {
-    echo "# Nästa steg (nattskift)"
+    echo "# Nästa steg (natt-skift)"
     echo
     echo "Senast uppdaterad: $(date '+%Y-%m-%d %H:%M')"
     echo "Varför loopen stannade: ${STOP_REASON:-max antal varv ($MAX) nått}"
@@ -227,7 +227,7 @@ write_handoff() {
     echo "## Fortsätt"
     echo
     echo '```bash'
-    if [ -n "${RALPH_LAUNCHER:-}" ]; then echo "$RALPH_LAUNCHER $MAX"; else echo "./scripts/ralph.sh --borta $MAX"; fi
+    if [ -n "${AUTOPILOT_LAUNCHER:-}" ]; then echo "$AUTOPILOT_LAUNCHER $MAX"; else echo "./scripts/auto-pilot.sh --borta $MAX"; fi
     echo '```'
   } > "$HANDOFF"
   log "Överlämning skriven till $HANDOFF."
@@ -244,7 +244,7 @@ summary() {
 trap summary EXIT
 
 # ---------- Loopen ----------
-log "Startar ralph på '$branch' (max $MAX varv)."
+log "Startar auto-pilot på '$branch' (max $MAX varv)."
 i=1; waits=0; stalls=0
 [ "$BORTA" = 1 ] && log "Borta-läge: pushar och öppnar utkast-PR efter kontroller, pausar vid $PAUSE_AT %."
 

@@ -4,7 +4,7 @@
 //      (raden "BEROENDEGRANSKNING: GODKÄND namn@version" i agentens svar). Annars nekas kommandot.
 //   2. Godkänt + på betrodda listan + minst MIN_AGE_DAYS dagar gammalt + inga installationsskript
 //      + samma utgivare som förra versionen + officiella registret → körs utan att fråga.
-//      I borta-läget (CLAUDE_RALPH_AWAY=1, satt av ralph.sh --borta) krävs inte betrodda listan, men allt annat.
+//      I borta-läget (CLAUDE_AUTOPILOT_AWAY=1, satt av auto-pilot.sh --borta) krävs inte betrodda listan, men allt annat.
 //   3. Allt annat frågar människan, med en sammanfattning av vad som laddas ner.
 //   4. Det som redan körts i sessionen (godkänt av människan eller av vakten) frågas inte om igen:
 //      samma namn@version, eller samma package.json-filer och lockfil (se sessionsminnet i npm-lib.mjs).
@@ -167,16 +167,16 @@ async function checkAdd(call, input, asks, denies, autoNotes) {
     const id = `${f.name}@${f.version}`;
     pending.push(id);
     if (earlier.has(id)) { again.push(id); continue; } // redan installerat i sessionen, med ditt eller vaktens godkännande
-    // Borta-läget (ralph.sh --borta, som sätter CLAUDE_RALPH_AWAY i hookens miljö – agenten kan inte ändra den):
+    // Borta-läget (auto-pilot.sh --borta, som sätter CLAUDE_AUTOPILOT_AWAY i hookens miljö – agenten kan inte ändra den):
     // granskade paket behöver inte stå på listan, men alla övriga krav nedan gäller. Se beslut 16.
-    if (!trusted.has(f.name) && process.env.CLAUDE_RALPH_AWAY !== "1") why.push(`${f.name} finns inte på betrodda listan`);
+    if (!trusted.has(f.name) && process.env.CLAUDE_AUTOPILOT_AWAY !== "1") why.push(`${f.name} finns inte på betrodda listan`);
     if (f.ageDays === null || f.ageDays < MIN_AGE_DAYS) {
       why.push(`${id} är bara ${f.ageDays ?? "?"} dagar gammal (gräns ${MIN_AGE_DAYS})${f.olderStable ? `. ${f.name}@${f.olderStable} är äldre och skulle kunna godkännas automatiskt` : ""}`);
     }
     if (Object.keys(f.installScripts).length) why.push(`${id} kör installationsskript`);
     if (f.publisherChanged) why.push(`${id} har en annan utgivare än förra versionen`);
     if (f.deprecated) why.push(`${id} är föråldrad`);
-    if (process.env.CLAUDE_RALPH_AWAY === "1" && !trusted.has(f.name)) {
+    if (process.env.CLAUDE_AUTOPILOT_AWAY === "1" && !trusted.has(f.name)) {
       // Ersätter listan i borta-läget: paketet ska ha funnits ett tag och användas av många.
       if ((f.weeklyDownloads ?? 0) < AWAY_MIN_WEEKLY_DOWNLOADS)
         why.push(`${f.name} har ${f.weeklyDownloads ?? "okänt antal"} nedladdningar i veckan (borta-läget kräver ${AWAY_MIN_WEEKLY_DOWNLOADS} för paket utanför listan)`);

@@ -8,7 +8,7 @@
 # Två sorters filer:
 #   CENTRALA  – ägs av standarden och skrivs över vid --update (listas i .claude/.standard-manifest):
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
-#               .claude/settings.json, .claude/trusted-packages.json, scripts/ralph.sh, scripts/nattskift.sh,
+#               .claude/settings.json, .claude/trusted-packages.json, scripts/auto-pilot.sh, scripts/natt-skift.sh,
 #               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, scripts/check-push.mjs,
 #               scripts/usage-probe.mjs, plan/prompt.md
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
@@ -47,7 +47,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|.claude/trusted-packages.json|scripts/ralph.sh|scripts/nattskift.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.claude/trusted-packages.json|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -135,8 +135,8 @@ if [ "$DRY" = 1 ]; then
 fi
 
 # ---------- 3. Efterarbete ----------
-[ -f "$TARGET/scripts/ralph.sh" ] && chmod +x "$TARGET/scripts/ralph.sh"
-[ -f "$TARGET/scripts/nattskift.sh" ] && chmod +x "$TARGET/scripts/nattskift.sh"
+[ -f "$TARGET/scripts/auto-pilot.sh" ] && chmod +x "$TARGET/scripts/auto-pilot.sh"
+[ -f "$TARGET/scripts/natt-skift.sh" ] && chmod +x "$TARGET/scripts/natt-skift.sh"
 printf '%s\n' "${MANAGED[@]}" > "$MANIFEST"
 
 # Centrala filer formateras av standarden, inte av projektets Prettier-inställningar.
@@ -163,8 +163,15 @@ version="$(cat "$ROOT/VERSION" 2>/dev/null || echo "okänd")"
 sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "ej-git")"
 echo "$version ($sha)" > "$TARGET/.claude/.standard-version"
 
+# npm run natt-skift: läggs till i projektets package.json om det saknas. Ett befintligt skript med samma namn rörs inte.
+if [ -f "$TARGET/package.json" ] && [ -f "$TARGET/scripts/natt-skift.sh" ] && command -v npm >/dev/null; then
+  if [ "$(cd "$TARGET" && npm pkg get scripts.natt-skift 2>/dev/null)" = "{}" ]; then
+    (cd "$TARGET" && npm pkg set "scripts.natt-skift=bash scripts/natt-skift.sh") && echo "  + package.json: scripts.natt-skift"
+  fi
+fi
+
 touch "$TARGET/.gitignore"
-for line in "plan/ralph.log" "plan/nasta-steg.md" ".claude/settings.local.json" ".claude/settings.json.bak"; do
+for line in "plan/auto-pilot.log" "plan/nasta-steg.md" ".claude/settings.local.json" ".claude/settings.json.bak"; do
   grep -qxF "$line" "$TARGET/.gitignore" || echo "$line" >> "$TARGET/.gitignore"
 done
 

@@ -41,9 +41,9 @@ if (
     lower === ".claude/settings.json" ||
     lower === ".claude/trusted-packages.json" ||
     lower === ".claude/.standard-manifest" ||
-    // ralph.sh --borta kör de här och pushar på deras utlåtande, så agenten får inte ändra dem.
-    lower === "scripts/ralph.sh" ||
-    lower === "scripts/nattskift.sh" ||
+    // auto-pilot.sh --borta kör de här och pushar på deras utlåtande, så agenten får inte ändra dem.
+    lower === "scripts/auto-pilot.sh" ||
+    lower === "scripts/natt-skift.sh" ||
     lower === "scripts/check-push.mjs" ||
     lower === "scripts/usage-probe.mjs" ||
     lower === "plan/prompt.md")

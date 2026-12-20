@@ -35,8 +35,8 @@ claude-standard/
     │   ├── agents/                        expertagenter (se nedan)
     │   └── hooks/                         Node-skript (se nedan)
     ├── plan/                              prd.md, tasks.md, progress.md, prompt.md
-    ├── scripts/ralph.sh                   loopen (med --borta: pushar, öppnar utkast-PR, pausar vid 90 %)
-    ├── scripts/nattskift.sh               startar loopen i borta-läget
+    ├── scripts/auto-pilot.sh              loopen (med --borta: pushar, öppnar utkast-PR, pausar vid 90 %)
+    ├── scripts/natt-skift.sh              startar loopen i borta-läget (npm run natt-skift)
     ├── scripts/check-push.mjs             kontroll före push i borta-läget
     ├── scripts/usage-probe.mjs            läser av användningsgränsen i borta-läget
     ├── scripts/check-hidden-unicode.mjs   stoppar dolda Unicode-tecken
@@ -107,9 +107,9 @@ Sedan antingen manuellt, en uppgift i taget (rekommenderas tills du litar på fl
 ```
 …eller med loopen:
 ```bash
-./scripts/ralph.sh 1                    # ett varv, granska resultatet
-./scripts/ralph.sh 5                    # fler varv
-caffeinate -i ./scripts/ralph.sh 20     # Mac: över natten, väntar ut sessionsgränsen
+./scripts/auto-pilot.sh 1                    # ett varv, granska resultatet
+./scripts/auto-pilot.sh 5                    # fler varv
+caffeinate -i ./scripts/auto-pilot.sh 20     # Mac: över natten, väntar ut sessionsgränsen
 ```
 Avsluta med:
 ```text
@@ -120,11 +120,11 @@ Ser en vy generisk eller AI-genererad ut? Kör `/polish-ui <vy>` innan gransknin
 
 Har projektets `CLAUDE.md` ett avsnitt "Agenter"? De granskare som listas där som obligatoriska för den typen av ändring gäller före tumregeln ovan – rätta fynden eller skriv i PR:en varför de inte rättas.
 
-Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loopen jobba medan du är borta? Se [Nattskift](#nattskift).
+Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loopen jobba medan du är borta? Se [Natt-skift](#natt-skift).
 
-## Nattskift
+## Natt-skift
 
-`./scripts/nattskift.sh` är loopen för när du går iväg (standard 20 varv, eller `./scripts/nattskift.sh 40`). Det är samma sak som `./scripts/ralph.sh --borta 20`, och i koden kallas läget borta-läget. Den jobbar igenom `plan/tasks.md` som vanligt, och dessutom:
+`npm run natt-skift` är loopen för när du går iväg (standard 20 varv, eller `npm run natt-skift -- 40`). Det är samma sak som `./scripts/natt-skift.sh` och `./scripts/auto-pilot.sh --borta 20`, och i koden kallas läget borta-läget. Den jobbar igenom `plan/tasks.md` som vanligt, och dessutom:
 
 - **Pushar och öppnar en utkast-PR.** Agenten kan fortfarande aldrig pusha. Det gör skriptet efter varje varv med nya commits, och bara om alla kontroller går igenom:
   - `npm run check` är grönt.
@@ -135,20 +135,21 @@ Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loo
 
   Om en kontroll fallerar pushas inget, och skälet står i överlämningen. Första gången öppnas en utkast-PR med `gh`. Mergen gör du.
 - **Installerar granskade paket utan att fråga.** npm-vakten kräver samma `GODKÄND` från `security`-agenten som vanligt, men paketet behöver inte stå på betrodda listan. I stället måste det ha minst 10 000 nedladdningar i veckan och ha funnits i minst 90 dagar. Alla vanliga krav gäller också: versionen ska vara minst 7 dagar gammal, ha inga installationsskript, ha samma utgivare som förra versionen och komma från det officiella registret. Annars stoppas paketet och loopen blockerar.
-- **Pausar vid 90 % av användningsgränsen.** Före varje varv läser skriptet av sessions- och veckogränsen med `/usage`. Vid 90 % stannar det (avslutningskod 5) och skriver `plan/nasta-steg.md`: vad som gjorts, varför det stannade, branch och PR, och exakt vad du skriver för att fortsätta. Med `RALPH_RESUME=1` väntar det i stället tills användningen sjunkit och fortsätter av sig självt.
+- **Pausar vid 90 % av användningsgränsen.** Före varje varv läser skriptet av sessions- och veckogränsen med `/usage`. Vid 90 % stannar det (avslutningskod 5) och skriver `plan/nasta-steg.md`: vad som gjorts, varför det stannade, branch och PR, och exakt vad du skriver för att fortsätta. Med `AUTOPILOT_RESUME=1` väntar det i stället tills användningen sjunkit och fortsätter av sig självt.
 
 ```bash
-./scripts/nattskift.sh                                # stannar vid 90 %
-RALPH_RESUME=1 caffeinate -i ./scripts/nattskift.sh   # Mac: väntar ut gränsen och fortsätter
-RALPH_PAUSE_AT=80 ./scripts/nattskift.sh              # annan gräns
+npm run natt-skift                                  # stannar vid 90 %
+npm run natt-skift -- 40                            # fler varv
+AUTOPILOT_RESUME=1 caffeinate -i npm run natt-skift # Mac: väntar ut gränsen och fortsätter
+AUTOPILOT_PAUSE_AT=80 npm run natt-skift            # annan gräns
 node scripts/usage-probe.mjs --debug                  # se vad skriptet läser av från /usage
 ```
 
-Krav: en remote som heter `origin` och [GitHub CLI](https://cli.github.com) inloggad (`gh auth login`). Utan `gh` pushar loopen men öppnar ingen PR. Nattskiftet vägrar köra på `main`/`master`.
+`install.sh` lägger till `natt-skift` i projektets `package.json` om skriptet saknas. Pusha själv efter `install.sh`. Natt-skiftet pushar aldrig ändringar i standardens filer eller npm-skript, så en opushad uppdatering stoppar dess första push. Krav: en remote som heter `origin` och [GitHub CLI](https://cli.github.com) inloggad (`gh auth login`). Utan `gh` pushar loopen men öppnar ingen PR. Natt-skiftet vägrar köra på `main`/`master`.
 
 Användningen kontrolleras mellan varven, så ett varv kan dra lite över 90 %. Om `/usage` inte går att tolka, till exempel efter att Claude Code ändrat formatet, varnar loopen och pausar bara när gränsen faktiskt nås. Kör `node scripts/usage-probe.mjs --debug` en gång innan du lämnar datorn första gången.
 
-Skripten och kontrollerna (`scripts/ralph.sh`, `scripts/nattskift.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs`, `plan/prompt.md`) är skyddade mot ändringar från agenten. Se beslut 16 i `docs/decisions.md`.
+Skripten och kontrollerna (`scripts/auto-pilot.sh`, `scripts/natt-skift.sh`, `scripts/check-push.mjs`, `scripts/usage-probe.mjs`, `plan/prompt.md`) är skyddade mot ändringar från agenten. Se beslut 16 i `docs/decisions.md`.
 
 ## Loopen på Pro-planen
 
@@ -211,7 +212,7 @@ Har projektet en `.prettierignore` underhåller `install.sh` ett eget block där
 
 Hooks och behörighetsregler är **skyddsräcken, inte en säkerhetsgräns**. En agent som kan redigera filer och köra tester kan i princip köra vilken kod som helst. Därför gäller:
 
-- **Kör loopen i en kopia utan riktiga hemligheter**, till exempel en separat klon, en container eller en devcontainer. `ralph.sh` vägrar starta om den hittar `.env`-filer, om du inte sätter `RALPH_ALLOW_SECRETS=1`.
+- **Kör loopen i en kopia utan riktiga hemligheter**, till exempel en separat klon, en container eller en devcontainer. `auto-pilot.sh` vägrar starta om den hittar `.env`-filer, om du inte sätter `AUTOPILOT_ALLOW_SECRETS=1`.
 - **Snäv allow-lista:** bara namngivna npm-skript (`check`, `typecheck`, `lint`, `test`, `dev` …), läsande git-kommandon (`status`, `diff`, `log`, `fetch`, `rev-parse` …), `git switch`/`git checkout -b` och läsande `gh pr`/`gh run` körs utan att fråga. Reglerna finns både som `Bash(…)` och `PowerShell(…)`. Andra skript, som `npm run worker`, frågar först, och i loopen nekas de.
 - **Beroenden:** allt som laddas ner passerar npm-vakten (se nedan). `npm uninstall` kräver godkännande, `npm update` och `npm audit fix` är spärrade. `npx` och `npm exec` måste köras med `--no`, så att inget laddas ner.
 - **Git:** `git push` kräver godkännande varje gång, och agenten i loopen kan aldrig pusha. I borta-läget pushar skriptet självt efter egna kontroller (se ovan). `--amend`, `--no-verify`, force-operationer, `reset --hard` och `clean` är spärrade.
@@ -255,5 +256,5 @@ Node.js 26 (se `.nvmrc` i projekten), git, Claude Code. Loopen kräver bash. På
 | Skills eller agenter syns inte | Kör `claude` från projektets rot. Nya mappar i `.claude/` kan kräva omstart. |
 | Behörigheter frågar ändå | Godkänn mappen (workspace trust). Kör `/status` för att se vilka inställningsfiler som laddats, och `claude doctor` för fel. |
 | Kvalitetsgrinden fastnar | Den ger upp efter en fortsättning (`stop_hook_active`). Kör `npm run typecheck` själv för att se felen. |
-| Nattskiftet pushar inte | Läs "Obs" i `plan/nasta-steg.md`: kontrollen säger varför. Pusha själv efter granskning. |
-| Loopen gör ingenting | Läs `plan/ralph.log`. Vanligast: inga öppna uppgifter, du står på `main`, eller ocommittade ändringar. |
+| Natt-skiftet pushar inte | Läs "Obs" i `plan/nasta-steg.md`: kontrollen säger varför. Pusha själv efter granskning. |
+| Loopen gör ingenting | Läs `plan/auto-pilot.log`. Vanligast: inga öppna uppgifter, du står på `main`, eller ocommittade ändringar. |

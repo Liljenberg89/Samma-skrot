@@ -1,4 +1,4 @@
-// Tester för borta-läget i ralph.sh: tolkningen av /usage och kontrollen före push. Körs med: node --test tests/
+// Tester för borta-läget i auto-pilot.sh: tolkningen av /usage och kontrollen före push. Körs med: node --test tests/
 // Texten för /usage efterliknar Claude Codes format. Ändras formatet faller testerna, och loopen pausar då bara vid gränsen.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -71,7 +71,7 @@ test("checkDiff hittar hemligheter i tillagda rader och i filnamn", () => {
 });
 
 test("checkDiff stoppar ändringar i skyddsräcken och CI-flöden", () => {
-  for (const f of [".claude/hooks/guard-npm.mjs", ".claude/settings.json", "scripts/check-push.mjs", "scripts/nattskift.sh", ".github/workflows/ci.yml", ".npmrc"]) {
+  for (const f of [".claude/hooks/guard-npm.mjs", ".claude/settings.json", "scripts/check-push.mjs", "scripts/natt-skift.sh", ".github/workflows/ci.yml", ".npmrc"]) {
     assert.match(checkDiff({ ...ok, names: [f], allNames: [f] }).join(), /pushar du själv/, f);
   }
 });

@@ -30,7 +30,7 @@ apps/api/        Express-API. Organiseras per modul: src/modules/<modul>/
 packages/shared/ zod-scheman + härledda typer, delas av web och api
 docs/adr/        arkitekturbeslut (ADR)
 plan/            prd.md, tasks.md, progress.md, prompt.md
-scripts/         ralph.sh m.m.
+scripts/         auto-pilot.sh m.m.
 ```
 
 Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature använder bor i den featuren.
@@ -61,7 +61,7 @@ Organisera efter **feature/modul**, inte efter filtyp. Kod som bara en feature a
 1. `/grill-me <idé>`: reda ut idén tills den är tydlig.
 2. `/write-prd`: skriv `plan/prd.md`.
 3. `/prd-to-tasks`: små vertikala uppgifter i `plan/tasks.md`.
-4. `/implement-task` en i taget, eller `./scripts/ralph.sh`.
+4. `/implement-task` en i taget, eller `./scripts/auto-pilot.sh`.
 5. Ser en vy generisk eller AI-genererad ut: `/polish-ui <vy>` innan granskningen.
 6. `/review-branch` (och `/security-check` vid känsliga ändringar): granskning innan merge. Har projektets `CLAUDE.md` ett avsnitt "Agenter", gäller de granskare som anges där.
 7. Större tekniska beslut: `/write-adr`, eller projektets egen beslutslogg om `CLAUDE.md` anger en sådan.
@@ -87,4 +87,4 @@ Delegera till rätt expert när uppgiften tydligt hör till ett område. Har pro
 
 - En branch per feature: `feat/<namn>`, `fix/<namn>`. Arbeta aldrig direkt på `main`.
 - En commit per avklarad uppgift. Språk och format enligt `CLAUDE.md`. Om inget anges gäller Conventional Commits: `feat(scope): …`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`.
-- Commita bara när `npm run check` är grönt. Pusha bara när användaren bett om det (push kräver alltid godkännande, och agenten i loopen kan aldrig pusha – i borta-läget, `ralph.sh --borta`, pushar skriptet självt efter egna kontroller). Merga aldrig.
+- Commita bara när `npm run check` är grönt. Pusha bara när användaren bett om det (push kräver alltid godkännande, och agenten i loopen kan aldrig pusha – i borta-läget, `auto-pilot.sh --borta`, pushar skriptet självt efter egna kontroller). Merga aldrig.
