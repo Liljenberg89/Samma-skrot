@@ -12,7 +12,7 @@ Utan det här ser du bara koden. Med det ser du vyn som en användare gör, och 
 
 ## 1. Förbered
 
-- Kräver dev-beroendena `@playwright/test` och `@axe-core/playwright` i roten. Saknas de, installera dem via npm-vakten som vanligt.
+- Kräver dev-beroendena `@playwright/test` och `@axe-core/playwright` i roten. Saknas de, installera dem med `npm install -D`.
 - Webbläsare: skriptet använder Playwrights Chromium, och annars Chrome om den finns på datorn. Finns ingen av dem, kör `npx --no playwright install chromium` en gång (laddar ner en webbläsare, så det kräver godkännande).
 - Appen måste köra. Kör den redan (fråga om du är osäker)? Annars starta `npm run dev` i bakgrunden och vänta tills webbadressen svarar. Stoppa den när du är klar, om du startade den.
 - Sidor bakom inloggning: skapa en testanvändare i utvecklingsdatabasen och spara en Playwright storageState till `test-results/check-ui/auth.json` med ett litet inloggningsskript. Använd aldrig riktiga konton eller lösenord.

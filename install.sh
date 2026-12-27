@@ -8,12 +8,11 @@
 # Två sorters filer:
 #   CENTRALA  – ägs av standarden och skrivs över vid --update (listas i .claude/.standard-manifest):
 #               .claude/rules/standard/**, .claude/hooks/**, standardens skills och agenter,
-#               .claude/settings.json, .claude/trusted-packages.json, scripts/auto-pilot.sh, scripts/natt-skift.sh,
+#               .claude/settings.json, scripts/auto-pilot.sh, scripts/natt-skift.sh,
 #               scripts/check-hidden-unicode.mjs, scripts/check-design-tokens.mjs, scripts/check-push.mjs,
 #               scripts/usage-probe.mjs, scripts/samma-skrot.sh, plan/prompt.md, .github/workflows/samma-skrot.yml
 #   PROJEKTETS – kopieras bara om de saknas och rörs sedan aldrig:
-#               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md, docs/drift.md
-#               (.claude/trusted-packages.local.json skapas av människan och rörs aldrig)
+#               CLAUDE.md, plan/prd.md, plan/tasks.md, plan/progress.md, .github/**, docs/adr/README.md, docs/drift.md, .npmrc
 #
 # Egna skills/agenter/regler med andra namn än standardens lämnas alltid orörda.
 # Delar av standarden som projektet inte vill ha listas i .claude/.standard-exclude (se README).
@@ -47,7 +46,7 @@ command -v claude >/dev/null || echo "VARNING: claude (Claude Code) saknas i PAT
 is_managed() {
   case "$1" in
     .claude/rules/standard/*|.claude/hooks/*|.claude/skills/*|.claude/agents/*) return 0 ;;
-    .claude/settings.json|.claude/trusted-packages.json|.github/workflows/samma-skrot.yml|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/samma-skrot.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
+    .claude/settings.json|.github/workflows/samma-skrot.yml|scripts/auto-pilot.sh|scripts/natt-skift.sh|scripts/samma-skrot.sh|scripts/check-hidden-unicode.mjs|scripts/check-design-tokens.mjs|scripts/check-push.mjs|scripts/usage-probe.mjs|plan/prompt.md) return 0 ;;
     *) return 1 ;;
   esac
 }

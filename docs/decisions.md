@@ -64,6 +64,8 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 ## 12. Beroenden går genom en vakt, inte genom en ask-regel
 
+**Upphävt av beslut 26 (4.6.0).**
+
 **Beslut:** `guard-npm.mjs` avgör alla npm-kommandon som laddar ner kod. Nya paket kräver ett `GODKÄND` från `security`-agenten, som vakten läser i sessionens transkript. Betrodda paket som uppfyller vaktens krav installeras utan fråga. Övriga frågar användaren med en sammanfattning.
 
 **Varför:** ask-regeln frågade utan att säga vad som skulle laddas ner, och den stoppade även självklara paket. En ask-regel i `settings.json` frågar alltid, även när en hook svarat "allow", så den måste bort för att vakten ska kunna godkänna något. Vakten stänger vid tvekan: fel, okända flaggor och nätverksproblem blir en fråga, aldrig ett tyst godkännande.
@@ -93,6 +95,8 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 ## 15. npm-vakten minns det som godkänts under sessionen, och beroendegranskningen kräver ett syfte
 
+**Upphävt av beslut 26 (4.6.0).**
+
 **Beslut:** det som redan körts i sessionen frågas inte om igen. Det gäller samma `namn@version`, eller samma `package.json`-filer och lockfil (ett fingeravtryck). `guard-npm.mjs` noterar vad ett anrop installerar, och `record-npm.mjs` (PostToolUse) bekräftar det när kommandot faktiskt körts. Minnet ligger i en fil per session i systemets temp-mapp. Uppdraget till `security` måste innehålla `SYFTE:`, `ANVÄNDS I:` och `ALTERNATIV:`, och agenten avvisar utan syfte. Vakterna lyssnar på både Bash och PowerShell.
 
 **Varför:** VM-tipparen visade 34 frågor från vakten, och alla gällde kommandon som `npm run check 2>&1 | grep …` som inte laddar ner något. Vakten såg `>` och kunde inte tolka kommandot. När en hook svarar "ask" frågar Claude Code varje gång, även om du valt "fråga inte igen", så vakten måste själv komma ihåg vad du godkänt. Agenten startar utan konversationen och kunde därför inte svara på om paketet behövs, bara gissa. PowerShell-verktyget gick tidigare helt förbi vakterna.
@@ -101,7 +105,7 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 ## 16. Natt-skift (borta-läget): skriptet pushar, inte agenten
 
-**Beslut:** `scripts/natt-skift.sh` (= `auto-pilot.sh --borta`) pushar efter varje varv med nya commits och öppnar en utkast-PR med `gh`. Agenten får fortfarande aldrig pusha (beslut 9 gäller). Pushen görs av skriptet och bara om tre saker går igenom: `npm run check`, `scripts/check-push.mjs` (inte huvudbranchen, inga hemligheter, inga ändringar i skyddsräcken, CI-flöden eller npm-skript, högst 1 500 rader och 60 filer per push) och GitHub (ingen force). npm-vakten släpper igenom paket som `security` godkänt även utanför betrodda listan, om de har minst 10 000 nedladdningar i veckan och har funnits i 90 dagar och alla vanliga krav är uppfyllda. Före varje varv läser skriptet av användningen med `claude -p /usage` och stannar vid 90 % med en överlämning i `plan/nasta-steg.md`.
+**Beslut:** `scripts/natt-skift.sh` (= `auto-pilot.sh --borta`) pushar efter varje varv med nya commits och öppnar en utkast-PR med `gh`. Agenten får fortfarande aldrig pusha (beslut 9 gäller). Pushen görs av skriptet och bara om tre saker går igenom: `npm run check`, `scripts/check-push.mjs` (inte huvudbranchen, inga hemligheter, inga ändringar i skyddsräcken, CI-flöden eller npm-skript, högst 1 500 rader och 60 filer per push) och GitHub (ingen force). Före varje varv läser skriptet av användningen med `claude -p /usage` och stannar vid 90 % med en överlämning i `plan/nasta-steg.md`.
 
 **Varför:** loopen var gjord för att köras medan man tittar till den, och allt den gjort låg kvar lokalt tills någon pushade. Med push i ett deterministiskt skript i stället för hos agenten kan inget i en prompt eller en fil övertala något att pusha, och kontrollerna är kod som går att testa (`tests/borta.test.mjs`). Utkast-PR och ingen merge gör att resultatet alltid passerar dig. CI-flöden pushas aldrig automatiskt, eftersom de körs med repots hemligheter när de pushas. npm-skripten pushas inte heller, eftersom `npm run check` är själva kontrollen.
 
@@ -119,7 +123,7 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Beslut:** varje muterande anrop avvisas om `Sec-Fetch-Site` är `cross-site` eller `Origin` ligger utanför `CORS_ORIGINS`, ovanpå `SameSite=Lax`. `csrf-csrf` används bara när API:t tar emot formulär från andra origins. Inloggning görs med sessioner i databasen (slumpmässigt id i en httpOnly-cookie, hashat i databasen), inte JWT. Lösenord hashas med `@node-rs/argon2`.
 
-**Varför:** standarden krävde cookies men nämnde aldrig CSRF. Origin- och Fetch Metadata-kontrollen kräver inget paket och ingen ändring i klienten, och alla aktuella webbläsare skickar headers som den behöver. Sessioner i databasen går att ogiltigförklara direkt vid utloggning och lösenordsbyte, vilket JWT i cookie inte kan. `argon2` och `bcrypt` har installationsskript och kan därför aldrig installeras utan fråga av npm-vakten, men `@node-rs/argon2` levereras färdigbyggd.
+**Varför:** standarden krävde cookies men nämnde aldrig CSRF. Origin- och Fetch Metadata-kontrollen kräver inget paket och ingen ändring i klienten, och alla aktuella webbläsare skickar headers som den behöver. Sessioner i databasen går att ogiltigförklara direkt vid utloggning och lösenordsbyte, vilket JWT i cookie inte kan. `argon2` och `bcrypt` har installationsskript, men `@node-rs/argon2` levereras färdigbyggd.
 
 **Nackdel:** klienter utan `Origin` och `Sec-Fetch-Site` som ändå skickar sessionscookien avvisas. Det gäller i praktiken bara mycket gamla webbläsare.
 
@@ -177,3 +181,10 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 
 **Begränsningar:** PR:er som skapas med flödets egen token startar inte projektets CI (GitHubs spärr mot flöden som startar flöden). En secret med en egen token löser det. Sedan 4.5.0 kör flödet därför `npm run check` självt och skriver resultatet i PR:en, och det uppdaterar aldrig bakåt. Inställningen för att Actions får skapa PR:er måste slås på per repo. Skillen kan bara skapa repos där sessionen har behörighet, annars ber den användaren skapa ett tomt repo.
 
+## 26. npm-vakten är borttagen
+
+**Beslut:** `npm install` och `npm ci` står på allow-listan och körs utan att fråga, även i loopen. Vakten, sessionsminnet, paketrapporten, listan över betrodda paket och `security`-agentens beroendegranskning är borttagna. I stället har mallen en `.npmrc` med `min-release-age=7`, så att npm självt hoppar över versioner yngre än 7 dagar. Loopen får inte längre starta några underagenter, eftersom beroendegranskningen var det enda skälet. Ersätter beslut 12 och 15.
+
+**Varför:** i praktiken stoppade vakten i onödan. Den visste inte vad kommandona skulle användas till, så den bad om tillåtelse i stället för att tillföra en bedömning. Reglerna behöver stå på allow-listan, annars frågar Claude Code själv vid varje installation.
+
+**Nackdel:** ingen kontrollerar paketets utgivare eller installationsskript före installation, och ett kapat paket som inte upptäckts inom 7 dagar kan köra kod direkt. Åldersgränsen går att stänga av med en flagga, så den är ett skyddsräcke. `ignore-scripts` används inte, eftersom den också stänger av projektens egna `pre`- och `post`-skript. Det gäller även natt-skiftet, där ingen tittar på. Kvar finns att nya paket syns i diffen, `npm audit` och att loopen körs i en kopia utan riktiga hemligheter (beslut 10).

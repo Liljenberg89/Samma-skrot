@@ -17,7 +17,12 @@
       "Bash(npm test -w *)",
       "Bash(npm ls *)",
       "Bash(npm view *)",
-      "Bash(node .claude/hooks/package-report.mjs *)",
+      "Bash(npm install)",
+      "Bash(npm install *)",
+      "Bash(npm i)",
+      "Bash(npm i *)",
+      "Bash(npm ci)",
+      "Bash(npm ci *)",
       "Bash(npm audit --omit=dev)",
       "Bash(npm audit --omit=dev --audit-level=*)",
       "Bash(npx --no vitest *)",
@@ -93,7 +98,12 @@
       "PowerShell(npm test -w *)",
       "PowerShell(npm ls *)",
       "PowerShell(npm view *)",
-      "PowerShell(node .claude/hooks/package-report.mjs *)",
+      "PowerShell(npm install)",
+      "PowerShell(npm install *)",
+      "PowerShell(npm i)",
+      "PowerShell(npm i *)",
+      "PowerShell(npm ci)",
+      "PowerShell(npm ci *)",
       "PowerShell(npm audit --omit=dev)",
       "PowerShell(npm audit --omit=dev --audit-level=*)",
       "PowerShell(npx --no vitest *)",
@@ -235,13 +245,6 @@
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-bash.mjs"],
             "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-npm.mjs"],
-            "timeout": 60,
-            "statusMessage": "Kontrollerar npm-paket…"
           }
         ]
       },
@@ -266,17 +269,6 @@
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/format-file.mjs"],
             "timeout": 30
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/record-npm.mjs"],
-            "timeout": 15
           }
         ]
       }

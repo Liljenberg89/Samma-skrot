@@ -67,7 +67,7 @@ async function importOrExplain(name) {
     return await import(name);
   } catch {
     throw new Error(
-      `${name} saknas. Installera det som dev-beroende i roten (via npm-vakten): npm install -D ${name}`,
+      `${name} saknas. Installera det som dev-beroende i roten: npm install -D ${name}`,
     );
   }
 }

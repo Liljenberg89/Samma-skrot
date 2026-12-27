@@ -15,7 +15,7 @@ Det här avsnittet har företräde framför resten av skillen när de krockar.
 - Läs först `CLAUDE.md` (särskilt "Designriktning") och `.claude/rules/standard/frontend.md`. En designriktning som redan står i `CLAUDE.md` är briefen: följ den och hitta inte på en ny. Saknas den, är designplanen nedan ett förslag till riktning, med fälten i `frontend.md`. Godkänns den, skrivs den in i `CLAUDE.md`.
 - "Alltid" i `frontend.md` gäller alltid. "Standardval" är en lugn grund som riktningen får bryta. Vill du ta en estetisk risk som bryter ett standardval, skriv den under "Avvikelser från standardvalen" i riktningen, så att granskarna ser att den är avsiktlig.
 - Designplanens färger, typsnitt, typskala, spacing, radier, skuggor och easing blir variabler i `apps/web/src/styles/tokens.css` (prefix `--ds-`) och kopplas in via `theme.css`. Inga hex-värden, pixelvärden eller typsnitt direkt i komponenter, och `npm run check:tokens` måste gå igenom.
-- Nya typsnitt och bibliotek installeras bara via npm-vakten, som vanligt.
+- Nya typsnitt och bibliotek installeras som npm-paket, enligt "Nya beroenden" i `/implement-task`.
 - Tillgänglighet följer `frontend.md` (WCAG 2.2 AA), inte bara skillens "quality floor".
 - Skärmdumpar och självgranskning: använd `/check-ui`.
 - För att putsa en befintlig vy som redan finns: använd `/polish-ui`. Den här skillen är för att sätta riktning och bygga nytt.

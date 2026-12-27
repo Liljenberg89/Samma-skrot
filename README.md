@@ -57,6 +57,7 @@ samma-skrot/
     ├── scripts/check-design-tokens.mjs    stoppar designvärden utanför tokens.css
     ├── docs/adr/                          arkitekturbeslut
     ├── docs/drift.md                      mall: miljöer, deploy, backup, felövervakning, personuppgifter
+    ├── .npmrc                             bara paketversioner som är minst 7 dagar gamla
     └── .github/                           CI, Dependabot och samma-skrot.yml (veckovis uppdatering)
 ```
 
@@ -81,8 +82,7 @@ Claude delegerar automatiskt utifrån agentens beskrivning. Du kan också be om 
 | När | Vad |
 |-----|-----|
 | Sessionsstart | Ger Claude en lägesbild: branch, antal uppgifter kvar, eventuella blockeringar. |
-| Före filändring | Blockerar ändringar i `.env*` (utom `.env.example`), `package-lock.json`, `.git/`, listorna över betrodda paket och standardens egna filer. |
-| Före npm-kommandon | npm-vakten: säkerhetsagenten granskar varje nytt paket, betrodda paket installeras utan fråga, övriga visas med en sammanfattning (se Säkerhet). |
+| Före filändring | Blockerar ändringar i `.env*` (utom `.env.example`), `package-lock.json`, `.git/` och standardens egna filer. |
 | Efter filändring | Formaterar filen med projektets Prettier (om det är installerat). |
 | När Claude är klar | Har kod ändrats körs `typecheck` och `lint`. Fallerar de måste Claude fixa felen innan den får sluta. |
 
@@ -153,7 +153,7 @@ Pusha och öppna en PR själv. CI kör samma `npm run check` som lokalt. Ska loo
   - Pushen är högst 1 500 rader och 60 filer.
 
   Om en kontroll fallerar pushas inget, och skälet står i överlämningen. Första gången öppnas en utkast-PR med `gh`. Mergen gör du.
-- **Installerar granskade paket utan att fråga.** npm-vakten kräver samma `GODKÄND` från `security`-agenten som vanligt, men paketet behöver inte stå på betrodda listan. I stället måste det ha minst 10 000 nedladdningar i veckan och ha funnits i minst 90 dagar. Alla vanliga krav gäller också: versionen ska vara minst 7 dagar gammal, ha inga installationsskript, ha samma utgivare som förra versionen och komma från det officiella registret. Annars stoppas paketet och loopen blockerar.
+- **Installerar npm-paket utan att fråga eller granska dem.** Nya paket syns i `package.json` i utkast-PR:en. Titta på dem innan du mergar.
 - **Pausar vid 90 % av användningsgränsen.** Före varje varv läser skriptet av sessions- och veckogränsen med `/usage`. Vid 90 % stannar det (avslutningskod 5) och skriver `plan/nasta-steg.md`: vad som gjorts, varför det stannade, branch och PR, och exakt vad du skriver för att fortsätta. Med `AUTOPILOT_RESUME=1` väntar det i stället tills användningen sjunkit och fortsätter av sig självt.
 
 ```bash
@@ -257,34 +257,13 @@ Hooks och behörighetsregler är **skyddsräcken, inte en säkerhetsgräns**. En
 
 - **Kör loopen i en kopia utan riktiga hemligheter**, till exempel en separat klon, en container eller en devcontainer. `auto-pilot.sh` vägrar starta om den hittar `.env`-filer, om du inte sätter `AUTOPILOT_ALLOW_SECRETS=1`.
 - **Snäv allow-lista:** bara namngivna npm-skript (`check`, `typecheck`, `lint`, `test`, `dev` …), läsande git-kommandon (`status`, `diff`, `log`, `fetch`, `rev-parse` …), `git switch`/`git checkout -b` och läsande `gh pr`/`gh run` körs utan att fråga. Reglerna finns både som `Bash(…)` och `PowerShell(…)`. Andra skript, som `npm run worker`, frågar först, och i loopen nekas de.
-- **Beroenden:** allt som laddas ner passerar npm-vakten (se nedan). `npm uninstall` kräver godkännande, `npm update` och `npm audit fix` är spärrade. `npx` och `npm exec` måste köras med `--no`, så att inget laddas ner.
+- **Beroenden:** `npm install` och `npm ci` körs utan att fråga, även i loopen, och paketen granskas inte automatiskt. `.npmrc` gör att npm bara installerar versioner som är minst 7 dagar gamla, även av paketens egna beroenden (`npm ci` påverkas inte). Behöver du en brådskande säkerhetsfix: `npm install <paket>@<version> --min-release-age=0`. `npm uninstall` och `npm update` kräver godkännande, och `npm audit fix` och `--force` är spärrade. `npx` måste köras med `--no`, så att inget laddas ner. Kör `npm audit --omit=dev` ibland, och låt Dependabot sköta uppdateringar. Se beslut 26.
 - **Git:** `git push` kräver godkännande varje gång, och agenten i loopen kan aldrig pusha. I borta-läget pushar skriptet självt efter egna kontroller (se ovan). `--amend`, `--no-verify`, force-operationer, `reset --hard` och `clean` är spärrade.
 - **Hemligheter:** `.env`-filer (utom `.env.example`) kan varken läsas, skrivas eller nämnas i Bash-kommandon. Det gäller alla skiftlägen, så `.ENV` på Windows och macOS stoppas också. `git diff --no-index` och `--output`, som kan gå runt skyddet, är spärrade.
-- **Loopen** har ingen tillgång till webben (WebFetch, WebSearch) och får bara starta en underagent: `security`, för beroendegranskning. Uppgifter märkta `Säkerhetsgranskning: ja` görs aldrig i loopen. De blockeras och görs interaktivt med projektets säkerhetsgranskare.
+- **Loopen** har ingen tillgång till webben (WebFetch, WebSearch) och får inte starta underagenter. Uppgifter märkta `Säkerhetsgranskning: ja` görs aldrig i loopen. De blockeras och görs interaktivt med projektets säkerhetsgranskare.
 - **Hooks stänger vid tvekan:** trasig input blockerar i stället för att släppa igenom. Prettier körs utan shell och med `--`, så att ett filnamn aldrig kan bli ett kommando eller en flagga.
 - `scripts/check-hidden-unicode.mjs` stoppar osynliga och dubbelriktade Unicode-tecken ("Trojan Source"), som kan dölja kod eller instruktioner till en AI.
 - Kör aldrig `--dangerously-skip-permissions` utanför en container. Granska alltid diffen innan merge.
-
-### npm-vakten: vad som laddas ner
-
-`.claude/hooks/guard-npm.mjs` granskar varje `npm install`, `npm ci`, `npm exec`, `npm create` och `npm update` innan det körs, i både Bash och PowerShell. `npm run`, `npm test` och andra kommandon som inte laddar ner något släpps förbi, även med omdirigeringar (`2>&1 | tail`) eller miljövariabler (`PORT=3001 npm run dev`) i kommandot:
-
-| Fall | Vad händer |
-|------|-----------|
-| Nytt paket som security-agenten inte granskat i sessionen | **Nekas.** Claude får instruktionen att köra `security` först, med paketets syfte, var det ska användas och vilka alternativ som övervägts. Agenten ser inte konversationen och avvisar om syftet saknas. Agenten kör `node .claude/hooks/package-report.mjs <paket>@<version>`, som hämtar fakta från registret, kontrollerar checksumman och söker i paketets kod efter misstänkta mönster (utan att köra något). Den svarar `BEROENDEGRANSKNING: GODKÄND` eller `AVVISAD` per paket. |
-| Granskat och godkänt, **och** på `.claude/trusted-packages.json`, minst 7 dagar gammal version, inga installationsskript, samma utgivare som förra versionen, officiella registret | **Körs utan fråga.** Claude får sammanfattningen och nämner vad som installerades. |
-| Granskat och godkänt, men något av kraven ovan uppfylls inte | **Frågar dig**, med en sammanfattning: vad paketet är, licens, ålder, utgivare, nedladdningar, beroenden, installationsskript och varför det inte godkändes automatiskt. I loopen blir det ett nej, och loopen blockerar med sammanfattningen. |
-| Avvisat av säkerhetsagenten | **Nekas.** |
-| `npm ci` med committad `package.json` och `package-lock.json` | **Körs utan fråga** (inget nytt tillkommer). |
-| Samma `namn@version`, eller samma `package.json`-filer och lockfil, som redan installerats i sessionen | **Körs utan fråga.** Det du godkänt en gång frågas inte om igen förrän i nästa session. `.claude/hooks/record-npm.mjs` sparar det efter att kommandot körts, i en fil i systemets temp-mapp. |
-| `npm update`, `npm exec` utan `--no` | **Nekas.** Uppdatera ett paket i taget. |
-| Git-URL:er, tarbollar, sökvägar, okända flaggor, annat register, `npm_config_*` före `npm`, `$(…)` i ett install-kommando | **Frågar dig.** |
-
-Vakten stänger vid tvekan: kan den inte nå registret eller tolka kommandot frågar den dig i stället för att släppa igenom. Den läser bara säkerhetsagentens eget svar i sessionens transkript, aldrig text som Claude skrivit själv.
-
-**100 % säkert finns inte.** Även välkända paket har kapats (t.ex. `chalk` och `debug` i september 2025). Kraven ovan minskar risken: åldersgränsen ger tid för att kapningar upptäcks och dras tillbaka, utgivarbytet är ett vanligt tecken på kapning, och installationsskript är det vanligaste sättet för skadlig kod att köras. Paketens egna beroenden granskas inte ett och ett. Kör `npm audit --omit=dev` efteråt, och låt Dependabot sköta uppdateringar.
-
-Lägg till egna betrodda paket i projektets `.claude/trusted-packages.local.json` (samma format som standardens lista). Filen redigeras bara av dig, och agenten kan inte ändra den.
 
 Hooks använder exec-formen (`command` + `args`), som kräver en aktuell Claude Code. Kör `claude update` om hooks inte verkar köras.
 
