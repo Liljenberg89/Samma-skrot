@@ -2,6 +2,14 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.6.0 – 2026-12-27
+
+- **Borttaget: npm-vakten.** Den stoppade och frågade i onödan. `guard-npm.mjs`, `record-npm.mjs`, `npm-lib.mjs`, `package-report.mjs`, `trusted-packages.json` och `security`-agentens beroendegranskning är borta. Se beslut 26.
+- **Ändrat:** `npm install` och `npm ci` står på allow-listan och körs utan att fråga, även i auto-piloten och natt-skiftet. Paketen granskas inte längre före installation. `npm update` och `npm uninstall` frågar, och `npm audit fix`, `--force` och `npx` utan `--no` är spärrade som förut.
+- **Nytt: `.npmrc` med `min-release-age=7`.** npm installerar bara versioner som är minst 7 dagar gamla, även av paketens egna beroenden. `npm ci` påverkas inte. Filen kopieras bara om den saknas: har projektet redan en `.npmrc`, lägg till raden själv. Äldre npm-versioner känner inte till inställningen och ger inget skydd (provat med npm 11.20).
+- **Ändrat:** loopen får inte starta några underagenter. Tidigare fick den starta `security` för beroendegranskning.
+- Kör `npm run samma-skrot`. Uppdateringen tar bort filerna. Har du en egen `.claude/trusted-packages.local.json` kan du radera den.
+
 ## 4.5.0 – 2026-12-20
 
 - **Veckouppdateringen kör `npm run check`** och skriver resultatet först i PR:en (✅, ❌ med de sista raderna, eller varför den inte kördes). Projektets CI startar inte av sig själv på PR:er som flödet skapar, så utan det syntes inte om uppdateringen bröt något. `samma-skrot.yml` sätter upp Node från `.nvmrc` och har 20 minuters tidsgräns. `SAMMA_SKROT_SKIP_CHECK=1` hoppar över kontrollen.

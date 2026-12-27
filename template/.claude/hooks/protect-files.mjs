@@ -26,10 +26,7 @@ if (isSecretEnvFile(base)) {
 if (!isWrite || rel.startsWith("..")) process.exit(0); // utanför projektet: normal behörighetskontroll
 
 if (base.toLowerCase() === "package-lock.json") {
-  block("package-lock.json redigeras inte för hand. Kör npm install/npm uninstall (kräver godkännande).");
-}
-if (lower === ".claude/trusted-packages.local.json") {
-  block("listan över betrodda paket redigeras bara av människan. Föreslå ändringen i stället.");
+  block("package-lock.json redigeras inte för hand. Kör npm install eller npm uninstall.");
 }
 if (lower === ".git" || lower.startsWith(".git/")) {
   block("filer i .git/ får inte ändras direkt. Använd git-kommandon.");
@@ -39,7 +36,6 @@ if (
   (lower.startsWith(".claude/rules/standard/") ||
     lower.startsWith(".claude/hooks/") ||
     lower === ".claude/settings.json" ||
-    lower === ".claude/trusted-packages.json" ||
     lower === ".claude/.standard-manifest" ||
     // Körs utan fråga (allow-listan), så agenten får inte ändra det.
     lower === ".claude/skills/check-ui/check-ui.mjs" ||

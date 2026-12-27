@@ -44,19 +44,18 @@ MAX_STALLS=${AUTOPILOT_MAX_STALLS:-2}
 LOG=plan/auto-pilot.log
 
 # Verktyg som loopen får använda utan att fråga. Allow-reglerna i .claude/settings.json läggs till av
-# Claude Code, och deny/ask-reglerna och hooks (guard-bash, guard-npm, protect-files) gäller också. Ask betyder
+# Claude Code, och deny/ask-reglerna och hooks (guard-bash, guard-agent, protect-files) gäller också. Ask betyder
 # "nekas" här, eftersom ingen kan svara. Håll listan snäv: bara de npm-skript som behövs för att verifiera.
-# npm install styrs av guard-npm: granskade, betrodda paket installeras, allt annat nekas och loopen blockerar.
-# Agent(security) behövs för beroendegranskningen. guard-agent stoppar alla andra underagenter (CLAUDE_AUTOPILOT=1).
-ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep,Agent(security),\
-Bash(npm view *),Bash(node .claude/hooks/package-report.mjs *),\
+# npm install och npm ci är tillåtna via settings.json. guard-agent stoppar alla underagenter (CLAUDE_AUTOPILOT=1).
+ALLOWED_TOOLS="Read,Edit,Write,Glob,Grep,\
+Bash(npm view *),\
 Bash(npm run check),Bash(npm run typecheck),Bash(npm run lint),Bash(npm run format),\
 Bash(npm run format:check),Bash(npm run check:unicode),Bash(npm run check:tokens),Bash(npm run build),\
 Bash(npm test),Bash(npm test -- *),Bash(npm test -w *),\
 Bash(npx --no vitest *),Bash(npx --no tsc *),Bash(npx --no prettier *),\
 Bash(git status),Bash(git status *),Bash(git diff),Bash(git diff *),Bash(git log *),Bash(git show *),\
 Bash(git add *),Bash(git commit *)"
-# Ingen webbåtkomst. Underagenter: bara security (se ovan och guard-agent.mjs).
+# Ingen webbåtkomst.
 DISALLOWED_TOOLS="WebFetch,WebSearch"
 export CLAUDE_AUTOPILOT=1
 
@@ -115,10 +114,9 @@ fi
 # ---------- Borta-läget ----------
 # Agenten pushar aldrig själv (git push är en ask-regel och nekas i loopen). I borta-läget pushar skriptet efter
 # varje varv med nya commits, men bara om `npm run check` och scripts/check-push.mjs går igenom. Sedan öppnas
-# en utkast-PR. Mergen gör du. guard-npm släpper igenom granskade paket utanför betrodda listan (CLAUDE_AUTOPILOT_AWAY).
+# en utkast-PR. Mergen gör du.
 GH=0; PR_URL=""; PUSH_NOTE=""; USAGE_NOTE=""
 if [ "$BORTA" = 1 ]; then
-  export CLAUDE_AUTOPILOT_AWAY=1
   git remote get-url origin >/dev/null 2>&1 || die "Borta-läget kräver en remote som heter origin."
   if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
     GH=1; PR_URL=$(gh pr view --json url --jq .url 2>/dev/null || true)

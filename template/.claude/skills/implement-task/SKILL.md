@@ -29,14 +29,9 @@ Uppgift att göra: $ARGUMENTS (om tomt: den första ej avbockade i `plan/tasks.m
 
 ## Nya beroenden
 
-Allt som laddas ner passerar npm-vakten (`.claude/hooks/guard-npm.mjs`):
-
-1. Välj paket och **exakt version** (`npm view <paket> version time --json`). Motivera valet: underhåll, storlek, alternativ.
-2. Låt `security`-agenten göra en **beroendegranskning** av `<paket>@<version>` (se dess agentfil). Agenten ser inte konversationen, så skriv i uppdraget `SYFTE:` (vad paketet ska lösa och vilken uppgift det hör till), `ANVÄNDS I:` (workspace och filer, och om det är `-D`) och `ALTERNATIV:` (vad du övervägt och varför det inte räcker). Utan syfte avvisar agenten, och utan dess `GODKÄND`-rad nekar vakten installationen.
-3. Kör `npm install <paket>@<version>` (med `-D` för utvecklingsberoenden, `-w <workspace>` vid behov). Paket på `.claude/trusted-packages.json` som uppfyller vaktens krav installeras direkt. Övriga visas för användaren med en sammanfattning, och användaren godkänner. Det som godkänts en gång frågas inte om igen i sessionen.
-4. Installera det som redan står i lockfilen med `npm ci`. Det godkänns automatiskt när `package.json` och `package-lock.json` är committade. `npm update` nekas: uppdatera ett paket i taget som ovan.
-
-I auto-piloten kan ingen svara på frågan i steg 3. Nekar vakten (eller frågar den, vilket blir ett nej i loopen)? Skriv `## BLOCKERAD` i `progress.md` med vaktens sammanfattning och din motivering, i stället för att gå runt det (t.ex. genom att skriva om paketets funktionalitet själv). Ändra aldrig listan över betrodda paket.
+1. Välj paket och **exakt version** (`npm view <paket> version time --json`). Versionen ska vara minst 7 dagar gammal, annars nekar npm den (`min-release-age` i `.npmrc`, felet är `ETARGET`). Ta då en äldre version. Gå aldrig förbi gränsen själv, utan fråga användaren om en nyare version verkligen behövs. Motivera valet: underhåll, storlek, alternativ.
+2. Kör `npm install <paket>@<version>` (med `-D` för utvecklingsberoenden, `-w <workspace>` vid behov). Det körs utan att fråga. Nämn paketet i commit-meddelandet.
+3. Installera det som redan står i lockfilen med `npm ci`. Uppdatera ett paket i taget, inte med `npm update`.
 
 ## Om något fallerar
 

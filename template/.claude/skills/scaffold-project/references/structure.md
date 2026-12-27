@@ -1,11 +1,12 @@
 # Referens: projektskelett
 
-Hämta aktuella stabila versioner med `npm view <paket> version`. Skriv aldrig versionsnummer ur minnet.
+Hämta aktuella stabila versioner med `npm view <paket> version`. Skriv aldrig versionsnummer ur minnet. Versioner yngre än 7 dagar nekas av `.npmrc` (`ETARGET`). Ta då närmast äldre stabila.
 
 ## Rot
 
 ```
 .nvmrc                 26
+.npmrc                 finns redan (min-release-age=7), behåll den
 .editorconfig
 .gitignore
 .env.example
