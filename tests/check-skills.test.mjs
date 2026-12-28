@@ -1,7 +1,9 @@
 // Tester för scripts/check-skills.mjs. Körs med: node --test tests/
 import assert from "node:assert/strict";
+import path from "node:path";
 import { test } from "node:test";
-import { check, parseFrontmatter, similarities } from "../scripts/check-skills.mjs";
+import { fileURLToPath } from "node:url";
+import { check, discover, parseFrontmatter, similarities } from "../scripts/check-skills.mjs";
 
 const skill = (name, description, extra = {}) => ({ kind: "skill", file: `/x/${name}/SKILL.md`, name, description, expected: name, ...extra });
 const agent = (name, description) => ({ kind: "agent", file: `/x/agents/${name}.md`, name, description, expected: name });
@@ -43,4 +45,10 @@ test("varnar för lika beskrivningar, men inte för godkända par eller en skill
 test("olika ämnen ger låg likhet", () => {
   const [pair] = similarities([skill("a", "Skärmdumpar av vyer i tre bredder"), skill("b", "Databasmigreringar och index")]);
   assert.ok(pair.score < 0.1);
+});
+
+test("hittar agenter i personal-agents", () => {
+  const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../personal-agents");
+  const found = discover(dir);
+  assert.ok(found.some((f) => f.kind === "agent" && path.basename(f.file) === "affarskoll.md"));
 });

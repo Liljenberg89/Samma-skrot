@@ -23,6 +23,8 @@ samma-skrot/
 ├── personal-skills/           allmänna skills som INTE installeras i projekten
 │   ├── nytt-repo/             skapar ett GitHub-repo med samma-skrot från start
 │   └── problemlosare/         problem → research → enklare lösning + affärskoll
+├── personal-agents/           agenter för användarnivå, installeras INTE i projekten
+│   └── affarskoll.md          prövar om en idé går att tjäna pengar på
 └── template/                  det som hamnar i projektet
     ├── CLAUDE.md                          projektets egen fil (rörs aldrig vid uppdatering)
     ├── .claude/
@@ -288,6 +290,18 @@ Loopen har ingen webbåtkomst och använder dem inte.
 `personal-skills/` är en plats att versionshantera allmänna skills som inte hör till kodprojekten, t.ex. `problemlosare`. `install.sh` kopierar bara `template/`, så de här hamnar aldrig i ett projekt.
 
 Ändra en skill här och lägg sedan upp den på ditt Claude-konto (Inställningar → Skills), så finns den i alla chattar. Eller kopiera mappen till `~/.claude/skills/` för att använda den i Claude Code överallt.
+
+## Personliga agenter
+
+- `affarskoll`: försöker fälla en produktidé (kund, konkurrenter, pris, kalkyl) och ger beslutet bygg, testa först eller lägg ner. Kör den efter `problemlosare` och före `/grill-me`, och igen när det finns riktiga användare.
+
+`personal-agents/` installeras inte i projekten. Kopiera filen till `~/.claude/agents/`, så finns agenten i alla projekt på datorn:
+
+```bash
+mkdir -p ~/.claude/agents && cp personal-agents/affarskoll.md ~/.claude/agents/
+```
+
+Ändra agenten här och kopiera den igen. Agenten ser inte samtalet, så skriv kund, mål i kronor per månad och tid per vecka i uppdraget.
 
 ## Krav
 

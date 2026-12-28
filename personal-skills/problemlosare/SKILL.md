@@ -1,6 +1,6 @@
 ---
 name: "problemlosare"
-description: "Tar ett vardagsproblem eller något krångligt/tidsödande, researchar hur andra löst det, föreslår en konkret, enklare lösning och bedömer om lösningen kan bli en affärsidé. Använd när användaren beskriver ett problem, något som är jobbigt, omständligt eller manuellt och vill ha en idé eller lösning."
+description: "Tar ett vardagsproblem eller något krångligt/tidsödande, researchar hur andra löst det, föreslår en konkret, enklare lösning och bedömer om lösningen kan bli en affärsidé. Använd när användaren beskriver ett problem, något som är jobbigt, omständligt eller manuellt och vill ha en idé eller lösning. Finns redan en produktidé vars lönsamhet ska prövas, se agenten affarskoll om den finns."
 ---
 
 # Problemlösare

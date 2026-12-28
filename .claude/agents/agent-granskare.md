@@ -17,7 +17,7 @@ Standard: alla filer i `template/.claude/agents/`. Ber uppdraget dig granska ett
 En ny skill eller agent som gör ungefär samma sak som en befintlig gör att Claude väljer fel, eller att två versioner av samma regel glider isär. Kontrollera det innan allt annat:
 
 1. Kör `node scripts/check-skills.mjs`. Det hittar namnkrockar (även med Claude Codes kommandon och inbyggda skills), formfel och beskrivningar som delar många ord. Fel därifrån är alltid "Måste rättas".
-2. Bedöm sedan själv **syftet**, som skriptet inte kan: jämför den nya med varje skill i `template/.claude/skills/` och `personal-skills/`, varje agent i `template/.claude/agents/` och de inbyggda skills som har `"skill": true` i `scripts/claude-commands.json`. Ordjämförelsen missar överlapp mellan svenska och engelska och mellan olika ord för samma sak.
+2. Bedöm sedan själv **syftet**, som skriptet inte kan: jämför den nya med varje skill i `template/.claude/skills/` och `personal-skills/`, varje agent i `template/.claude/agents/` och `personal-agents/` och de inbyggda skills som har `"skill": true` i `scripts/claude-commands.json`. Ordjämförelsen missar överlapp mellan svenska och engelska och mellan olika ord för samma sak.
 3. För varje verkligt överlapp, välj ett av:
    - **Slå ihop:** den nya ska vara ett avsnitt i en befintlig.
    - **Avgränsa:** båda behövs. Skriv om beskrivningarna så att varje säger när den *inte* används och hänvisar till den andra.
