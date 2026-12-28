@@ -2,7 +2,7 @@
 // Kontrollerar skills och agenter innan en ny läggs till: krockar med namn, och beskrivningar som är så
 // lika att Claude kan välja fel. Körs av CI, av hooken i samma-skrots .claude/settings.json och av agent-granskare.
 //
-//   node scripts/check-skills.mjs                  standardens skills och agenter, personal-skills, samma-skrots egna agenter
+//   node scripts/check-skills.mjs                  standardens skills och agenter, personal-skills, personal-agents, samma-skrots egna agenter
 //   node scripts/check-skills.mjs ~/.claude/skills  …plus fler mappar, t.ex. dina personliga skills eller ett projekts .claude
 //   node scripts/check-skills.mjs --strict         lika beskrivningar räknas som fel (används i CI)
 //
@@ -91,7 +91,7 @@ function listFiles(dir) {
     const p = path.join(dir, entry);
     if (statSync(p).isDirectory()) {
       if (existsSync(path.join(p, "SKILL.md"))) found.push({ kind: "skill", file: path.join(p, "SKILL.md") });
-    } else if (entry.endsWith(".md") && path.basename(dir) === "agents") {
+    } else if (entry.endsWith(".md") && ["agents", "personal-agents"].includes(path.basename(dir))) {
       found.push({ kind: "agent", file: p });
     }
   }
@@ -177,6 +177,7 @@ function main() {
   const sources = [
     path.join(ROOT, "template/.claude"),
     path.join(ROOT, "personal-skills"),
+    path.join(ROOT, "personal-agents"),
     path.join(ROOT, ".claude"),
     ...extra,
   ];

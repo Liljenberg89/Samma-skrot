@@ -13,7 +13,7 @@ try {
   process.exit(0);
 }
 const file = input.tool_input?.file_path;
-if (typeof file !== "string" || !/(\/SKILL\.md|\/agents\/[^/]+\.md)$/.test(file.replaceAll("\\", "/"))) process.exit(0);
+if (typeof file !== "string" || !/(\/SKILL\.md|\/(personal-)?agents\/[^/]+\.md)$/.test(file.replaceAll("\\", "/"))) process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const r = spawnSync(process.execPath, [path.join(root, "scripts/check-skills.mjs")], { cwd: root, encoding: "utf8" });

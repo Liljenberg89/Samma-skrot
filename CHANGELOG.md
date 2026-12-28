@@ -2,6 +2,12 @@
 
 Versionering: MAJOR = ändrad struktur eller arbetsflöde som kräver manuella steg i projekten, MINOR = nya skills, agenter eller regler, PATCH = förtydliganden och buggfixar.
 
+## 4.7.0 – 2026-12-28
+
+- **Nytt: `personal-agents/affarskoll.md`.** Kritisk affärsgranskare som prövar om en produktidé går att tjäna pengar på. Installeras inte i projekten, utan kopieras till `~/.claude/agents/` (se README, "Personliga agenter"). Se beslut 27.
+- **Ändrat i samma-skrot (installeras inte):** `check-skills.mjs`, dess hook och `agent-granskare` tar med `personal-agents/`.
+- Inget att göra i projekten.
+
 ## 4.6.0 – 2026-12-27
 
 - **Borttaget: npm-vakten.** Den stoppade och frågade i onödan. `guard-npm.mjs`, `record-npm.mjs`, `npm-lib.mjs`, `package-report.mjs`, `trusted-packages.json` och `security`-agentens beroendegranskning är borta. Se beslut 26.

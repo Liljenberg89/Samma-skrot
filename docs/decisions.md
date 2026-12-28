@@ -188,3 +188,13 @@ Fem varv, kräver feature-branch och rent arbetsträd, stoppar efter två varv u
 **Varför:** i praktiken stoppade vakten i onödan. Den visste inte vad kommandona skulle användas till, så den bad om tillåtelse i stället för att tillföra en bedömning. Reglerna behöver stå på allow-listan, annars frågar Claude Code själv vid varje installation.
 
 **Nackdel:** ingen kontrollerar paketets utgivare eller installationsskript före installation, och ett kapat paket som inte upptäckts inom 7 dagar kan köra kod direkt. Åldersgränsen går att stänga av med en flagga, så den är ett skyddsräcke. `ignore-scripts` används inte, eftersom den också stänger av projektens egna `pre`- och `post`-skript. Det gäller även natt-skiftet, där ingen tittar på. Kvar finns att nya paket syns i diffen, `npm audit` och att loopen körs i en kopia utan riktiga hemligheter (beslut 10).
+
+## 27. Affärskoll som en agent på användarnivå
+
+**Beslut:** `affarskoll` är en enda agent som prövar kund, konkurrenter, pris, kalkyl och risker. Den ligger i `personal-agents/` och kopieras till `~/.claude/agents/`. Den installeras inte i projekten.
+
+**Varför:** alla agenter i mallen handlar om att bygga, och varken `/grill-me` eller `/write-prd` frågar om någon vill betala. En agent startar utan samtalet och färgas därför mindre av entusiasmen i det. Frågan kommer ofta innan det finns ett repo, och varje agents beskrivning kostar kontext i varje projekt (beslut 22). Separata agenter för strategi, marknad och ekonomi skulle mest upprepa varandra.
+
+**Avgränsning:** `problemlosare` utgår från ett problem, tar fram en lösning och gör en kort marknadskoll. `affarskoll` utgår från en idé och försöker fälla den.
+
+**Begränsningar:** agenten kan inte ställa frågor under arbetet, så den redovisar antaganden i stället. Kalkylen bygger på uppskattningar och är ingen prognos. Kopian i `~/.claude/agents/` uppdateras för hand.
